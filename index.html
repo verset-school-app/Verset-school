@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Verset School">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>
 <title>Verset School</title>
 <meta name="claude:search" content="Application pour apprendre par cœur des versets courts de la Bible (Louis Segond 1910), avec une colombe animée. Plus de 300 versets en 14 thèmes. Cinq méthodes, Memory par familles de versets, quiz à trois niveaux avec explications, mini-jeux, plans de 7 jours, Le savais-tu sur les mots hébreux et grecs, badges et progression.">
@@ -954,5 +957,6 @@ const gm=(location.hash||"").match(/^#groupe-([A-Z0-9]{4})(?:-([A-Za-z0-9%._~'()
 if(hm)duelInvite(hm[1],Math.min(10,+hm[2]));else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else S.seen||S.log.length?home():welcome(0);
 
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body>
 </html>
