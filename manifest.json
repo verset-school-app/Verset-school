@@ -1,0 +1,54 @@
+{
+  "name": "Verset School",
+  "short_name": "Verset School",
+  "description": "Apprends la Bible par cœur, en 3 minutes par jour, en comprenant chaque verset dans son contexte.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#6A45F5",
+  "theme_color": "#6A45F5",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "education",
+    "books",
+    "lifestyle"
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-1.png",
+      "sizes": "800x1640",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Ta séance du jour"
+    },
+    {
+      "src": "screenshot-2.png",
+      "sizes": "800x1640",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Comprendre chaque verset dans son contexte"
+    }
+  ]
+}
