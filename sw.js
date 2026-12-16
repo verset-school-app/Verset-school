@@ -1,5 +1,5 @@
 // Verset School : fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v3";
+const CACHE = "verset-school-v5";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./confidentialite.html"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
