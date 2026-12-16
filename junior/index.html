@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Verset School Junior</title>
+<meta name="claude:search" content="Application biblique pour enfants de 3 à 9 ans, sur téléphone et tablette. On y lit des histoires de la Bible illustrées et lues à voix haute, on répond à des quiz et on joue au Memory, au verset en désordre, à Qui suis-je ? et au coloriage. Couleurs vives, gros boutons, colombe mascotte, étoiles et album d'autocollants à gagner.">
 <style>
 /* Pensé pour des doigts d'enfants : grosses cibles, peu de texte, tout se fait au toucher. Aucune ressource externe. */
 :root{
@@ -276,14 +277,14 @@ function entete() {
 // Couche plein écran (lecteur, jeux) : le bouton retour d'Android la ferme.
 function ouvrirCouche(el) {
   fermerCouche(true); couche = el; document.body.append(el); document.body.style.overflow = "hidden";
-  history.pushState({ couche: 1 }, "");
+  try { history.pushState({ couche: 1 }, ""); } catch {}
 }
 function fermerCouche(silencieux) {
   tais();
   if (!couche) return;
   couche.remove(); couche = null; document.body.style.overflow = "";
   if (silencieux) return;
-  if (history.state && history.state.couche) history.back();
+  try { if (history.state && history.state.couche) history.back(); } catch {}
   rendre();
 }
 addEventListener("popstate", () => { if (couche) { couche.remove(); couche = null; document.body.style.overflow = ""; tais(); rendre(); } });
