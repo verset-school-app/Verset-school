@@ -17,7 +17,7 @@ with sync_playwright() as p:
   ctx=b.new_context(viewport={"width":400,"height":860});ctx.add_init_script("if(!localStorage.getItem('verset-school'))localStorage.setItem('verset-school',JSON.stringify({seen:true,name:'Dada',sound:false}))")
   A=mk(ctx,"A");A.goto(U);A.wait_for_timeout(500);clear(A)
   A.evaluate("duelHome()");A.wait_for_timeout(300);A.screenshot(path="/tmp/0home.png")
-  A.get_by_text("Créer un duel en direct").click();A.wait_for_timeout(800)
+  A.get_by_text("Créer un duel en direct").click();A.wait_for_timeout(300);A.get_by_text("Choisir ce jeu").click();A.wait_for_timeout(800)
   t=A.locator("h1").first.inner_text();code=re.search(r"([A-Z0-9]{4})$",t).group(1);print("code",code)
   A.screenshot(path="/tmp/1wait.png")
   B=mk(ctx,"B");B.add_init_script("S_NAME='Paul'");B.goto(U+"#live-"+code);B.wait_for_timeout(400);clear(B)

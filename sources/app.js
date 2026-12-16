@@ -787,18 +787,6 @@ function rng(seed){let a=0;for(const ch of seed)a=(Math.imul(a,31)+ch.charCodeAt
 const sshuffle=(arr,r)=>arr.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 function duelQs(code){const r=rng(code);return[...sshuffle(QUIZ[0],r).slice(0,4),...sshuffle(QUIZ[1],r).slice(0,4),...sshuffle(QUIZ[2],r).slice(0,2)].map(q=>({q,opts:sshuffle([q[1],q[2],q[3],q[4]],r)}))}
 const newCode=()=>Array.from({length:4},()=>pick([..."ABCDEFGHJKMNPQRSTUVWXYZ23456789"])).join("");
-function duel(code,target){played("duel");track(target==null?"duel-lance":"duel-accepte",target==null?"Duel lancé":"Duel relevé");
-runQuiz({name:"Duel "+code,c:C.grape,items:duelQs(code),make:({q,opts})=>({body:h("h1",{class:"prompt"},q[0]),options:opts,good:q[1],expl:q[6],ref:q[5]}),
-end:p=>{const url=location.href.split("#")[0]+"#duel-"+code+"-"+p,msg=target==null?"Je te défie sur Verset School ! J'ai fait "+p+"/10. Tu auras exactement les mêmes questions : "+url+" (code duel : "+code+")":"Défi relevé : j'ai fait "+p+"/10 à ton duel "+code+" (toi : "+target+"/10). "+url,out=h("div",{});
- reward(p);sfx.win();flyDove();
- render("games",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},p+" sur 10"),target==null?null:h("h2",{style:"color:"+(p>target?"var(--ok)":p<target?"var(--bad)":C.sun)},p>target?"Tu gagnes le duel !":p<target?"Ton ami gagne cette fois.":"Égalité !"),h("p",{class:"muted"},target==null?"Envoie le défi : ton ami aura exactement les mêmes questions.":"Renvoie ton score à ton ami.")),
-  B([ic("users"),target==null?"Copier le défi à envoyer":"Copier ma réponse"],()=>copy(msg,out),"block",C.grape),out,B("Tous les jeux",games,"ghost block")],true)}})}
-function duelHome(){const inp=h("input",{id:"dcode",placeholder:"Code reçu, ex. K7PM",maxlength:"4",autocomplete:"off",style:"text-transform:uppercase"}),m=h("p",{class:"muted small","aria-live":"polite"});
-render("games",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:games},ic("back")),h("h1",{},"Duel entre amis")),
- h("section",{class:"hero",style:"--c:"+C.coral},h("div",{class:"deco",html:dove("flap")}),h("p",{class:"kicker"},"Nouveau · en direct"),h("h2",{},"Affronte un ami en même temps"),h("p",{},"Vous répondez aux mêmes questions au même moment et voyez le score de l'autre bouger. 15 secondes par question."),h("div",{},B("Créer un duel en direct",liveHost,"white"))),
- h("section",{class:"hero",style:"--c:"+C.grape},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},"Par lien"),h("h2",{},"Mêmes 10 questions. Qui fera mieux ?"),h("p",{},"Joue, puis envoie ton score et le lien à un ami. Il aura exactement les mêmes questions."),h("div",{},B("Lancer un duel",()=>duel(newCode()),"white"))),
- h("section",{class:"card"},h("h2",{},"J'ai reçu un code"),inp,B("Rejoindre le duel en direct",()=>{const c=inp.value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){m.textContent="Le code fait 4 caractères.";gbad(inp,false);return}liveJoin(c)},"block",C.coral),B("Relever le duel par lien",()=>{const c=inp.value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){m.textContent="Le code fait 4 caractères.";gbad(inp,false);return}duel(c)},"ghost block"),m)])}
-function duelInvite(code,score){render("games",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Un ami te défie !"),h("p",{class:"muted"},"Son score : "+score+"/10. Tu auras exactement les mêmes 10 questions."),h("p",{class:"score"},score+"/10")),B("Relever le défi",()=>duel(code,score),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>S.seen?home():welcome(0)},"Plus tard")],true)}
 const missing=()=>{played("mot");const words=[...new Set(VERSES.flatMap(x=>x.txt.split(" ").map(clean)).filter(x=>x.length>4&&/^[a-zà-ÿ]/.test(x)))];
 runQuiz({name:"Le mot manquant",c:C.mint,items:shuffle(VERSES).slice(0,10),make:v=>{const w=v.txt.split(" "),vw=new Set(w.map(clean));let ks=w.map((_,k)=>k).filter(k=>clean(w[k]).length>4&&/^[a-zà-ÿ]/.test(clean(w[k])));if(!ks.length)ks=w.map((_,k)=>k);const k=pick(ks),g=clean(w[k]);
  return{body:[h("h2",{},"Quel mot manque ?"),h("section",{class:"card"},h("p",{class:"verse"},w.map((x,i)=>i===k?"______":x).join(" ")),h("p",{class:"kicker"},v.ref))],options:shuffle([g,...shuffle(words.filter(x=>x!==g&&!vw.has(x))).slice(0,3)]),good:g,expl:v.note,ref:v.ref}},
@@ -976,7 +964,7 @@ function splash(){
  bar.animate([{width:"0%"},{width:"100%"}],{duration:DUR,fill:"forwards",easing:"linear"});
  tm2=setTimeout(close,DUR);
 }
-const hm=(location.hash||"").match(/^#duel-([A-Z0-9]{4})-(\d{1,2})$/);
+const hm=(location.hash||"").match(/^#duel-([A-Z0-9]{4})-(\d{1,2})(?:-([a-z0-9]{2,3}(?:\.\d{1,2})?))?$/);
 const lm=(location.hash||"").match(/^#live-([A-Z0-9]{4})$/);
 const gm=(location.hash||"").match(/^#groupe-([A-Z0-9]{4})(?:-([A-Za-z0-9%._~'()!*-]{1,400}))?$/);
-applyLook();splash();if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]));else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else S.seen||S.log.length?home():welcome(0);
+applyLook();splash();if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else S.seen||S.log.length?home():welcome(0);
