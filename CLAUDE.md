@@ -25,3 +25,9 @@ Les tests ont un chemin vers `index.html` écrit en dur au début (variable `URL
 
 ## Mise en ligne
 Commit puis push sur `main` quand le propriétaire dit « mets en ligne ». GitHub Pages publie en 1 à 2 minutes.
+
+## Voix (ElevenLabs)
+- Voix choisie par le propriétaire : « Etienne - Rich and Velvety », voice_id `28g18gLBPM5HBXcFXSdL`, modèle `eleven_multilingual_v2`.
+- Plan : un MP3 pré-généré par verset (texte + référence, ex. « Psaume 23, verset 1 »), rangé dans `audio/`, lu par `listen()` ; la voix du téléphone (speechSynthesis) reste en secours si le fichier manque.
+- Ne jamais mettre de clé API ElevenLabs dans l'appli.
+- Nécessite une session où le réseau autorise elevenlabs.io et storage.googleapis.com.
