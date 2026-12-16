@@ -1,0 +1,28 @@
+from playwright.sync_api import sync_playwright
+URL="file:///tmp/claude-0/-home-claude/222e68ea-5f6a-555f-ac16-72aa1de1444f/scratchpad/out/index.html"
+errs=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={"width":400,"height":820},device_scale_factor=2)
+    pg.on("pageerror",lambda e:errs.append(str(e)[:200]))
+    pg.add_init_script("localStorage.setItem('verset-school',JSON.stringify({seen:true,name:'Camille',log:[],goal:3,bonus:95}))")
+    pg.goto(URL); pg.wait_for_timeout(2800)
+    pg.evaluate("save()"); pg.wait_for_timeout(700)
+    print("init silencieux, pas d'annonce :",pg.locator(".bdgpop").count()==0, pg.evaluate("S.bseen"))
+    pg.evaluate("verse(all()[0])"); pg.wait_for_timeout(200)
+    pg.evaluate("done(all()[0],true,'x')"); pg.wait_for_timeout(1500)
+    print("annonce badge :",pg.evaluate("(document.querySelector('.bdgpop h2')||{}).textContent"))
+    pg.screenshot(path="/home/claude/b_pop.png")
+    pg.click(".bdgpop >> text=Super !"); pg.wait_for_timeout(800)
+    print("annonce suivante (niveau) :",pg.evaluate("(document.querySelector('.bdgpop h2')||{}).textContent"))
+    pg.click(".bdgpop >> text=Super !"); pg.wait_for_timeout(600)
+    print("plus d'annonce :",pg.locator(".bdgpop").count()==0)
+    pg.evaluate("home()"); pg.wait_for_timeout(300)
+    pg.click("button.chip[aria-label*='points']"); pg.wait_for_timeout(300)
+    print("écran explications :",pg.evaluate("document.querySelector('main h1').textContent"))
+    pg.screenshot(path="/home/claude/b_explain.png",full_page=True)
+    pg.click("[aria-label=Retour]"); pg.wait_for_timeout(300); print("retour à l'accueil :",pg.evaluate("tab"))
+    pg.evaluate("me()"); pg.wait_for_timeout(300)
+    print("lien Progrès :",pg.locator("text=À quoi servent la flamme").count()==1)
+    pg.reload(); pg.wait_for_timeout(3000); print("pas de ré-annonce après rechargement :",pg.locator(".bdgpop").count()==0)
+    b.close()
+print("ERRORS",errs)
