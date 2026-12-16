@@ -368,3 +368,11 @@ a.btn{text-decoration:none}
 .modes button{border:0;background:none;border-radius:12px;padding:9px 4px;font-weight:900;color:var(--muted);display:grid;justify-items:center;gap:2px;font-size:.82rem}
 .modes [aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 2px 0 var(--line)}
 
+
+/* duel en direct */
+.vs{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.05rem}
+.vs span{background:var(--soft);border-radius:14px;padding:8px 12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
+.vs i{font-style:normal;color:var(--muted);font-weight:900}
+.vs.big{font-size:1.2rem}
+.chip.hurry{background:var(--badbg);color:var(--bad)!important;animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
