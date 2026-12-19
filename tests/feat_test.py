@@ -32,7 +32,7 @@ with sync_playwright() as p:
     data=pg.evaluate("""async()=>{const b=await verseImage(all().find(v=>v.ref==='Jean 3:16'));const r=new FileReader();return await new Promise(ok=>{r.onload=()=>ok(r.result);r.readAsDataURL(b)})}""")
     import base64; open("/home/claude/f_share.png","wb").write(base64.b64decode(data.split(",")[1]))
     # 5. kids
-    pg.evaluate("me()"); pg.wait_for_timeout(200)
+    pg.evaluate("me('reglages')"); pg.wait_for_timeout(200)
     pg.click("[aria-label='Mode enfants']"); pg.wait_for_timeout(200)
     print("5. mode enfants :",pg.evaluate("S.kids"))
     pg.evaluate("learn()"); pg.wait_for_timeout(200)

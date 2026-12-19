@@ -1,0 +1,26 @@
+/* Langues : français (texte d'origine), anglais, espagnol.
+   I18N est injecté par build.py depuis lang.json. Les chaînes de app.js et live.js
+   sont entourées de T() au moment de la construction. */
+const LANGS=[["fr","Français"],["en","English"],["es","Español"]];
+let LANG=(()=>{try{const l=localStorage.getItem("vs-lang");return l==="en"||l==="es"?l:"fr"}catch(e){return "fr"}})();
+const VNAME={fr:"Louis Segond 1910",en:"King James Version",es:"Reina-Valera 1909"}[LANG];
+const BGVER={fr:"LSG",en:"KJV",es:"RVA"}[LANG];
+const LOCALE={fr:"fr-FR",en:"en-GB",es:"es-ES"}[LANG];
+const UI=LANG==="fr"?null:I18N.ui[LANG],DLAB=LANG==="fr"?null:I18N.labels[LANG],BK=LANG==="fr"?null:I18N.books[LANG];
+function T(s){if(!UI||typeof s!=="string")return s;const t=UI[s];return t===undefined?s:t}
+function setLang(l){try{localStorage.setItem("vs-lang",l)}catch(e){}location.reload()}
+/* Livres : « Jean 3:16 » devient « John 3:16 ». */
+const BKRE=BK?new RegExp("(^|[^0-9A-Za-zÀ-ÿ])("+Object.keys(BK).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?= \\d)","g"):null;
+function TB(s){return BKRE&&typeof s==="string"?s.replace(BKRE,(m,a,b)=>a+BK[b]):s}
+/* Libellés venant des données (thèmes, parcours, défis, livres seuls). */
+function TL(s){if(!DLAB||typeof s!=="string")return s;return DLAB[s]||BK[s]||s}
+function trText(t){const raw=t.nodeValue;if(!raw||raw.length>600)return;const k=raw.trim();if(!k)return;
+  let v=UI[k]!==undefined?UI[k]:DLAB[k]!==undefined?DLAB[k]:BK[k];
+  if(v===undefined){const m=k.match(/^(.+?)( · .*)$/);if(m&&DLAB[m[1]]!==undefined)v=DLAB[m[1]]+m[2]}
+  if(v===undefined)v=TB(k);
+  if(v!==k)t.nodeValue=raw.replace(k,v)}
+function trAttr(e){for(const a of ["placeholder","aria-label","title"]){const x=e.getAttribute&&e.getAttribute(a);if(x){const k=x.trim(),v=UI[k]!==undefined?UI[k]:DLAB[k]!==undefined?DLAB[k]:TB(k);if(v!==k)e.setAttribute(a,v)}}}
+function trTree(n){if(n.nodeType===3){trText(n);return}if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE")return;trAttr(n);const w=document.createTreeWalker(n,5);let c;while(c=w.nextNode()){if(c.nodeType===3)trText(c);else trAttr(c)}}
+if(UI){document.documentElement.lang=LANG;
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(trTree);else if(m.type==="attributes")trAttr(m.target)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
+  addEventListener("DOMContentLoaded",()=>trTree(document.body))}

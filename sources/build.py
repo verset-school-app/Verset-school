@@ -1,8 +1,37 @@
-css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-8').read()+'\n'+open('data2.js',encoding='utf-8').read()+'\n'+open('refs.js',encoding='utf-8').read()+'\n'+open('context.js',encoding='utf-8').read()+'\n'+open('prayer.js',encoding='utf-8').read()+'\n'+open('pbible.js',encoding='utf-8').read()+'\n'+open('live.js',encoding='utf-8').read();app=open('app.js',encoding='utf-8').read()
+import json,re
+LANGJ=json.load(open('lang.json',encoding='utf-8'))
+KEYS=set(LANGJ['ui']['en'])
+def _ev(raw):
+    try: return json.loads('"'+raw+'"')
+    except Exception: return None
+_PAT=re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+_CMP=re.compile(r'(===|!==|==|!=|case\s*|includes\(|indexOf\(|startsWith\(|endsWith\(|\bin\b)\s*$')
+_CMPA=re.compile(r'^\s*(===|!==|==|!=|\bin\b|\?\?)')
+def _scan(s):
+    sem=set();hits=[]
+    for m in _PAT.finditer(s):
+        v=_ev(m.group(1))
+        if v is None or v not in KEYS: continue
+        a=s[max(0,m.start()-14):m.start()];b=s[m.end():m.end()+6]
+        if re.match(r'\s*:',b) and re.search(r'[{,]\s*$',a): continue
+        if re.search(r'T\($',a): continue
+        if _CMP.search(a) or _CMPA.match(b) or (re.search(r'\[\s*$',a) and re.match(r'\s*\]',b)): sem.add(v);continue
+        hits.append((m.start(),m.end(),v))
+    return sem,hits
+def tw(s,sem):
+    out=[];p=0
+    for a,b,v in _scan(s)[1]:
+        if v in sem: continue
+        out.append(s[p:a]);out.append('T('+s[a:b]+')');p=b
+    out.append(s[p:]);return ''.join(out)
+_src={f:open(f,encoding='utf-8').read() for f in ['app.js','live.js']}
+SEM=set().union(*[_scan(x)[0] for x in _src.values()])
+I18NJS='const I18N='+json.dumps(LANGJ,ensure_ascii=False,separators=(',',':'))+';\n'+open('i18n.js',encoding='utf-8').read()
+css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-8').read()+'\n'+open('data2.js',encoding='utf-8').read()+'\n'+open('refs.js',encoding='utf-8').read()+'\n'+open('context.js',encoding='utf-8').read()+'\n'+open('prayer.js',encoding='utf-8').read()+'\n'+open('pbible.js',encoding='utf-8').read()+'\n'+tw(_src['live.js'],SEM)+'\n'+open('tr.js',encoding='utf-8').read();data=I18NJS+'\n'+data;app=tw(_src['app.js'],SEM)
 meta='''<title>Verset School</title>
 <meta name="claude:search" content="Application pour apprendre par cœur des versets courts de la Bible (Louis Segond 1910), avec une colombe animée. Plus de 300 versets en 14 thèmes, chacun avec son contexte, son sens, des repères juifs et une question pour méditer. Cinq méthodes, Memory par familles de versets, quiz à trois niveaux avec explications, mini-jeux, plans de 7 jours, Le savais-tu sur les mots hébreux et grecs, badges et progression.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Literata:opsz,wght@7..72,500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Literata:opsz,wght@7..72,500&display=swap" media="print" onload="this.media='all'">
 '''
 body='<main id="app" aria-live="off"></main>\n<nav id="nav" aria-label="Navigation principale"></nav>\n<script>\n'+data+'\n'+app+'\n</script>\n'
 page=meta+'<style>\n'+css+'</style>\n'+body

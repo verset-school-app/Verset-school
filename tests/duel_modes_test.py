@@ -38,8 +38,8 @@ with sync_playwright() as p:
   url=C.evaluate("[...document.querySelectorAll('*')].length") 
   msg=C.evaluate("(()=>{let u=null;const o=navigator.share;return null})()")
   # rebuild link from code: read via kicker? simulate: get last generated hash by intercepting copy
-  C.evaluate("navigator.share=undefined");C.get_by_text("Envoyer le défi").click();C.wait_for_timeout(500)
-  txt=C.locator("textarea").input_value() if C.locator("textarea").count() else C.evaluate("document.body.innerText")
+  C.evaluate("()=>{navigator.share=d=>{window._sh=(d.text||'')+' '+(d.url||'');return Promise.resolve()}}");C.get_by_text("Envoyer le défi").click();C.wait_for_timeout(500)
+  txt=C.evaluate("window._sh||''")
   m=re.search(r"#duel-[A-Z0-9]{4}-\d+-[a-z0-9.]+",txt);print("link",m and m.group(0))
   D=mk(ctx,"D");D.goto(U+m.group(0));D.wait_for_timeout(400);clear(D);print("invite:",D.locator("p.kicker").first.inner_text());D.get_by_text("Relever le défi").click();D.wait_for_timeout(300)
   print("same first Q:",D.locator("h1.prompt").inner_text()==first)
