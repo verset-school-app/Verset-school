@@ -280,12 +280,13 @@ function verse(v){SESSION=false;REVIEW=false;const c=colorOf(v),lv=S.lv[v.id]||0
 if(v.th==="Mes versets"){let sure=false;del=h("button",{type:"button",class:"link"},"Supprimer ce verset");del.onclick=()=>{if(!sure){sure=true;del.textContent="Toucher encore pour confirmer";return}S.mine=S.mine.filter(x=>x.id!==v.id);delete S.lv[v.id];delete S.due[v.id];save();learn()}}
 /* verset précédent / suivant dans la même catégorie : flèches sur les côtés, ou glisser le doigt */
 const sib=all().filter(x=>x.th===v.th&&kidsOK(x)),at=sib.findIndex(x=>x.id===v.id),go=d=>{const n=sib[(at+d+sib.length)%sib.length];if(n&&n.id!==v.id){sfx.tap();verse(n)}};
-const nav=(d,lbl)=>sib.length>1?h("button",{type:"button",class:"vnav "+(d<0?"prev":"next"),"aria-label":lbl,onclick:e=>{e.stopPropagation();go(d)}},ic("back",d>0?"rot":null)):null;
-const hero=h("section",{class:"hero vhero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),nav(-1,"Verset précédent"),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref+(v.ex?" (extrait)":"")+(v.th==="Mes versets"?"":" · Louis Segond 1910")),nav(1,"Verset suivant"));
+const canB=!!parseRef(v.ref),nav=(d,lbl)=>canB?h("button",{type:"button",class:"vnav "+(d<0?"prev":"next"),"aria-label":lbl,onclick:e=>{e.stopPropagation();sfx.tap();bibleRead(v,d)}},ic("back",d>0?"rot":null)):null;
+const hero=h("section",{class:"hero vhero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),nav(-1,"Verset d'avant dans la Bible"),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref+(v.ex?" (extrait)":"")+(v.th==="Mes versets"?"":" · Louis Segond 1910")),nav(1,"Verset d'après dans la Bible"));
 let sx=0,sy=0;hero.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 hero.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
 render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>learn()},ic("back")),h("p",{class:"kicker grow"},v.th+(sib.length>1&&at>=0?" · "+(at+1)+"/"+sib.length:"")),lvDots(lv)),
  hero,
+ canB||sib.length>1?h("p",{class:"muted small vhint"},canB?"‹ › : le verset d'avant ou d'après dans la Bible.":"",sib.length>1?" Glisse le doigt pour passer au verset suivant de ta liste.":""):null,
  h("div",{class:"row"},listen(v),listen(v,.7),B([ic("drop"),"Prier ce verset"],()=>prayer(v),"sm",c)),
  h("button",{type:"button",class:"btn ghost sm",style:"justify-self:start",onclick:()=>shareVerse(v)},ic("ext"),"Partager en image"),
  ctxCard(v,c,lv),
@@ -293,6 +294,27 @@ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
  h("details",{class:"more"},h("summary",{},"Choisir une autre méthode"),h("div",{class:"grid2 methods"},METHODS.map(([n,d,i,mc,f],k)=>{const t=h("button",{type:"button",class:"tile",style:"--c:"+mc},k===rec?h("span",{class:"badge"},"Conseillé"):null,h("span",{class:"num"},String(k+1)),h("span",{},h("b",{},n),h("br"),h("small",{},d)));t.onclick=()=>{sfx.tap();f(v)};return t}))),
  del])}
 
+
+/* ---------- lire dans l'ordre de la Bible : verset d'avant, verset d'après ---------- */
+const BIBLEF={},PSOFF={"Psaume 46":1,"Psaume 4":1,"Psaume 55":1,"Psaume 56":1,"Psaume 34":1,"Psaume 51":2};
+function bibleBook(bi){const k=LANG+bi;if(!BIBLEF[k])BIBLEF[k]=fetch("bible/"+LANG+"/"+String(bi+1).padStart(2,"0")+".json").then(r=>{if(!r.ok)throw new Error("http");return r.json()}).catch(e=>{delete BIBLEF[k];throw e});return BIBLEF[k]}
+function parseRef(ref){const m=/^(.+) (\d+):(\d+)(?:-(\d+))?$/.exec(ref||"");if(!m)return null;const bi=BOOKS.indexOf(m[1]==="Psaume"?"Psaumes":m[1]);if(bi<0)return null;const c=+m[2],o=LANG!=="fr"?(PSOFF[m[1]+" "+c]||0):0;return{bi,c,a:+m[3]-o,b:(m[4]?+m[4]:+m[3])-o}}
+const bRef=(bi,c,n)=>(bi===18?"Psaume":BOOKS[bi])+" "+c+":"+n;
+/* avance de d versets (+1 ou -1) en sautant les versets vides, d'un chapitre ou d'un livre à l'autre */
+async function bStep(p,d){let{bi,c,n}=p;for(let guard=0;guard<400;guard++){let bk=await bibleBook(bi);n+=d;if(n<1){c--;if(c<1){bi--;if(bi<0)return null;bk=await bibleBook(bi);c=bk.length}n=bk[c-1].length+1;continue}if(n>bk[c-1].length){c++;n=0;if(c>bk.length){bi++;if(bi>65)return null;c=1}continue}if((bk[c-1][n-1]||"").trim())return{bi,c,n,txt:bk[c-1][n-1]}}return null}
+async function bibleRead(v,d){const r=parseRef(v.ref);if(!r)return;const start={bi:r.bi,c:r.c,n:d<0?r.a:r.b};let p=null;try{p=await bStep(start,d)}catch(e){toast("Connexion nécessaire pour lire la suite de la Bible.");return}if(!p){toast(d<0?"C'est le début de la Bible.":"C'est la fin de la Bible.");return}bibleView(v,p)}
+function bibleView(v,p){stopSpeech();const r=parseRef(v.ref),mine=r&&p.bi===r.bi&&p.c===r.c&&p.n>=r.a&&p.n<=r.b,c=colorOf(v),ref=bRef(p.bi,p.c,p.n),busy={on:false};
+const move=async d=>{if(busy.on)return;busy.on=true;let q=null;try{q=await bStep(p,d)}catch(e){busy.on=false;toast("Connexion nécessaire pour lire la suite de la Bible.");return}busy.on=false;if(!q){toast(d<0?"C'est le début de la Bible.":"C'est la fin de la Bible.");return}sfx.tap();bibleView(v,q)};
+const nav=(d,lbl)=>h("button",{type:"button",class:"vnav "+(d<0?"prev":"next"),"aria-label":lbl,onclick:e=>{e.stopPropagation();move(d)}},ic("back",d>0?"rot":null));
+const hero=h("section",{class:"hero vhero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),nav(-1,"Verset d'avant dans la Bible"),h("p",{class:"verse"},p.txt),h("p",{style:"font-weight:900"},ref+" · "+VNAME),nav(1,"Verset d'après dans la Bible"));
+let sx=0,sy=0;hero.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+hero.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1)},{passive:true});
+const pv={ref,txt:p.txt};
+render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>verse(v)},ic("back")),h("p",{class:"kicker grow"},"Lire dans la Bible")),
+ mine?h("span",{class:"chip",style:"color:"+c},ic("star"),"C'est le verset que tu apprends"):h("p",{class:"muted small"},"Autour de "+v.ref+" : continue avec les flèches pour lire le passage."),
+ hero,
+ h("div",{class:"row"},B([ic("sound"),"Écouter"],()=>sayVerse(mine&&r.a===r.b?v:pv),"ghost sm"),B([ic("ext"),"Lire le chapitre"],()=>window.open(bgUrl((p.bi===18?"Psaume":BOOKS[p.bi])+" "+p.c),"_blank","noopener"),"ghost sm")),
+ B([ic("back"),"Retour à "+v.ref],()=>verse(v),"block",c)])}
 /* ---------- exercices ---------- */
 function done(v,ok,m){if(ok&&S.group&&weekVerse(S.group).id===v.id)gw().v=1;S.lv[v.id]=Math.max(0,Math.min(5,(S.lv[v.id]||0)+(ok?1:-1)));S.due[v.id]=day(ok?[1,1,3,7,14,30][S.lv[v.id]]:0);if(REVIEW)REVIEWED.add(v.id);const before=todayCount();S.log.push({d:day(),id:v.id,ok,m,t:Date.now()});S.log=S.log.slice(-2000);save();
 const pts=ok?10:3,goalNow=before<S.goal&&todayCount()>=S.goal;if(ok){sfx.win();flyDove()}else sfx.ok();

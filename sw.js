@@ -1,6 +1,7 @@
 // Verset School : s'ouvre vite, même avec un réseau faible, fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v17";
+const CACHE = "verset-school-v18";
 const AUDIO = "vs-audio-1"; // voix des versets : gardée d'une version à l'autre
+const BIBLE = "vs-bible-1"; // livres de la Bible lus dans l'ordre : gardés d'une version à l'autre
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./confidentialite.html"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -22,6 +23,14 @@ self.addEventListener("fetch", e => {
   if (url.origin === location.origin && url.pathname.includes("/audio/")) {
     // Voix : depuis le téléphone si déjà écoutée, sinon téléchargée en entier une fois puis gardée.
     e.respondWith(caches.open(AUDIO).then(c => c.match(url.pathname).then(m => m || fetch(url.href).then(res => {
+      if (res.status === 200) c.put(url.pathname, res.clone());
+      return res;
+    }))));
+    return;
+  }
+  if (url.origin === location.origin && url.pathname.includes("/bible/")) {
+    // Livres de la Bible : téléchargés à la première lecture, puis lus sans connexion.
+    e.respondWith(caches.open(BIBLE).then(c => c.match(url.pathname).then(m => m || fetch(url.href).then(res => {
       if (res.status === 200) c.put(url.pathname, res.clone());
       return res;
     }))));

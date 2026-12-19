@@ -414,3 +414,5 @@ a.btn{text-decoration:none}
  nav button{max-width:8rem;font-size:.78rem}
 }
 @media (min-width:1100px){main{max-width:52rem}}
+
+.vhint{margin:-4px 2px 0;line-height:1.35}
