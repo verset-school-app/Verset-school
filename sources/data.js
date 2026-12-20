@@ -28,7 +28,7 @@ Paix|Ésaïe 26:3|À celui qui est ferme dans ses sentiments Tu assures la paix,
 Paix|Matthieu 5:9|Heureux ceux qui procurent la paix, car ils seront appelés fils de Dieu!|C'est l'une des Béatitudes, au début du Sermon sur la montagne.
 Paix|Psaume 55:23|Remets ton sort à l'Éternel, et il te soutiendra, Il ne laissera jamais chanceler le juste.|
 Paix|Jean 16:33|Je vous ai dit ces choses, afin que vous ayez la paix en moi. Vous aurez des tribulations dans le monde; mais prenez courage, j'ai vaincu le monde.|
-Paix|Romains 12:18|S'il est possible, autant que cela dépend de vous, soyez en paix avec tous les hommes.|
+Paix|Romains 12:18|S'il est possible, autant que cela dépende de vous, soyez en paix avec tous les hommes.|
 Confiance|Psaume 23:1|L'Éternel est mon berger: je ne manquerai de rien.|Le psaume est attribué à David, qui avait lui-même gardé les troupeaux.
 Confiance|Proverbes 3:5|Confie-toi en l'Éternel de tout ton cœur, Et ne t'appuie pas sur ta sagesse;|Le verset suivant ajoute : « Reconnais-le dans toutes tes voies ».
 Confiance|Psaume 119:105|Ta parole est une lampe à mes pieds, Et une lumière sur mon sentier.|Le Psaume 119 est le plus long de la Bible : 176 versets.

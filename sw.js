@@ -1,7 +1,9 @@
 // Verset School : s'ouvre vite, même avec un réseau faible, fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v20";
+const CACHE = "verset-school-v21";
 const AUDIO = "vs-audio-1"; // voix des versets : gardée d'une version à l'autre
 const BIBLE = "vs-bible-1"; // livres de la Bible lus dans l'ordre : gardés d'une version à l'autre
+// Voix refaites (texte corrigé) : l'ancienne copie gardée sur le téléphone est effacée, la nouvelle se télécharge à la prochaine écoute.
+const REVOICED = ["romains-12-18", "1-jean-4-7", "jean-20-29", "matthieu-6-34", "ephesiens-3-20", "hebreux-6-19", "2-corinthiens-4-17", "marc-9-23", "1-corinthiens-15-55"].map(n => "/audio/" + n + ".mp3");
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./confidentialite.html"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
@@ -18,7 +20,9 @@ self.addEventListener("install", e => {
   self.skipWaiting();
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("verset-school") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("verset-school") && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => caches.open(AUDIO)).then(c => c.keys().then(ks => Promise.all(ks.filter(r => REVOICED.some(p => new URL(r.url).pathname.endsWith(p))).map(r => c.delete(r)))))
+    .catch(() => {}).then(() => self.clients.claim()));
 });
 const keep = (req, res) => (res.ok && new URL(req.url).origin === location.origin) || (req.url.includes("fonts.g") && (res.ok || res.type === "opaque"));
 const refresh = req => fetch(req).then(res => {
