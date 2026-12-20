@@ -1,4 +1,4 @@
-import json,re,subprocess
+import json,re,subprocess,os
 subprocess.run(['python3','build_lang.py'],check=True)
 LANGJ=json.load(open('lang.json',encoding='utf-8'))
 KEYS=set(LANGJ['ui']['en'])
@@ -28,7 +28,7 @@ def tw(s,sem):
 _src={f:open(f,encoding='utf-8').read() for f in ['app.js','live.js']}
 SEM=set().union(*[_scan(x)[0] for x in _src.values()])
 I18NJS='const I18N='+json.dumps(LANGJ,ensure_ascii=False,separators=(',',':'))+';\n'+open('i18n.js',encoding='utf-8').read()
-css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-8').read()+'\n'+open('data2.js',encoding='utf-8').read()+'\n'+open('refs.js',encoding='utf-8').read()+'\n'+open('context.js',encoding='utf-8').read()+'\n'+open('prayer.js',encoding='utf-8').read()+'\n'+open('pbible.js',encoding='utf-8').read()+'\n'+tw(_src['live.js'],SEM)+'\n'+open('tr.js',encoding='utf-8').read()+'\n'+open('trcontent.js',encoding='utf-8').read();data=I18NJS+'\n'+data;app=tw(_src['app.js'],SEM)
+css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-8').read()+'\n'+open('data2.js',encoding='utf-8').read()+'\n'+open('refs.js',encoding='utf-8').read()+'\n'+open('context.js',encoding='utf-8').read()+'\n'+open('prayer.js',encoding='utf-8').read()+'\n'+open('pbible.js',encoding='utf-8').read()+'\n'+tw(_src['live.js'],SEM)+'\n'+open('tr.js',encoding='utf-8').read()+'\n'+open('trcontent.js',encoding='utf-8').read();data=I18NJS+'\n'+data+'\nconst HAS_LOUANGE='+('true' if os.path.exists('../audio/louange.mp3') else 'false')+';';app=tw(_src['app.js'],SEM)
 meta='''<title>Verset School</title>
 <meta name="claude:search" content="Application pour apprendre par cœur des versets courts de la Bible (Louis Segond 1910), avec une colombe animée. Plus de 300 versets en 14 thèmes, chacun avec son contexte, son sens, des repères juifs et une question pour méditer. Cinq méthodes, Memory par familles de versets, quiz à trois niveaux avec explications, mini-jeux, plans de 7 jours, Le savais-tu sur les mots hébreux et grecs, badges et progression.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -36,7 +36,7 @@ meta='''<title>Verset School</title>
 '''
 body='<main id="app" aria-live="off"></main>\n<nav id="nav" aria-label="Navigation principale"></nav>\n<script>try{var vl=localStorage.getItem("vs-lang");if(vl==="en"||vl==="es")document.write(\'<script src="lang/\'+vl+\'.js"><\\/script>\')}catch(e){}</script>\n<script>\n'+data+'\n'+app+'\n</script>\n'
 page=meta+'<style>\n'+css+'</style>\n'+body
-open('../lampe.html','w',encoding='utf-8').write(page)
+open('../out/lampe.html','w',encoding='utf-8').write(page)  # version sans en-tête, hors du dépôt
 head='<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#6A45F5">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Verset School">\n<link rel="manifest" href="manifest.json">\n<link rel="icon" type="image/png" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<script data-goatcounter="https://verset-school.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n<style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>\n'
 open('../out/index.html','w',encoding='utf-8').write(head+meta+'<style>\n'+css+'</style>\n</head>\n<body>\n'+body+'<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>\n</body>\n</html>\n')
 print(len(page))

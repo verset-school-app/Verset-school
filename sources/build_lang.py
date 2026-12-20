@@ -19,16 +19,28 @@ def parse(ref):
     if b in ONE and v1 is None:v1,c,v2=c,'1',v3
     if v1 is None:v1='1'
     return B.index(b),int(c),int(v1),int(v2 or v1)
+def rules(l):
+    """Correspondance Segond -> King James / Reina-Valera : [livre, chap, du verset, au verset, chap cible, décalage]."""
+    r=[];P=B.index('Psaumes')
+    for c in range(1,151):
+        f,e,s_=len(book('fr',P)[c-1]),len(book('en',P)[c-1]),len(book('es',P)[c-1])
+        if e!=s_:raise SystemExit(f'Psaume {c}: en {e} es {s_}')
+        if f>e:r.append(['Psaumes',c,f-e+1,f,c,-(f-e)])
+    r+=[['Michée',4,14,14,5,-13],['Michée',5,1,14,5,1]]
+    # Jonas : la King James suit l'ancienne numérotation anglaise ; la Reina-Valera de ces fichiers garde celle de la Segond.
+    if l=='en':r+=[['Jonas',2,1,1,1,16],['Jonas',2,2,11,2,-1]]
+    return r
+RULES=None
+def xcv(b,c,v):
+    for r in RULES:
+        if r[0]==b and r[1]==c and r[2]<=v<=r[3]:return r[4],v+r[5]
+    return c,v
 def quote(ref,fr,l):
     p=parse(ref)
     if not p:return None
-    i,c,a,z=p;F=book('fr',i);E=book(l,i)
-    if c>len(F) or c>len(E):return None
-    off=0
-    if B[i]=='Psaumes' and len(F[c-1])!=len(E[c-1]):
-        got=norm(' '.join(F[c-1][v-1] for v in range(a,z+1) if v<=len(F[c-1])));nf=norm(fr)
-        if nf[:30]==got[:30] or nf[:30] in got:off=len(F[c-1])-len(E[c-1])
-    vs=[E[c-1][v-1] for v in range(a-off,z-off+1) if 0<v<=len(E[c-1]) and E[c-1][v-1].strip()]
+    i,c,a,z=p;E=book(l,i)
+    pos=[xcv(B[i],c,v) for v in range(a,z+1)]
+    vs=[E[cc-1][v-1] for cc,v in pos if cc<=len(E) and 0<v<=len(E[cc-1]) and E[cc-1][v-1].strip()]
     return ' '.join(x.strip() for x in vs) or None
 def ok_place(g,w,r,c,d):
     dr,dc=(0,1) if d=='A' else (1,0);cross=0
@@ -92,7 +104,9 @@ for(const f of ["data.js","data2.js","refs.js","context.js","prayer.js","pbible.
 const o={};for(const x of [c.REFTXT,c.REFTXT2,c.PTXT,c.PBV])for(const k in x)o[k]=x[k];process.stdout.write(JSON.stringify(o))'''],cwd=H))
     G=json.load(open(os.path.join(H,'i18n','games.json'),encoding='utf-8'))
     os.makedirs(os.path.join(R,'lang'),exist_ok=True)
+    global RULES
     for l in ('en','es'):
+        RULES=rules(l)
         ct=json.load(open(os.path.join(H,'i18n',f'content.{l}.json'),encoding='utf-8'))
         qt={};miss=[]
         for ref,fr in q.items():
@@ -102,7 +116,7 @@ const o={};for(const x of [c.REFTXT,c.REFTXT2,c.PTXT,c.PBV])for(const k in x)o[k
         g=dict(G[l]);cw,np,nw=crossword(g.pop('CW'),7)
         if np!=nw:raise SystemExit(f'{l}: crossword {np}/{nw}')
         g['CWD']=cw
-        js='/* Verset School : contenus en '+l+'. Fichier construit par sources/build_lang.py. */\nvar CTD='+json.dumps(ct,ensure_ascii=False,separators=(',',':'))+',QTD='+json.dumps(qt,ensure_ascii=False,separators=(',',':'))+',GD='+json.dumps(g,ensure_ascii=False,separators=(',',':'))+';\n'
+        js='/* Verset School : contenus en '+l+'. Fichier construit par sources/build_lang.py. */\nvar CTD='+json.dumps(ct,ensure_ascii=False,separators=(',',':'))+',QTD='+json.dumps(qt,ensure_ascii=False,separators=(',',':'))+',GD='+json.dumps(g,ensure_ascii=False,separators=(',',':'))+',VX='+json.dumps(RULES,ensure_ascii=False,separators=(',',':'))+';\n'
         open(os.path.join(R,'lang',l+'.js'),'w',encoding='utf-8').write(js)
         print(l,'contenus',len(ct),'citations',len(qt),'manquantes',miss,'grille',cw['h'],'x',cw['w'])
 if __name__=='__main__':main()

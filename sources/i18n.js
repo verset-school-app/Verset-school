@@ -8,10 +8,18 @@ const BGVER={fr:"LSG",en:"KJV",es:"RVA"}[LANG];
 const LOCALE={fr:"fr-FR",en:"en-GB",es:"es-ES"}[LANG];
 const UI=LANG==="fr"?null:I18N.ui[LANG],DLAB=LANG==="fr"?null:I18N.labels[LANG],BK=LANG==="fr"?null:I18N.books[LANG];
 function T(s){if(!UI||typeof s!=="string")return s;const t=UI[s];return t===undefined?s:t}
-function setLang(l){try{localStorage.setItem("vs-lang",l)}catch(e){}location.reload()}
+/* La langue choisie est téléchargée avant de recharger : elle reste ensuite disponible hors connexion. */
+function setLang(l){try{localStorage.setItem("vs-lang",l)}catch(e){}const go=()=>location.reload();if(l==="fr")go();else fetch("lang/"+l+".js").then(go,go)}
 /* Livres : « Jean 3:16 » devient « John 3:16 ». */
 const BKRE=BK?new RegExp("(^|[^0-9A-Za-zÀ-ÿ])("+Object.keys(BK).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?= \\d)","g"):null;
-function TB(s){return BKRE&&typeof s==="string"?s.replace(BKRE,(m,a,b)=>a+BK[b]):s}
+/* Numéros : la Segond compte souvent le titre d'un psaume comme verset 1 ; la King James et la Reina-Valera non.
+   VX (dans lang/xx.js) donne la correspondance : [livre, chapitre, du verset, au verset, chapitre cible, décalage]. */
+const VXR=LANG!=="fr"&&typeof VX!=="undefined"?VX:[];
+const bkN=b=>b==="Psaume"?"Psaumes":b;
+function xcv(b,c,v){b=bkN(b);for(const r of VXR)if(r[0]===b&&r[1]===c&&v>=r[2]&&v<=r[3])return[r[4],v+r[5]];return[c,v]}
+function xcvInv(b,c,v){b=bkN(b);for(const r of VXR)if(r[0]===b&&r[4]===c&&v-r[5]>=r[2]&&v-r[5]<=r[3])return[r[1],v-r[5]];return[c,v]}
+const BKRE2=BK?new RegExp("(^|[^0-9A-Za-zÀ-ÿ])("+Object.keys(BK).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+") (\\d+)(?::(\\d+)(?:[-–](\\d+))?)?","g"):null;
+function TB(s){if(!BKRE2||typeof s!=="string")return s;return s.replace(BKRE2,(m,a,b,c,v,w)=>{if(!v)return a+BK[b]+" "+c;const x=xcv(b,+c,+v);let r=a+BK[b]+" "+x[0]+":"+x[1];if(w){const y=xcv(b,+c,+w);r+="-"+(y[0]===x[0]?y[1]:y[0]+":"+y[1])}return r})}
 /* Libellés venant des données (thèmes, parcours, défis, livres seuls). */
 function TL(s){if(!DLAB||typeof s!=="string")return s;return DLAB[s]||BK[s]||s}
 function trText(t){const raw=t.nodeValue;if(!raw||raw.length>600)return;const k=raw.trim();if(!k)return;

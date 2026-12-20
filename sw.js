@@ -1,10 +1,20 @@
 // Verset School : s'ouvre vite, même avec un réseau faible, fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v19";
+const CACHE = "verset-school-v20";
 const AUDIO = "vs-audio-1"; // voix des versets : gardée d'une version à l'autre
 const BIBLE = "vs-bible-1"; // livres de la Bible lus dans l'ordre : gardés d'une version à l'autre
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./confidentialite.html"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await c.addAll(FILES);
+    // Langue déjà utilisée (anglais, espagnol) : téléchargée à nouveau avec la version, pour rester disponible hors connexion.
+    const used = new Set();
+    for (const k of await caches.keys()) {
+      if (!k.startsWith("verset-school") || k === CACHE) continue;
+      const old = await caches.open(k);
+      for (const l of ["en", "es"]) if (await old.match("./lang/" + l + ".js")) used.add("./lang/" + l + ".js");
+    }
+    if (used.size) await c.addAll([...used]).catch(() => {});
+  }));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => {

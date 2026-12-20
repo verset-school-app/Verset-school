@@ -13,9 +13,12 @@ Le propriétaire travaille depuis un téléphone Android : réponds en français
 
 ## Construire
 `build.py` lit les fichiers de `sources/` et écrit `../out/index.html` : crée un dossier `out` à côté de `sources/`, puis copie le résultat à la racine sous le nom `index.html`.
+Il lance aussi `build_lang.py`, qui écrit `lang/en.js` et `lang/es.js` (chargés seulement hors français) à partir de `sources/i18n/` : `content.en.json` / `content.es.json` (texte français → traduction), `games.json` (jeux de mots par langue), et des Bibles `bible/en` (King James) et `bible/es` (Reina-Valera 1909) pour les citations et la correspondance des numéros de versets (Psaumes, Jonas, Michée).
+Les menus et boutons sont traduits dans `sources/lang.json`. Un texte français modifié ou ajouté dans les données doit aussi l'être dans `content.en.json` et `content.es.json`, sinon il reste en français.
 
 ## Tester avant chaque mise en ligne
 Les tests ont un chemin vers `index.html` écrit en dur au début (variable `URL`) : adapte-le.
+`i18n_test.py` vérifie l'anglais et l'espagnol (contenus, numéros de versets, jeux) ; il trouve `index.html` tout seul, `PW_CHROME` donne un Chromium déjà installé et `VS_URL` un serveur local (pour la lecture dans l'ordre de la Bible).
 `crawl2.py` parcourt tous les écrans et les 301 versets ; `feat_test`, `badge_test`, `games3_nob`, `splash2`, `ctx_test`, `pb_test`, `live_test` et `duel_modes_test` (duels, avec un faux PeerJS `live_mock.js`) couvrent le reste. Aucun ne doit afficher d'erreur.
 
 ## Règles de contenu
