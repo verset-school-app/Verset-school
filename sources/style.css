@@ -431,3 +431,9 @@ a.btn{text-decoration:none}
 .lsrep{color:var(--muted)}
 .lsrep[aria-pressed="true"]{color:var(--ok);outline:2px solid currentColor}
 .shnote{display:flex;gap:12px;align-items:center}
+
+/* amis et défis en ligne */
+.ocode{font-size:2.3rem;font-weight:900;letter-spacing:.18em;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.orow{flex-wrap:nowrap}
+.ibtn{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center}
+.ibtn svg{width:20px;height:20px}

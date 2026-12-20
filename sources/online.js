@@ -1,0 +1,184 @@
+/* ---------- En ligne : amis, messages, classements de groupe et défis ----------
+   Serveur : Firebase (Authentication anonyme + Firestore), appelé par son API web, sans bibliothèque.
+   La configuration web Firebase n'est pas secrète : la sécurité vient des règles (firestore.rules).
+   Tant que FB est vide, les écrans en ligne affichent « Bientôt disponible ». */
+const FB={apiKey:"",projectId:""};
+/* tests sur l'ordinateur seulement : émulateurs Firebase locaux */
+const FBX=(()=>{try{return/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?JSON.parse(localStorage.getItem("vs-fb-test")||"null"):null}catch(e){return null}})();
+const FBC=FBX||FB,ONLINE=!!(FBC.apiKey&&FBC.projectId);
+const FBU={auth:(FBX?FBX.emu+"/":"https://")+"identitytoolkit.googleapis.com",sts:(FBX?FBX.emu+"/":"https://")+"securetoken.googleapis.com",fs:(FBX?FBX.fs:"https://firestore.googleapis.com")+"/v1/projects/"+FBC.projectId+"/databases/(default)/documents"};
+const ODAY=864e5,OCODE=[..."ABCDEFGHJKMNPQRSTUVWXYZ23456789"];
+const oId=n=>Array.from({length:n},()=>OCODE[Math.floor(Math.random()*OCODE.length)]).join("");
+let OT={t:null,exp:0};
+async function oSignUp(){const r=await fetch(FBU.auth+"/v1/accounts:signUp?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})});if(!r.ok)throw new Error("signup "+r.status);const j=await r.json();OT={t:j.idToken,exp:Date.now()+(+j.expiresIn)*1000};return{uid:j.localId,rt:j.refreshToken}}
+async function oToken(){if(OT.t&&Date.now()<OT.exp-6e4)return OT.t;if(!S.on||!S.on.rt)throw new Error("noauth");
+ const r=await fetch(FBU.sts+"/v1/token?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(S.on.rt)});
+ if(!r.ok)throw new Error("token "+r.status);const j=await r.json();OT={t:j.id_token,exp:Date.now()+(+j.expires_in)*1000};if(j.refresh_token&&j.refresh_token!==S.on.rt){S.on.rt=j.refresh_token;save()}return OT.t}
+/* Firestore : conversion des valeurs */
+const fEnc=v=>v==null?{nullValue:null}:typeof v==="boolean"?{booleanValue:v}:typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==="string"?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(fEnc)}}:{mapValue:{fields:fFields(v)}};
+const fFields=o=>{const f={};for(const k in o)if(o[k]!==undefined)f[k]=fEnc(o[k]);return f};
+const fDec=x=>"stringValue" in x?x.stringValue:"integerValue" in x?+x.integerValue:"doubleValue" in x?x.doubleValue:"booleanValue" in x?x.booleanValue:"arrayValue" in x?(x.arrayValue.values||[]).map(fDec):"mapValue" in x?fObj(x.mapValue.fields||{}):"timestampValue" in x?Date.parse(x.timestampValue):null;
+const fObj=f=>{const o={};for(const k in f)o[k]=fDec(f[k]);return o};
+const fDoc=d=>d&&d.name?Object.assign(fObj(d.fields||{}),{_id:d.name.split("/").pop()}):null;
+async function fReq(method,path,body){const t=await oToken(),r=await fetch(FBU.fs+path,{method,headers:{"Authorization": "Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ if(r.status===404&&method==="GET")return null;if(!r.ok){const e=new Error("fs "+r.status);e.status=r.status;throw e}const x=await r.text();return x?JSON.parse(x):null}
+const fGet=async p=>fDoc(await fReq("GET",p));
+const fList=async p=>{const j=await fReq("GET",p+"?pageSize=300");return(j&&j.documents||[]).map(fDoc)};
+const fMask=o=>Object.keys(o).map(k=>"updateMask.fieldPaths="+encodeURIComponent(k)).join("&");
+const fSet=(p,o)=>fReq("PATCH",p+"?"+fMask(o),{fields:fFields(o)});
+const fCreate=(p,o)=>fReq("PATCH",p+"?currentDocument.exists=false",{fields:fFields(o)});
+const fAdd=(p,o)=>fReq("POST",p,{fields:fFields(o)});
+const fDel=p=>fReq("DELETE",p);
+const fName=p=>"projects/"+FBC.projectId+"/databases/(default)/documents"+p;
+const fCommit=ws=>fReq("POST",":commit",{writes:ws.map(([p,o])=>({update:{name:fName(p),fields:fFields(o)},updateMask:{fieldPaths:Object.keys(o)}}))});
+
+/* ---------- profil ---------- */
+const oMe=()=>({name:S.name||"Ami",streak:streak(),xp:xp(),mast:mastered(),upd:Date.now()});
+const oLink=()=>location.href.split("#")[0]+"#ami-"+S.on.code;
+async function oActivate(){if(S.on&&S.on.code)return;const a=await oSignUp();S.on={uid:a.uid,rt:a.rt,code:null};save();
+ for(let k=0;k<8&&!S.on.code;k++){const c=oId(6);try{await fCreate("/codes/"+c,{uid:a.uid});S.on.code=c}catch(e){if(e.status!==400&&e.status!==409&&e.status!==403)throw e}}
+ if(!S.on.code)throw new Error("code");await fSet("/users/"+a.uid,Object.assign(oMe(),{code:S.on.code}));save();track("amis-active","Amis : activé")}
+/* mise à jour discrète du profil (série, points), au plus toutes les 10 minutes */
+async function oSync(force){if(!ONLINE||!S.on||!S.on.code)return;if(!force&&Date.now()-(S.on.sy||0)<6e5)return;S.on.sy=Date.now();save();
+ try{await fSet("/users/"+S.on.uid,oMe());if(S.group&&S.on.g===S.group.code)await fSet("/groups/"+S.group.code+"/members/"+S.on.uid,{name:S.group.me||S.name||"Ami",xp:xp(),streak:streak()})}catch(e){}}
+const oSend=(to,o)=>fAdd("/users/"+to+"/inbox",Object.assign({from:S.on.uid,fromName:S.name||"Ami",ts:Date.now(),read:false},o));
+async function oAddFriend(code){code=String(code||"").trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))throw new Error("format");if(code===S.on.code)throw new Error("self");
+ const c=await fGet("/codes/"+code);if(!c||!c.uid)throw new Error("nf");const p=await fGet("/users/"+c.uid),now=Date.now();
+ await fSet("/users/"+S.on.uid+"/friends/"+c.uid,{name:p&&p.name||"Ami",since:now});await fSet("/users/"+c.uid+"/friends/"+S.on.uid,{name:S.name||"Ami",since:now});
+ await oSend(c.uid,{type:"friend"});track("ami-ajoute","Amis : ami ajouté");return p&&p.name||"Ami"}
+/* messages non lus, pour l'accueil (au plus une requête par minute) */
+const OIN={n:0,ts:0};
+async function oUnread(){if(!ONLINE||!S.on||!S.on.code)return 0;if(Date.now()-OIN.ts<6e4)return OIN.n;OIN.ts=Date.now();try{const l=await fList("/users/"+S.on.uid+"/inbox");OIN.n=l.filter(m=>!m.read).length}catch(e){}return OIN.n}
+function homeInbox(){const box=h("div",{});if(!ONLINE||!S.on||!S.on.code)return box;oSync();
+ oUnread().then(n=>{if(!n||!document.body.contains(box))return;box.replaceChildren(h("button",{type:"button",class:"item",style:"border-color:"+C.coral,onclick:()=>{sfx.tap();friendsHome()}},h("span",{class:"sq",style:"background:"+C.coral},ic("bell")),h("span",{class:"grow"},h("b",{},n>1?n+" nouveaux messages":"1 nouveau message"),h("small",{},"Tes amis t'ont écrit ou défié")),ic("back","rot")))});return box}
+function friendsTeaser(){return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();friendsHome()}},h("span",{class:"sq",style:"background:"+C.coral},ic("users")),h("span",{class:"grow"},h("b",{},"Mes amis"),h("small",{},S.on&&S.on.code?"Ton code ami : "+S.on.code: "Ajoute tes amis, défie-les, partage des versets")),ic("back","rot"))}
+
+/* ---------- écran Mes amis ---------- */
+function oSoon(back,title){render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:back},ic("back")),h("h1",{},title)),
+ h("section",{class:"card"},h("h2",{},"Bientôt disponible"),h("p",{class:"muted"},"Cette partie a besoin du serveur de Verset School. Elle s'ouvrira très bientôt."))])}
+function oOffer(back,title,then){const m=h("p",{class:"muted small","aria-live":"polite"});
+ render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:back},ic("back")),h("h1",{},title)),
+  h("section",{class:"hero",style:"--c:"+C.coral},h("div",{class:"deco",html:dove("flap")}),h("h2",{},"Retrouve tes amis sur Verset School"),h("p",{},"Un code ami pour vous ajouter, des défis, des versets à partager et le classement de ton église.")),
+  h("section",{class:"card"},h("h2",{},"Ce que les autres verront"),h("ul",{class:"plain"},h("li",{},"Ton prénom, ta série de jours et tes points."),h("li",{},"Pas d'e-mail, pas de mot de passe, pas de numéro de téléphone.")),h("p",{class:"muted small"},"Tes progrès restent sur ton téléphone. Garde ton code de sauvegarde (Progrès › Réglages) : il contient aussi ton compte d'amis.")),
+  B([ic("check"),"Activer"],async()=>{if(!S.name){m.textContent="Indique d'abord ton prénom dans Progrès › Réglages.";return}m.textContent="Un instant…";try{await oActivate();then()}catch(e){m.textContent="Connexion impossible. Vérifie internet et réessaie."}},"block",C.coral),m])}
+async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.on||!S.on.code)return oOffer(home,"Mes amis",()=>friendsHome(pre));
+ const box=h("div",{class:"stack"},h("p",{class:"muted"},"Chargement…")),m=h("p",{class:"muted small","aria-live":"polite"});
+ const inp=h("input",{id:"fcode",placeholder: "Code de ton ami, ex. K7PM2Q",maxlength:"6",autocomplete:"off",style:"text-transform:uppercase",value:pre||null}),out=h("div",{});
+ const add=async()=>{m.textContent="Un instant…";try{const n=await oAddFriend(inp.value);inp.value="";m.textContent=n+" est maintenant ton ami.";good(m);load()}catch(e){m.textContent=e.message==="self"?"C'est ton propre code.":e.message==="format"?"Le code fait 6 caractères.":e.message==="nf"?"Aucun ami avec ce code.": "Connexion impossible. Réessaie."}};
+ const share=async()=>{const t="Ajoute-moi comme ami sur Verset School, mon code : "+S.on.code+". "+oLink();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}copy(t,out)};
+ render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:home},ic("back")),h("h1",{},"Mes amis")),
+  h("section",{class:"hero center",style:"--c:"+C.coral},h("p",{class:"kicker"},"Ton code ami"),h("p",{class:"ocode"},S.on.code),h("div",{class:"row",style:"justify-content:center"},B([ic("ext"),"Partager mon lien"],share,"white")),out),
+  h("section",{class:"card"},h("h2",{},"Ajouter un ami"),inp,B("Ajouter",add,"block",C.coral),m),
+  box]);
+ if(pre&&/^[A-Z0-9]{6}$/.test(pre)&&pre!==S.on.code)add();
+ async function load(){try{const[fr,inb]=await Promise.all([fList("/users/"+S.on.uid+"/friends"),fList("/users/"+S.on.uid+"/inbox")]);
+  const prof=await Promise.all(fr.map(f=>fGet("/users/"+f._id).catch(()=>null)));inb.sort((a,b)=>b.ts-a.ts);
+  const unread=inb.filter(x=>!x.read);OIN.n=0;OIN.ts=Date.now();
+  box.replaceChildren(
+   h("h2",{},"Messages"),inb.length?h("div",{class:"stack"},inb.slice(0,30).map(x=>oMsg(x))):h("p",{class:"muted small"},"Aucun message pour l'instant."),
+   h("h2",{},"Mes amis"),fr.length?h("div",{class:"stack"},fr.map((f,k)=>oFriendRow(f,prof[k]))):h("p",{class:"muted small"},"Partage ton code ou ton lien pour ajouter tes premiers amis."));
+  unread.forEach(x=>fSet("/users/"+S.on.uid+"/inbox/"+x._id,{read:true}).catch(()=>{}));
+  inb.slice(40).forEach(x=>fDel("/users/"+S.on.uid+"/inbox/"+x._id).catch(()=>{}))}
+ catch(e){box.replaceChildren(h("p",{class:"muted"},"Connexion impossible. Vérifie internet et réessaie."),B("Réessayer",()=>friendsHome(),"ghost sm"))}}
+ load()}
+function oFriendRow(f,p){const name=p&&p.name||f.name||"Ami",ib=(i,lbl,fn)=>h("button",{type:"button",class:"ibtn","aria-label":lbl,title:lbl,onclick:()=>{sfx.tap();fn()}},ic(i));
+ return h("div",{class:"item orow"},h("span",{class:"sq",style:"background:"+C.grape},h("b",{},name.slice(0,1).toUpperCase())),h("span",{class:"grow"},h("b",{},name),h("small",{},p?"Série "+(p.streak||0)+" · "+(p.xp||0)+" pts · "+(p.mast||0)+" versets maîtrisés":"")),
+  ib("game","Défier "+name,()=>oFriendDuel(f._id,name)),ib("book","Envoyer un verset à "+name,()=>oPickVerse(f._id,name)),ib("heart","Encourager "+name,async()=>{try{await oSend(f._id,{type:"cheer"});toast("Encouragement envoyé à "+name+" !",2200)}catch(e){toast("Connexion impossible.")}}))}
+function oVerseById(id){return all().find(v=>v.id===id)||null}
+function oPickVerse(to,name){const mine=all().filter(v=>(S.lv[v.id]||0)>0),list=(mine.length?mine:VERSES.slice(0,30)).slice(0,60);
+ render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:()=>friendsHome()},ic("back")),h("h1",{},"Envoyer un verset")),
+  h("p",{class:"muted"},mine.length?"Les versets que tu apprends. Touche celui à envoyer à "+name+".": "Touche le verset à envoyer à "+name+"."),
+  h("div",{class:"stack"},list.map(v=>h("button",{type:"button",class:"item",onclick:async()=>{sfx.tap();try{await oSend(to,{type:"verse",vid:v.id,ref:v.ref});toast("Verset envoyé à "+name+" !",2200);friendsHome()}catch(e){toast("Connexion impossible.")}}},h("span",{class:"sq",style:"background:"+colorOf(v)},ic("book")),h("span",{class:"grow"},h("b",{},v.ref),h("small",{},v.txt)))))])}
+function oMsg(x){const n=x.fromName||"Ami",st=x.read?"":"border-color:"+C.coral,row=(i,c,t,sub,act)=>h("div",{class:"item",style:st},h("span",{class:"sq",style:"background:"+c},ic(i)),h("span",{class:"grow"},h("b",{},t),sub?h("small",{style:"white-space:normal"},sub):null),act||null);
+ if(x.type==="friend")return row("users",C.grape,n+" t'a ajouté comme ami.","Vous pouvez maintenant vous défier et partager des versets.");
+ if(x.type==="cheer")return row("heart",C.rose,n+" t'encourage !","Continue, la Parole porte du fruit dans ta vie.");
+ if(x.type==="verse"){const v=oVerseById(x.vid);return row("book",v?colorOf(v):C.sky,n+" t'envoie un verset : "+(v?v.ref:x.ref||""),v?v.txt:"",v?B("Ouvrir",()=>verse(v),"sm",C.sky):null)}
+ if(x.type==="fchal")return row("game",C.coral,n+" te lance un défi !","Son score reste caché jusqu'à ce que tu joues.",B("Relever",()=>oFriendAccept(x.cid),"sm",C.coral));
+ if(x.type==="fres"||x.type==="gres"){const w=x.win===S.on.uid,t=!x.win;return row(w?"star":"game",w?C.sun:t?C.sky:"#9AA3B8",(x.type==="gres"?(x.gname?x.gname+" · ":""):"")+(x.forfeit?"Victoire par forfait contre "+n:w?"Tu as battu "+n+" !":t?"Égalité avec "+n:n+" a gagné le défi"),(x.forfeit?"": "Ton score : "+x.my+"/10 · "+n+" : "+x.their+"/10")+(x.note?" · "+x.note:""))}
+ if(x.type==="gchal")return row(x.kind==="crown"?"star":"bolt",x.kind==="crown"?C.sun:C.grape,n+(x.kind==="crown"?" te lance un défi Couronne":" te lance un défi Points")+(x.gname?" · "+x.gname:""),"Tu as 48 h pour jouer.",B("Voir",()=>{if(S.group&&S.group.code===x.gid)groupOnline();else toast("Ce défi concerne un autre groupe.",2200)},"sm",C.grape));
+ return row("bell",C.sky,n,"")}
+
+/* ---------- défi entre amis (hors groupe) ---------- */
+function oResultScreen(p,items,ans,title,sub,back){reward(p);sfx.win();flyDove();
+ render("games",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("p",{class:"kicker"},title),h("h1",{},p+" sur 10"),h("p",{class:"muted"},sub)),B("Continuer",back,"block",C.grape),dReview(items,ans)],true)}
+function oFriendDuel(to,name){dPicker("Défier "+name,cfg=>{const seed=oId(8);dPlay({cfg,seed,quit:()=>friendsHome(),onEnd:async(p,ans,items)=>{const id=oId(12);
+  try{await fCreate("/challenges/"+id,{kind:"friend",from:S.on.uid,to,fromName:S.name||"Ami",toName:name,cfg:dCfgStr(cfg),seed,fs:p,ts:-1,st:"open",created:Date.now(),dl:Date.now()+2*ODAY});await oSend(to,{type:"fchal",cid:id});
+   track("ami-defi","Amis : défi lancé");oResultScreen(p,items,ans,dName(cfg),"Défi envoyé à "+name+". Tu verras le résultat dans tes messages.",()=>friendsHome())}
+  catch(e){oResultScreen(p,items,ans,dName(cfg),"Le défi n'a pas pu être envoyé : vérifie internet.",()=>friendsHome())}}})},()=>friendsHome())}
+async function oFriendAccept(cid){let c;try{c=await fGet("/challenges/"+cid)}catch(e){toast("Connexion impossible.");return}
+ if(!c||c.to!==S.on.uid){toast("Ce défi n'existe plus.");return}if(c.st!=="open"){toast("Tu as déjà joué ce défi.",2200);return}
+ const cfg=dCfgParse(c.cfg);dPlay({cfg,seed:c.seed,quit:()=>friendsHome(),onEnd:async(p,ans,items)=>{const win=p>c.fs?S.on.uid:p<c.fs?c.from:"";
+  try{await fSet("/challenges/"+cid,{ts:p,st:"done",win,end:Date.now()});await oSend(c.from,{type:"fres",cid,win,my:c.fs,their:p})}catch(e){}
+  oResultScreen(p,items,ans,dName(cfg),(win===S.on.uid?"Tu gagnes le défi !":win?c.fromName+" gagne cette fois.": "Égalité !")+" "+c.fromName+" : "+c.fs+"/10.",()=>friendsHome())}})}
+
+/* ---------- classement en ligne du groupe et défis ---------- */
+const OG={};
+const oScore=m=>(m.pts||0)+Math.max(0,(m.xp||0)-(m.xp0||0));
+const oCrownOrder=ms=>ms.slice().sort((a,b)=>(a.rank||999)-(b.rank||999)||(a.joined||0)-(b.joined||0));
+const oPtsOrder=ms=>ms.slice().sort((a,b)=>oScore(b)-oScore(a)||(a.joined||0)-(b.joined||0));
+const oLeft=t=>{const hh=Math.max(1,Math.ceil((t-Date.now())/36e5));return hh+" h"};
+async function oGroupJoin(){const g=S.group,gp="/groups/"+g.code;let gd=await fGet(gp);
+ if(!gd){try{await fCreate(gp,{name:g.name,owner:S.on.uid,crown:true,created:Date.now()})}catch(e){}gd=await fGet(gp)}
+ let me=await fGet(gp+"/members/"+S.on.uid);if(!me){const ms=await fList(gp+"/members"),r=ms.reduce((x,m)=>Math.max(x,m.rank||0),0)+1;
+  await fSet(gp+"/members/"+S.on.uid,{name:g.me||S.name||"Ami",rank:r,pts:0,xp:xp(),xp0:xp(),streak:streak(),joined:Date.now(),prot:0,cool:{}});track("groupe-en-ligne","Groupe : classement en ligne rejoint")}
+ S.on.g=g.code;save();return gd}
+function groupOnlineCard(){if(!ONLINE||!S.group)return null;return h("section",{class:"card",style:"display:flex;gap:14px;align-items:center;border-color:"+C.sun},h("span",{class:"sq",style:"background:"+C.sun},ic("star")),h("div",{class:"grow"},h("h2",{},"Classement en ligne et défis"),h("p",{class:"muted small"},"Défie les membres du groupe : prends la Couronne ou gagne des points.")),B("Ouvrir",()=>groupOnline(),"sm",C.sun))}
+async function groupOnline(view){if(!ONLINE)return oSoon(groupHome,"Classement en ligne");if(!S.on||!S.on.code)return oOffer(groupHome,"Classement en ligne",()=>groupOnline());
+ const g=S.group,gp="/groups/"+g.code,box=h("div",{class:"stack"},h("p",{class:"muted"},"Chargement…"));
+ render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:groupHome},ic("back")),h("div",{class:"grow"},h("p",{class:"kicker"},"Classement en ligne"),h("h1",{},g.name))),box]);
+ let gd,ms,cs;try{gd=await oGroupJoin();[ms,cs]=await Promise.all([fList(gp+"/members"),fList(gp+"/challenges")]);
+  const exp=cs.filter(c=>c.st==="open"&&c.dl<Date.now());for(const c of exp){try{await oResolve(gd,ms,c,null)}catch(e){}}if(exp.length)[ms,cs]=await Promise.all([fList(gp+"/members"),fList(gp+"/challenges")])}
+ catch(e){box.replaceChildren(h("p",{class:"muted"},"Connexion impossible. Vérifie internet et réessaie."),B("Réessayer",()=>groupOnline(view),"ghost sm"));return}
+ if(!box.isConnected)return;
+ const crownOn=gd&&gd.crown!==false,v=crownOn&&view!=="pts"?"crown":"pts",me=ms.find(m=>m._id===S.on.uid)||{},now=Date.now(),open=cs.filter(c=>c.st==="open");
+ OG.gd=gd;OG.ms=ms;OG.cs=cs;
+ const order=v==="crown"?oCrownOrder(ms):oPtsOrder(ms),pos=id=>order.findIndex(m=>m._id===id);
+ const today=day(),myPtsToday=cs.filter(c=>c.kind==="points"&&c.from===S.on.uid&&new Date(c.created).toLocaleDateString("fr-CA")===today).length;
+ const why=t=>{if(t._id===S.on.uid)return "";if(v==="crown"){if(pos(t._id)>pos(S.on.uid))return "Défie seulement ceux placés au-dessus de toi";
+   if(open.some(c=>c.kind==="crown"&&(c.from===S.on.uid||c.to===S.on.uid)))return "Tu as déjà un défi Couronne en cours";
+   if(open.some(c=>c.kind==="crown"&&(c.from===t._id||c.to===t._id)))return "Déjà en plein défi";
+   if((t.prot||0)>now)return "Protégé encore "+oLeft(t.prot);
+   if(((me.cool||{})[t._id]||0)>now)return "Tu pourras le redéfier dans "+oLeft(me.cool[t._id]);return null}
+  if(myPtsToday>=3)return "3 défis Points par jour, reviens demain";
+  if(open.some(c=>c.kind==="points"&&((c.from===S.on.uid&&c.to===t._id)||(c.to===S.on.uid&&c.from===t._id))))return "Un défi Points est déjà en cours entre vous";return null};
+ const mine=open.filter(c=>c.to===S.on.uid),wait=open.filter(c=>c.from===S.on.uid),done=cs.filter(c=>c.st==="done").sort((a,b)=>(b.end||0)-(a.end||0)).slice(0,6);
+ const nm=id=>(ms.find(m=>m._id===id)||{}).name||"Ancien membre";
+ const tabs=crownOn?h("div",{class:"seg",role:"group"},[["crown","Couronne"],["pts","Points"]].map(([k,l])=>h("button",{type:"button","aria-pressed":String(k===v),onclick:()=>groupOnline(k)},l))):h("p",{class:"muted small"},"Le défi Couronne est désactivé dans ce groupe.");
+ box.replaceChildren(...[
+  mine.length?h("section",{class:"card",style:"border-color:"+C.coral},h("h2",{},"À toi de jouer"),h("div",{class:"stack"},mine.map(c=>h("div",{class:"item"},h("span",{class:"sq",style:"background:"+(c.kind==="crown"?C.sun:C.grape)},ic(c.kind==="crown"?"star":"bolt")),h("span",{class:"grow"},h("b",{},nm(c.from)+(c.kind==="crown"?" veut ta place":" te défie aux points")),h("small",{},"Encore "+oLeft(c.dl)+" pour jouer")),B("Relever",()=>oGroupAccept(c),"sm",C.coral))))):null,
+  wait.length?h("section",{class:"card"},h("h2",{},"En attente"),h("div",{class:"stack",style:"gap:6px"},wait.map(c=>h("p",{class:"muted small",style:"margin:0"},(c.kind==="crown"?"Couronne": "Points")+" contre "+nm(c.to)+" · ton score "+c.fs+"/10 · il reste "+oLeft(c.dl))))):null,
+  tabs,
+  h("p",{class:"muted small"},v==="crown"?"Gagne contre quelqu'un placé au-dessus de toi et prends sa place.": "Classement par points : défis gagnés et points gagnés dans l'appli depuis ton arrivée."),
+  h("div",{class:"stack"},order.map((t,i)=>{const r=why(t),isMe=t._id===S.on.uid;
+   return h("div",{class:"item",style:isMe?"border-color:"+C.grape:null},h("span",{class:"sq",style:"background:"+(i===0?C.sun:i===1?"#9AA3B8":i===2?"#C98A4B":"var(--line)")+";width:38px;height:38px"},i===0&&v==="crown"?ic("star"):h("b",{},String(i+1))),
+    h("span",{class:"grow"},h("b",{},(t.name||"Ami")+(isMe?" (toi)":"")),h("small",{style:"white-space:normal"},isMe?(v==="crown"?"Ta place : "+(i+1):oScore(t)+" pts"):r||(v==="crown"?"Série "+(t.streak||0)+((t.prot||0)>now?" · protégé":""):oScore(t)+" pts"))),
+    isMe?(v==="pts"?null:h("b",{style:"color:"+C.grape},oScore(t)+" pts")):B("Défier",()=>{if(r){toast(r,2400);return}oGroupDuel(v==="crown"?"crown":"points",t,v==="pts"?Math.max(0,pos(S.on.uid)-pos(t._id)):0)},"sm"+(r?" ghost":""),r?null:(v==="crown"?C.sun:C.grape)))})),
+  done.length?h("section",{class:"card"},h("h2",{},"Derniers défis"),h("div",{class:"stack",style:"gap:6px"},done.map(c=>h("p",{class:"small",style:"margin:0"},(c.kind==="crown"?"Couronne · ": "Points · ")+nm(c.from)+" "+c.fs+" – "+(c.ts<0?"forfait":c.ts)+" "+nm(c.to)+" · "+(c.win?"victoire de "+nm(c.win): "égalité"))))):null,
+  h("details",{class:"card more"},h("summary",{},h("b",{},"Les règles des défis")),
+   h("p",{style:"margin-top:10px"},h("b",{},"Couronne"),". Défie quelqu'un placé au-dessus de toi, même le premier. Si tu gagnes, vous échangez vos places. Si tu perds ou en cas d'égalité, rien ne bouge, mais tu attends 24 h avant de le redéfier. Après un défi, les deux joueurs sont protégés 24 h. Un seul défi Couronne à la fois."),
+   h("p",{},h("b",{},"Points"),". Défie qui tu veux, 3 défis par jour. Le gagnant marque 20 points, plus 5 points par place qui le séparait de l'autre s'il était derrière (60 au maximum). Le perdant marque 5 points pour avoir joué ; l'égalité donne 10 points chacun. Tu remontes selon ton total."),
+   h("p",{class:"muted small"},"Les deux joueurs ont les mêmes 10 questions. Celui qui est défié a 48 h pour jouer, sinon il perd par forfait.")),
+  gd&&gd.owner===S.on.uid?h("section",{class:"card"},h("h2",{},"Réglages du responsable"),h("p",{class:"muted small"},"Tu as créé ce classement : tu choisis si le défi Couronne (échange de places) est actif."),
+   B(crownOn?"Désactiver le défi Couronne": "Activer le défi Couronne",async()=>{try{await fSet(gp,{crown:!crownOn});groupOnline()}catch(e){toast("Connexion impossible.")}},"ghost sm")):null].filter(Boolean))}
+function oGroupDuel(kind,t,gap){const g=S.group,gp="/groups/"+g.code;
+ dPicker((kind==="crown"?"Couronne : ": "Points : ")+t.name,cfg=>{const seed=oId(8);dPlay({cfg,seed,quit:()=>groupOnline(),onEnd:async(p,ans,items)=>{const id=oId(12);
+  try{await fCreate(gp+"/challenges/"+id,{kind,from:S.on.uid,to:t._id,cfg:dCfgStr(cfg),seed,fs:p,ts:-1,st:"open",gap,created:Date.now(),dl:Date.now()+2*ODAY});
+   await oSend(t._id,{type:"gchal",kind,gid:g.code,gname:g.name,cid:id});track(kind==="crown"?"defi-couronne":"defi-points",kind==="crown"?"Groupe : défi Couronne": "Groupe : défi Points");
+   oResultScreen(p,items,ans,dName(cfg),"Défi envoyé à "+t.name+". Il a 48 h pour jouer les mêmes questions.",()=>groupOnline(kind==="crown"?"crown":"pts"))}
+  catch(e){oResultScreen(p,items,ans,dName(cfg),"Le défi n'a pas pu être envoyé : vérifie internet.",()=>groupOnline())}}})},()=>groupOnline())}
+function oGroupAccept(c){const cfg=dCfgParse(c.cfg);dPlay({cfg,seed:c.seed,quit:()=>groupOnline(),onEnd:async(p,ans,items)=>{let msg="";
+  try{const gp="/groups/"+S.group.code,fresh=await fGet(gp+"/challenges/"+c._id);if(!fresh||fresh.st!=="open")msg="Ce défi était déjà terminé.";
+   else{const ms=await fList(gp+"/members"),r=await oResolve(OG.gd,ms,fresh,p);msg=r}}catch(e){msg="Le résultat n'a pas pu être enregistré : vérifie internet."}
+  oResultScreen(p,items,ans,dName(cfg),msg,()=>groupOnline(c.kind==="crown"?"crown":"pts"))}})}
+/* résultat d'un défi de groupe : places échangées (Couronne) ou points (Points) ; toScore null = forfait */
+async function oResolve(gd,ms,c,toScore){const gp="/groups/"+S.group.code,A=ms.find(m=>m._id===c.from),Bm=ms.find(m=>m._id===c.to),now=Date.now(),ff=toScore==null,ts=ff?-1:toScore;
+ const win=ff?c.from:c.fs>ts?c.from:ts>c.fs?c.to:"",w=[[gp+"/challenges/"+c._id,{st:"done",ts,win,end:now}]];let note="",mine="";
+ if(c.kind==="crown"){if(win===c.from&&A&&Bm){w.push([gp+"/members/"+c.from,{rank:Bm.rank,prot:now+ODAY}],[gp+"/members/"+c.to,{rank:A.rank,prot:now+ODAY}]);note="Places échangées";mine=c.to===S.on.uid?"Tu perds ta place, mais tu pourras la reprendre !":""}
+  else{if(Bm)w.push([gp+"/members/"+c.to,{prot:now+ODAY}]);if(A){const cool=Object.assign({},A.cool||{});cool[c.to]=now+ODAY;w.push([gp+"/members/"+c.from,{cool,prot:now+ODAY}])}note="Places inchangées";mine=c.to===S.on.uid?"Tu gardes ta place !":""}}
+ else{const add=(m,n)=>{if(m)w.push([gp+"/members/"+m._id,{pts:(m.pts||0)+n}])};
+  if(ff){add(A,20);note="+20 points"}else if(!win){add(A,10);add(Bm,10);note="+10 points chacun"}
+  else{const g=win===c.from?Math.min(60,20+5*(c.gap||0)):20;add(win===c.from?A:Bm,g);add(win===c.from?Bm:A,5);note="+"+g+" points pour le gagnant";mine=win===S.on.uid?"+"+g+" points !":"+5 points pour avoir joué"}}
+ await fCommit(w);
+ try{await oSend(c.from,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:c.fs,their:ts,forfeit:ff,note})}catch(e){}
+ if(ff&&c.to!==S.on.uid)try{await oSend(c.to,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:-1,their:c.fs,forfeit:false,note: "Forfait : délai de 48 h dépassé"})}catch(e){}
+ const res=win===S.on.uid?"Tu gagnes le défi !":win?"Ton adversaire gagne cette fois.": "Égalité !";return res+" "+(mine||note)}

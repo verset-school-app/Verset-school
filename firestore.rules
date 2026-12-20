@@ -1,0 +1,59 @@
+rules_version = '2';
+// Règles de sécurité Firestore de Verset School (amis, messages, classements de groupe, défis).
+// À coller dans la console Firebase : Firestore Database › Règles › Publier.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function small() { return request.resource.data.size() <= 20; }
+    function member(gid) { return exists(/databases/$(db)/documents/groups/$(gid)/members/$(me())); }
+
+    // Profil public : prénom, série, points
+    match /users/{uid} {
+      allow read: if signed();
+      allow write: if signed() && me() == uid && small();
+      // Liste d'amis : chacun s'ajoute dans la liste de l'autre
+      match /friends/{fid} {
+        allow read: if signed() && me() == uid;
+        allow write: if signed() && (me() == uid || me() == fid);
+      }
+      // Boîte de messages : on écrit en son propre nom, seul le destinataire lit
+      match /inbox/{mid} {
+        allow read, update, delete: if signed() && me() == uid;
+        allow create: if signed() && request.resource.data.from == me() && small();
+      }
+    }
+
+    // Codes amis : créés une seule fois, jamais modifiés
+    match /codes/{code} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.uid == me();
+    }
+
+    // Défis entre amis
+    match /challenges/{cid} {
+      allow read: if signed() && (resource.data.from == me() || resource.data.to == me());
+      allow create: if signed() && request.resource.data.from == me() && small();
+      allow update: if signed() && (resource.data.from == me() || resource.data.to == me());
+    }
+
+    // Groupes d'église
+    match /groups/{gid} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.owner == me();
+      allow update: if signed() && resource.data.owner == me()
+                    && request.resource.data.owner == resource.data.owner;
+      match /members/{uid} {
+        allow read: if signed();
+        allow create: if signed() && me() == uid && small();
+        allow update: if signed() && member(gid) && small();
+        allow delete: if signed() && (me() == uid || get(/databases/$(db)/documents/groups/$(gid)).data.owner == me());
+      }
+      match /challenges/{cid} {
+        allow read: if signed() && member(gid);
+        allow create: if signed() && member(gid) && request.resource.data.from == me() && small();
+        allow update: if signed() && member(gid);
+      }
+    }
+  }
+}

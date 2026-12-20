@@ -152,6 +152,7 @@ render("home",[
  h("header",{class:"top"},h("button",{type:"button",class:"logo","aria-label":"Faire voler la colombe",html:dove("slow"),onclick:flyDove}),h("div",{class:"grow"},h("p",{class:"kicker"},"Verset School"),h("h1",{style:"font-size:1.3rem"},(hr<18?"Bonjour":"Bonsoir")+(S.name?" "+S.name:""))),h("button",{type:"button",class:"chip",style:"color:"+C.coral,"aria-label":streak()+" jours de suite. Comment ça marche ?",onclick:explain},ic("flame"),streak()),shield().n?h("button",{type:"button",class:"chip",style:"color:"+C.sky,"aria-label":shield().n+" boucliers de série. Comment ça marche ?",onclick:explain},ic("shield"),shield().n):null,h("button",{type:"button",class:"chip",style:"color:"+C.sun,"aria-label":xp()+" points. Comment ça marche ?",onclick:explain},ic("bolt"),xp())),
  h("p",{class:"motto"},"Apprends la Parole, garde-la, prie avec elle."),
  shieldNote(),
+ homeInbox(),
  hero,
  reviewCard(),
  pbLine(),
@@ -876,11 +877,12 @@ while((m=re.exec(text))){if(m[1]!==S.group.code||m[2]!==w||m[3]===S.group.me)con
 function groupHome(){SESSION=false;if(!S.group)return groupSetup();const g=S.group,w=isoWeek(),x=gw(),v=weekVerse(g),c=C.grape,out=h("div",{});
 const rows=[myRow(),...Object.values((S.board||{})[w]||{})].sort((a,b)=>pts(b)-pts(a));
 const paste=h("textarea",{id:"paste",rows:"4",placeholder:"Colle ici les messages Verset School reçus dans le groupe WhatsApp"}),pm=h("p",{class:"muted small","aria-live":"polite"});
-let sure=false;const quit=h("button",{type:"button",class:"link"},"Quitter le groupe");quit.onclick=()=>{if(!sure){sure=true;quit.textContent="Toucher encore pour quitter";return}S.group=null;save();home()};
+let sure=false;const quit=h("button",{type:"button",class:"link"},"Quitter le groupe");quit.onclick=()=>{if(!sure){sure=true;quit.textContent="Toucher encore pour quitter";return}if(ONLINE&&S.on&&S.on.g===g.code){fDel("/groups/"+g.code+"/members/"+S.on.uid).catch(()=>{});delete S.on.g}S.group=null;save();home()};
 render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:home},ic("back")),h("div",{class:"grow"},h("p",{class:"kicker"},"Mon église · "+weekLabel(w)),h("h1",{},g.name))),
  h("section",{class:"hero",style:"--c:"+colorOf(v)},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},"Verset de la semaine, pour tout le groupe"),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref+(v.ex?" (extrait)":"")),
   h("div",{class:"row"},x.v?h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Appris cette semaine"):B([ic("play"),"L'apprendre"],()=>verse(v),"white"))),
  h("section",{class:"card",style:"display:flex;gap:14px;align-items:center"},h("span",{class:"sq",style:"background:"+C.coral},ic("star")),h("div",{class:"grow"},h("h2",{},"Quiz de la semaine"),h("p",{class:"muted small"},x.q==null?"10 questions, les mêmes pour tout le groupe.":"Ton score officiel : "+x.q+"/10 (premier essai)")),B(x.q==null?"Jouer":"Rejouer",()=>groupQuiz(),"sm",C.coral)),
+ groupOnlineCard(),
  B([ic("users"),"Partager mon résultat dans le groupe"],()=>copy(shareText(),out),"block",c),out,
  h("h2",{},"Classement de la "+weekLabel(w)),
  h("div",{class:"stack"},rows.map((r,i)=>h("div",{class:"item",style:r.me?"border-color:"+c:null},h("span",{class:"sq",style:"background:"+(i===0?C.sun:i===1?"#9AA3B8":i===2?"#C98A4B":"var(--line)")+";width:38px;height:38px"},h("b",{},String(i+1))),h("span",{class:"grow"},h("b",{},r.n+(r.me?" (toi)":"")),h("small",{},(r.v?"Verset ✓":"Verset –")+" · quiz "+(r.q==null?"–":r.q+"/10")+" · série "+r.s)),h("b",{style:"color:"+c},pts(r)+" pts")))),
@@ -1081,7 +1083,7 @@ function listenPlay(t,vs,start=0){const c=THEMES[t]||C.sky;
  LP=P;show()}
 /* Accueil : une seule carte pour tout ce qui se fait à plusieurs */
 function togetherCard(){const t=(i,c,title,sub,f)=>h("button",{type:"button",class:"tile",style:"--c:"+c+";min-height:104px",onclick:()=>{sfx.tap();f()}},ic(i),h("b",{},title),h("small",{},sub));
- return h("section",{class:"card"},h("h2",{},"Ensemble"),groupTeaser(),h("div",{class:"grid2",style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"},t("ext",C.sky,"Inviter un ami","Partager l'appli",inviteScreen),t("users",C.grape,"Défier un ami","Mêmes questions, qui gagne ?",()=>duelHome())))}
+ return h("section",{class:"card"},h("h2",{},"Ensemble"),groupTeaser(),ONLINE?h("div",{style:"margin-top:10px"},friendsTeaser()):null,h("div",{class:"grid2",style:"display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"},t("ext",C.sky,"Inviter un ami","Partager l'appli",inviteScreen),t("users",C.grape,"Défier un ami","Mêmes questions, qui gagne ?",()=>duelHome())))}
 function inviteScreen(){render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:home},ic("back")),h("h1",{},"Inviter un ami")),inviteCard()])}
 /* Plus : présenté une seule fois, à la fin de la 3e séance terminée ; ensuite dans Progrès › Réglages */
 function plusPop(){if(S.plusPop||Object.keys(S.sess||{}).length<3)return;
@@ -1165,4 +1167,5 @@ function splash(){
 const hm=(location.hash||"").match(/^#duel-([A-Z0-9]{4})-(\d{1,2})(?:-([a-z0-9]{2,3}(?:\.\d{1,2})?))?$/);
 const lm=(location.hash||"").match(/^#live-([A-Z0-9]{4})$/);
 const gm=(location.hash||"").match(/^#groupe-([A-Z0-9]{4})(?:-([A-Za-z0-9%._~'()!*-]{1,400}))?$/);
-applyLook();splash();if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else S.seen||S.log.length?home():welcome(0);
+const am=(location.hash||"").match(/^#ami-([A-Z0-9]{6})$/);
+applyLook();splash();if(am&&ONLINE){if(!S.seen){S.seen=true;save()}friendsHome(am[1])}else if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else S.seen||S.log.length?home():welcome(0);

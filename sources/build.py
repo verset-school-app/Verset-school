@@ -25,10 +25,10 @@ def tw(s,sem):
         if v in sem: continue
         out.append(s[p:a]);out.append('T('+s[a:b]+')');p=b
     out.append(s[p:]);return ''.join(out)
-_src={f:open(f,encoding='utf-8').read() for f in ['app.js','live.js']}
+_src={f:open(f,encoding='utf-8').read() for f in ['app.js','live.js','online.js']}
 SEM=set().union(*[_scan(x)[0] for x in _src.values()])
 I18NJS='const I18N='+json.dumps(LANGJ,ensure_ascii=False,separators=(',',':'))+';\n'+open('i18n.js',encoding='utf-8').read()
-css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-8').read()+'\n'+open('data2.js',encoding='utf-8').read()+'\n'+open('refs.js',encoding='utf-8').read()+'\n'+open('context.js',encoding='utf-8').read()+'\n'+open('prayer.js',encoding='utf-8').read()+'\n'+open('pbible.js',encoding='utf-8').read()+'\n'+tw(_src['live.js'],SEM)+'\n'+open('tr.js',encoding='utf-8').read()+'\n'+open('trcontent.js',encoding='utf-8').read();data=I18NJS+'\n'+data+'\nconst HAS_LOUANGE='+('true' if os.path.exists('../audio/louange.mp3') else 'false')+';';app=tw(_src['app.js'],SEM)
+css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-8').read()+'\n'+open('data2.js',encoding='utf-8').read()+'\n'+open('refs.js',encoding='utf-8').read()+'\n'+open('context.js',encoding='utf-8').read()+'\n'+open('prayer.js',encoding='utf-8').read()+'\n'+open('pbible.js',encoding='utf-8').read()+'\n'+tw(_src['live.js'],SEM)+'\n'+open('tr.js',encoding='utf-8').read()+'\n'+open('trcontent.js',encoding='utf-8').read();data=I18NJS+'\n'+data+'\nconst HAS_LOUANGE='+('true' if os.path.exists('../audio/louange.mp3') else 'false')+';';app=tw(_src['online.js'],SEM)+'\n'+tw(_src['app.js'],SEM)
 meta='''<title>Verset School</title>
 <meta name="claude:search" content="Application pour apprendre par cœur des versets courts de la Bible (Louis Segond 1910), avec une colombe animée. Plus de 300 versets en 14 thèmes, chacun avec son contexte, son sens, des repères juifs et une question pour méditer. Cinq méthodes, Memory par familles de versets, quiz à trois niveaux avec explications, mini-jeux, plans de 7 jours, Le savais-tu sur les mots hébreux et grecs, badges et progression.">
 <meta name="claude:viewport-fit-sides" content="cover">
