@@ -278,15 +278,16 @@ function notesList(){const e=Object.entries(S.notes||{}).filter(([id,t])=>t&&all
 return h("section",{class:"card"},h("p",{class:"kicker"},"Mes notes et questions"),h("p",{class:"muted small"},"Pense à les partager avec ton pasteur ou un responsable."),h("div",{class:"stack"},e.map(([id,t])=>{const v=all().find(x=>x.id===id);return h("button",{type:"button",class:"item",onclick:()=>verse(v)},h("span",{class:"grow"},h("b",{},v.ref),h("small",{},t.length>120?t.slice(0,117)+"…":t)))})))}
 function verse(v){SESSION=false;REVIEW=false;const c=colorOf(v),lv=S.lv[v.id]||0,rec=Math.min(4,lv);let del=null;
 if(v.th==="Mes versets"){let sure=false;del=h("button",{type:"button",class:"link"},"Supprimer ce verset");del.onclick=()=>{if(!sure){sure=true;del.textContent="Toucher encore pour confirmer";return}S.mine=S.mine.filter(x=>x.id!==v.id);delete S.lv[v.id];delete S.due[v.id];save();learn()}}
-/* verset précédent / suivant dans la même catégorie : flèches sur les côtés, ou glisser le doigt */
+/* flèches sur les côtés ou glisser le doigt : verset d'avant / d'après dans la Bible ; petites flèches en haut : verset précédent / suivant de la liste */
 const sib=all().filter(x=>x.th===v.th&&kidsOK(x)),at=sib.findIndex(x=>x.id===v.id),go=d=>{const n=sib[(at+d+sib.length)%sib.length];if(n&&n.id!==v.id){sfx.tap();verse(n)}};
 const canB=!!parseRef(v.ref),nav=(d,lbl)=>canB?h("button",{type:"button",class:"vnav "+(d<0?"prev":"next"),"aria-label":lbl,onclick:e=>{e.stopPropagation();sfx.tap();bibleRead(v,d)}},ic("back",d>0?"rot":null)):null;
 const hero=h("section",{class:"hero vhero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),nav(-1,"Verset d'avant dans la Bible"),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref+(v.ex?" (extrait)":"")+(v.th==="Mes versets"?"":" · Louis Segond 1910")),nav(1,"Verset d'après dans la Bible"));
 let sx=0,sy=0;hero.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-hero.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
-render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>learn()},ic("back")),h("p",{class:"kicker grow"},v.th+(sib.length>1&&at>=0?" · "+(at+1)+"/"+sib.length:"")),lvDots(lv)),
+hero.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const d=dx<0?1:-1;if(canB){sfx.tap();bibleRead(v,d)}else go(d)}},{passive:true});
+const lnav=(d,lbl)=>sib.length>1?h("button",{type:"button",class:"lnav","aria-label":lbl,onclick:()=>go(d)},ic("back",d>0?"rot":null)):null;
+render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>learn()},ic("back")),lnav(-1,"Verset précédent de ta liste"),h("p",{class:"kicker grow"},v.th+(sib.length>1&&at>=0?" · "+(at+1)+"/"+sib.length:"")),lnav(1,"Verset suivant de ta liste"),lvDots(lv)),
  hero,
- canB||sib.length>1?h("p",{class:"muted small vhint"},canB?"‹ › : le verset d'avant ou d'après dans la Bible.":"",sib.length>1?" Glisse le doigt pour passer au verset suivant de ta liste.":""):null,
+ canB||sib.length>1?h("p",{class:"muted small vhint"},canB?"‹ › ou glisser le doigt : le verset d'avant ou d'après dans la Bible.":"",sib.length>1?(canB?" Petites flèches en haut : ta liste.":" Glisse le doigt pour passer au verset suivant de ta liste."):""):null,
  h("div",{class:"row"},listen(v),listen(v,.7),B([ic("drop"),"Prier ce verset"],()=>prayer(v),"sm",c)),
  h("button",{type:"button",class:"btn ghost sm",style:"justify-self:start",onclick:()=>shareVerse(v)},ic("ext"),"Partager en image"),
  ctxCard(v,c,lv),
