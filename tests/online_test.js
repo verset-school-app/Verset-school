@@ -47,8 +47,10 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  // forfait : C défie B aux points, délai dépassé
  await C.evaluate(()=>{window.__score=6;groupOnline('pts')});await wait(C,'Ben');await C.click('.item:has-text("Ben") button:has-text("Desafiar"), .item:has-text("Ben") button:has-text("Défier")');await C.waitForTimeout(1500);
  await C.evaluate(async()=>{const cs=await fList('/groups/K7PM/challenges');const c=cs.find(x=>x.st==='open');await fSet('/groups/K7PM/challenges/'+c._id,{dl:Date.now()-1000})});
- await B.evaluate(()=>groupOnline('pts'));await wait(B,'Carl');await B.waitForTimeout(800);
+ await Promise.all([A.evaluate(()=>groupOnline('pts')),B.evaluate(()=>groupOnline('pts'))]);await wait(B,'Carl');await wait(A,'Carl');await B.waitForTimeout(1500);
  const pts2=await A.evaluate(async()=>(await fList('/groups/K7PM/members')).map(m=>m.name+':'+m.pts).sort().join(','));ok(pts2==='Anne:20,Ben:5,Carl:20','forfait : '+pts2);
+ const ffm=await C.evaluate(async()=>(await fList('/users/'+S.on.uid+'/inbox')).filter(m=>m.type==='gres'&&m.forfeit).map(m=>m.opp));ok(ffm.length===1&&ffm[0]==='Ben','forfait : un seul message, contre '+ffm.join('|'));
+ const lfm=await B.evaluate(async()=>(await fList('/users/'+S.on.uid+'/inbox')).filter(m=>m.lostff).map(m=>m.opp+':'+m.my));ok(lfm.length===1&&lfm[0].startsWith('Carl'),'perdu par forfait : '+lfm.join('|'));
  // responsable : couper la Couronne ; un membre ne peut pas
  await A.evaluate(()=>groupOnline());await wait(A,'Désactiver');await A.click('button:has-text("Désactiver le défi Couronne")');ok(await wait(A,'désactivé dans ce groupe'),'Couronne désactivée');
  const denied=await B.evaluate(async()=>{try{await fSet('/groups/K7PM',{crown:true});return 'ACCEPTÉ'}catch(e){return e.status}});ok(denied===403,'règles : un membre ne change pas les réglages ('+denied+')');

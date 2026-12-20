@@ -30,7 +30,7 @@ const fCreate=(p,o)=>fReq("PATCH",p+"?currentDocument.exists=false",{fields:fFie
 const fAdd=(p,o)=>fReq("POST",p,{fields:fFields(o)});
 const fDel=p=>fReq("DELETE",p);
 const fName=p=>"projects/"+FBC.projectId+"/databases/(default)/documents"+p;
-const fCommit=ws=>fReq("POST",":commit",{writes:ws.map(([p,o])=>({update:{name:fName(p),fields:fFields(o)},updateMask:{fieldPaths:Object.keys(o)}}))});
+const fCommit=(ws,ut)=>fReq("POST",":commit",{writes:ws.map(([p,o],i)=>Object.assign({update:{name:fName(p),fields:fFields(o)},updateMask:{fieldPaths:Object.keys(o)}},i===0&&ut?{currentDocument:{updateTime:ut}}:{}))});
 
 /* ---------- profil ---------- */
 const oMe=()=>({name:S.name||"Ami",streak:streak(),xp:xp(),mast:mastered(),upd:Date.now()});
@@ -44,6 +44,7 @@ async function oSync(force){if(!ONLINE||!S.on||!S.on.code)return;if(!force&&Date
 const oSend=(to,o)=>fAdd("/users/"+to+"/inbox",Object.assign({from:S.on.uid,fromName:S.name||"Ami",ts:Date.now(),read:false},o));
 async function oAddFriend(code){code=String(code||"").trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))throw new Error("format");if(code===S.on.code)throw new Error("self");
  const c=await fGet("/codes/"+code);if(!c||!c.uid)throw new Error("nf");const p=await fGet("/users/"+c.uid),now=Date.now();
+ if(await fGet("/users/"+S.on.uid+"/friends/"+c.uid))return p&&p.name||"Ami";
  await fSet("/users/"+S.on.uid+"/friends/"+c.uid,{name:p&&p.name||"Ami",since:now});await fSet("/users/"+c.uid+"/friends/"+S.on.uid,{name:S.name||"Ami",since:now});
  await oSend(c.uid,{type:"friend"});track("ami-ajoute","Amis : ami ajouté");return p&&p.name||"Ami"}
 /* messages non lus, pour l'accueil (au plus une requête par minute) */
@@ -94,7 +95,7 @@ function oMsg(x){const n=x.fromName||"Ami",st=x.read?"":"border-color:"+C.coral,
  if(x.type==="cheer")return row("heart",C.rose,n+" t'encourage !","Continue, la Parole porte du fruit dans ta vie.");
  if(x.type==="verse"){const v=oVerseById(x.vid);return row("book",v?colorOf(v):C.sky,n+" t'envoie un verset : "+(v?v.ref:x.ref||""),v?v.txt:"",v?B("Ouvrir",()=>verse(v),"sm",C.sky):null)}
  if(x.type==="fchal")return row("game",C.coral,n+" te lance un défi !","Son score reste caché jusqu'à ce que tu joues.",B("Relever",()=>oFriendAccept(x.cid),"sm",C.coral));
- if(x.type==="fres"||x.type==="gres"){const w=x.win===S.on.uid,t=!x.win;return row(w?"star":"game",w?C.sun:t?C.sky:"#9AA3B8",(x.type==="gres"?(x.gname?x.gname+" · ":""):"")+(x.forfeit?"Victoire par forfait contre "+n:w?"Tu as battu "+n+" !":t?"Égalité avec "+n:n+" a gagné le défi"),(x.forfeit?"": "Ton score : "+x.my+"/10 · "+n+" : "+x.their+"/10")+(x.note?" · "+x.note:""))}
+ if(x.type==="fres"||x.type==="gres"){const w=x.win===S.on.uid,t=!x.win,n=x.opp||x.fromName||"Ami";if(x.lostff)return row("game","#9AA3B8",(x.gname?x.gname+" · ":"")+"Défi de "+n+" perdu par forfait",x.note||"");return row(w?"star":"game",w?C.sun:t?C.sky:"#9AA3B8",(x.type==="gres"?(x.gname?x.gname+" · ":""):"")+(x.forfeit?"Victoire par forfait contre "+n:w?"Tu as battu "+n+" !":t?"Égalité avec "+n:n+" a gagné le défi"),(x.forfeit?"": "Ton score : "+x.my+"/10 · "+n+" : "+x.their+"/10")+(x.note?" · "+x.note:""))}
  if(x.type==="gchal")return row(x.kind==="crown"?"star":"bolt",x.kind==="crown"?C.sun:C.grape,n+(x.kind==="crown"?" te lance un défi Couronne":" te lance un défi Points")+(x.gname?" · "+x.gname:""),"Tu as 48 h pour jouer.",B("Voir",()=>{if(S.group&&S.group.code===x.gid)groupOnline();else toast("Ce défi concerne un autre groupe.",2200)},"sm",C.grape));
  return row("bell",C.sky,n,"")}
 
@@ -106,7 +107,7 @@ function oFriendDuel(to,name){dPicker("Défier "+name,cfg=>{const seed=oId(8);dP
    track("ami-defi","Amis : défi lancé");oResultScreen(p,items,ans,dName(cfg),"Défi envoyé à "+name+". Tu verras le résultat dans tes messages.",()=>friendsHome())}
   catch(e){oResultScreen(p,items,ans,dName(cfg),"Le défi n'a pas pu être envoyé : vérifie internet.",()=>friendsHome())}}})},()=>friendsHome())}
 async function oFriendAccept(cid){let c;try{c=await fGet("/challenges/"+cid)}catch(e){toast("Connexion impossible.");return}
- if(!c||c.to!==S.on.uid){toast("Ce défi n'existe plus.");return}if(c.st!=="open"){toast("Tu as déjà joué ce défi.",2200);return}
+ if(!c||c.to!==S.on.uid){toast("Ce défi n'existe plus.");return}if(c.st!=="open"){toast("Tu as déjà joué ce défi.",2200);return}if(c.dl&&c.dl<Date.now()){toast("Le délai de 48 h pour ce défi est dépassé.",2400);return}
  const cfg=dCfgParse(c.cfg);dPlay({cfg,seed:c.seed,quit:()=>friendsHome(),onEnd:async(p,ans,items)=>{const win=p>c.fs?S.on.uid:p<c.fs?c.from:"";
   try{await fSet("/challenges/"+cid,{ts:p,st:"done",win,end:Date.now()});await oSend(c.from,{type:"fres",cid,win,my:c.fs,their:p})}catch(e){}
   oResultScreen(p,items,ans,dName(cfg),(win===S.on.uid?"Tu gagnes le défi !":win?c.fromName+" gagne cette fois.": "Égalité !")+" "+c.fromName+" : "+c.fs+"/10.",()=>friendsHome())}})}
@@ -171,14 +172,15 @@ function oGroupAccept(c){const cfg=dCfgParse(c.cfg);dPlay({cfg,seed:c.seed,quit:
    else{const ms=await fList(gp+"/members"),r=await oResolve(OG.gd,ms,fresh,p);msg=r}}catch(e){msg="Le résultat n'a pas pu être enregistré : vérifie internet."}
   oResultScreen(p,items,ans,dName(cfg),msg,()=>groupOnline(c.kind==="crown"?"crown":"pts"))}})}
 /* résultat d'un défi de groupe : places échangées (Couronne) ou points (Points) ; toScore null = forfait */
-async function oResolve(gd,ms,c,toScore){const gp="/groups/"+S.group.code,A=ms.find(m=>m._id===c.from),Bm=ms.find(m=>m._id===c.to),now=Date.now(),ff=toScore==null,ts=ff?-1:toScore;
+async function oResolve(gd,ms,c,toScore){const gp="/groups/"+S.group.code,raw=await fReq("GET",gp+"/challenges/"+c._id),cur=fDoc(raw);if(!cur||cur.st!=="open")return "Ce défi était déjà terminé.";c=cur;const A=ms.find(m=>m._id===c.from),Bm=ms.find(m=>m._id===c.to),now=Date.now(),ff=toScore==null,ts=ff?-1:toScore;
  const win=ff?c.from:c.fs>ts?c.from:ts>c.fs?c.to:"",w=[[gp+"/challenges/"+c._id,{st:"done",ts,win,end:now}]];let note="",mine="";
  if(c.kind==="crown"){if(win===c.from&&A&&Bm){w.push([gp+"/members/"+c.from,{rank:Bm.rank,prot:now+ODAY}],[gp+"/members/"+c.to,{rank:A.rank,prot:now+ODAY}]);note="Places échangées";mine=c.to===S.on.uid?"Tu perds ta place, mais tu pourras la reprendre !":""}
   else{if(Bm)w.push([gp+"/members/"+c.to,{prot:now+ODAY}]);if(A){const cool=Object.assign({},A.cool||{});cool[c.to]=now+ODAY;w.push([gp+"/members/"+c.from,{cool,prot:now+ODAY}])}note="Places inchangées";mine=c.to===S.on.uid?"Tu gardes ta place !":""}}
  else{const add=(m,n)=>{if(m)w.push([gp+"/members/"+m._id,{pts:(m.pts||0)+n}])};
   if(ff){add(A,20);note="+20 points"}else if(!win){add(A,10);add(Bm,10);note="+10 points chacun"}
   else{const g=win===c.from?Math.min(60,20+5*(c.gap||0)):20;add(win===c.from?A:Bm,g);add(win===c.from?Bm:A,5);note="+"+g+" points pour le gagnant";mine=win===S.on.uid?"+"+g+" points !":"+5 points pour avoir joué"}}
- await fCommit(w);
- try{await oSend(c.from,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:c.fs,their:ts,forfeit:ff,note})}catch(e){}
- if(ff&&c.to!==S.on.uid)try{await oSend(c.to,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:-1,their:c.fs,forfeit:false,note: "Forfait : délai de 48 h dépassé"})}catch(e){}
+ try{await fCommit(w,raw.updateTime)}catch(e){if(e.status===400||e.status===409)return "Ce défi était déjà terminé.";throw e}
+ const on=(m,id)=>m&&m.name||(id===c.from?c.fromName:c.toName)||"Ami";
+ try{await oSend(c.from,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:c.fs,their:ts,forfeit:ff,note,opp:on(Bm,c.to)})}catch(e){}
+ if(ff)try{await oSend(c.to,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:-1,their:c.fs,forfeit:false,lostff:true,note: "Délai de 48 h dépassé",opp:on(A,c.from)})}catch(e){}
  const res=win===S.on.uid?"Tu gagnes le défi !":win?"Ton adversaire gagne cette fois.": "Égalité !";return res+" "+(mine||note)}
