@@ -1006,9 +1006,9 @@ return h("article",{class:"fact",style:"--c:"+c},h("span",{class:"tag"},label||f
 
 /* ---------- progrès ---------- */
 /* Verset School Plus : aperçu seulement (aucun paiement). Mesure l'intérêt des testeurs de façon anonyme. */
-const PLUS_FREE=["Les 301 versets, leur contexte et la séance du jour","Les révisions au bon moment","Les jeux, le quiz et « Prier avec la Bible »"];
-const PLUS_IN=[["sound","La voix d'Étienne","Chaque verset lu par une vraie voix, pour apprendre en écoutant."],["play","Mode écoute, tous les thèmes","Les versets lus à la suite, en musique. Un thème reste gratuit."],["users","Duels illimités","Défie tes amis autant que tu veux, dans les 9 jeux."],["church","Espace responsable de groupe","Suis la progression de ton groupe d'église."],["star","Thèmes de couleurs en plus","Personnalise l'appli à ton goût."],["heart","Verset School Junior","L'appli pour les enfants de 3 à 9 ans."]];
-const PLUS_PRICES=[["mois","2,99 €","par mois",""],["an","19,99 €","par an","Le plus avantageux"],["vie","39 €","une seule fois","Accès à vie"],["eglise","49 €","par an, pour une église","Jusqu'à 30 personnes"]];
+const PLUS_FREE=["Les 301 versets, leur contexte et la séance du jour","La voix d'Étienne sur chaque verset","Les révisions au bon moment","Les jeux, le quiz et « Prier avec la Bible »"];
+const PLUS_IN=[["play","Mode écoute, tous les thèmes","Les versets lus à la suite, en musique. Un thème reste gratuit."],["users","Duels illimités","Défie tes amis autant que tu veux, dans les 9 jeux."],["church","Espace responsable de groupe","Suis la progression de ton groupe d'église."],["star","Thèmes de couleurs en plus","Personnalise l'appli à ton goût."],["heart","Verset School Junior · en préparation","L'appli pour les enfants de 3 à 9 ans, incluse dès sa sortie."]];
+const PLUS_PRICES=[["mois","2,99 €","par mois",""],["an","19,99 €","par an","Le plus avantageux"],["famille","29,99 €","par an, jusqu'à 5 personnes","Famille"],["vie","59 €","une seule fois","Accès à vie"],["eglise","49 €","par an, pour une église","Jusqu'à 30 personnes"]];
 function plusItem(){return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();plusScreen()}},h("span",{class:"sq",style:"background:"+C.sun},ic("star")),h("span",{class:"grow"},h("b",{},"Verset School Plus · bientôt"),h("small",{},"Des options en plus. La Parole reste gratuite.")),ic("back","rot"))}
 function plusScreen(){track("plus-vu","Plus : écran vu");const from=tab,back=()=>from==="me"?me():home(),out=h("div",{});
  const choice=S.plusPick||null;
@@ -1017,8 +1017,13 @@ function plusScreen(){track("plus-vu","Plus : écran vu");const from=tab,back=()
   h("section",{class:"card"},h("h2",{},"Toujours gratuit"),h("div",{class:"stack",style:"gap:8px"},PLUS_FREE.map(t=>h("p",{style:"display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;margin:0"},h("span",{style:"color:var(--ok)"},ic("check")),h("span",{},t))))),
   h("h2",{},"Inclus dans Plus"),
   h("div",{class:"stack"},PLUS_IN.map(([i,t,d])=>h("div",{class:"item",style:"cursor:default"},h("span",{class:"sq",style:"background:"+C.grape},ic(i)),h("span",{class:"grow"},h("b",{},t),h("small",{},d))))),
-  h("h2",{},"Prix prévus"),h("p",{class:"muted small"},"Touche la formule que tu choisirais. Rien ne sera payé."),
+  h("h2",{},"Prix prévus"),h("p",{class:"muted small"},"Touche la formule que tu choisirais. Rien ne sera payé."),h("p",{class:"muted small"},"7 jours d'essai gratuit sur les abonnements. Des prix adaptés sont prévus pour l'Afrique francophone."),
   h("div",{class:"stack"},PLUS_PRICES.map(([id,pr,per,tag])=>h("button",{type:"button",class:"item","aria-pressed":String(choice===id),style:choice===id?"border-color:"+C.sun+";box-shadow:0 0 0 2px "+C.sun:"",onclick:()=>{S.plusPick=id;save();track("plus-choix-"+id,"Plus : formule "+id);toast("Merci, c'est noté !");plusScreen()}},h("span",{class:"grow"},h("b",{style:"font-size:1.15rem"},pr),h("small",{},per)),tag?h("span",{class:"chip",style:"color:"+C.sun},tag):null,choice===id?ic("check"):null))),
+  h("details",{class:"card more"},h("summary",{},h("b",{},"La formule Famille, la formule Église : qui a accès à quoi ?")),
+   h("p",{style:"margin-top:10px"},h("b",{},"Famille"),". Un parent paie pour tout le foyer, jusqu'à 5 personnes. Chacun a Plus sur son propre téléphone, et Verset School Junior pour les enfants dès sa sortie."),
+   h("p",{},h("b",{},"Église"),". Le pasteur ou un responsable paie une fois par an pour toute l'église :"),
+   h("ul",{class:"plain"},h("li",{},"Il reçoit un code d'église à partager, par exemple dans le groupe WhatsApp."),h("li",{},"Jusqu'à 30 membres entrent ce code : chacun a Plus sur son propre téléphone, sans rien payer."),h("li",{},"Le responsable a en plus l'espace de groupe : le verset de la semaine, le quiz et le classement de la semaine."),h("li",{},"Chacun garde ses progrès sur son téléphone. Le groupe voit seulement le prénom et les résultats de la semaine."),h("li",{},"Plus de 30 personnes : une formule sur demande.")),
+   h("p",{class:"muted small"},"Les membres qui ne rejoignent pas avec le code gardent l'appli gratuite, comme tout le monde.")),
   h("section",{class:"card"},h("h2",{},"Ça t'intéresse ?"),h("p",{class:"muted small"},S.plusYes?"Merci, ta réponse est notée. Plus n'est pas encore disponible.":"Ta réponse nous aide à décider. Elle est anonyme."),
    S.plusYes?null:h("div",{class:"row",style:"gap:8px"},B("Oui, ça m'intéresse",()=>{S.plusYes=true;save();track("plus-interesse","Plus : intéressé");good(out);plusScreen()},"sm",C.sun),B("Pas pour moi",()=>{track("plus-non","Plus : pas intéressé");toast("Merci pour ta réponse.");back()},"ghost sm")),out)])}
 /* Accueil : « Prier avec la Bible » mis en avant sur une ligne */
@@ -1087,7 +1092,7 @@ function plusPop(){if(S.plusPop||Object.keys(S.sess||{}).length<3)return;
     h("button",{type:"button",class:"x","aria-label":"Fermer",style:"position:absolute;right:10px;top:10px",onclick:close},ic("x")),
     h("span",{class:"sq",style:"background:"+C.sun+";margin:4px auto 0"},ic("star")),
     h("h2",{id:"plust"},"Bientôt : Verset School Plus"),
-    h("p",{class:"muted small"},"La voix d'Étienne, les duels illimités et d'autres options. La Parole reste gratuite."),
+    h("p",{class:"muted small"},"Le mode écoute sur tous les thèmes, les duels illimités et d'autres options. La Parole reste gratuite."),
     B("Voir ce qui est prévu",()=>{close();plusScreen()},"block",C.sun),
     h("button",{type:"button",class:"link",onclick:close},"Plus tard")));
   d.addEventListener("click",e=>{if(e.target===d)close()});document.body.append(d)},1800)}
