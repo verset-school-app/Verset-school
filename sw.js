@@ -1,5 +1,5 @@
 // Verset School : s'ouvre vite, même avec un réseau faible, fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v22";
+const CACHE = "verset-school-v23";
 const AUDIO = "vs-audio-1"; // voix des versets : gardée d'une version à l'autre
 const BIBLE = "vs-bible-1"; // livres de la Bible lus dans l'ordre : gardés d'une version à l'autre
 // Voix refaites (texte corrigé) : l'ancienne copie gardée sur le téléphone est effacée, la nouvelle se télécharge à la prochaine écoute.
@@ -29,6 +29,16 @@ self.addEventListener("activate", e => {
     })
     .catch(() => {}).then(() => self.clients.claim()));
 });
+const part = async (req, res) => {
+  const range = req.headers.get("range");
+  if (!range || !res || res.status !== 200) return res;
+  const buf = await res.arrayBuffer(), size = buf.byteLength, m = /bytes=(\d*)-(\d*)/.exec(range);
+  if (!m) return new Response(buf, { status: 200, headers: res.headers });
+  let start = m[1] === "" ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  let end = m[1] !== "" && m[2] !== "" ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start >= size) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: { "Content-Type": res.headers.get("Content-Type") || "audio/mpeg", "Content-Range": "bytes " + start + "-" + end + "/" + size, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes" } });
+};
 const keep = (req, res) => (res.ok && new URL(req.url).origin === location.origin) || (req.url.includes("fonts.g") && (res.ok || res.type === "opaque"));
 const refresh = req => fetch(req).then(res => {
   if (keep(req, res)) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
@@ -41,10 +51,11 @@ self.addEventListener("fetch", e => {
   if (url.origin !== location.origin && !req.url.includes("fonts.g")) return; // compteur de visites, PeerJS : pas de cache
   if (url.origin === location.origin && url.pathname.includes("/audio/")) {
     // Voix : depuis le téléphone si déjà écoutée, sinon téléchargée en entier une fois puis gardée.
+    // Safari (iPhone) lit les sons par morceaux : on renvoie le morceau demandé (réponse 206).
     e.respondWith(caches.open(AUDIO).then(c => c.match(url.pathname).then(m => m || fetch(url.href).then(res => {
       if (res.status === 200) c.put(url.pathname, res.clone());
       return res;
-    }))));
+    }))).then(res => part(req, res)));
     return;
   }
   if (url.origin === location.origin && url.pathname.includes("/bible/")) {

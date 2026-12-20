@@ -916,10 +916,13 @@ render("discover",[h("div",{class:"top"},h("button",{type:"button",class:"btn gh
    Accords Ré – La/Do# – Si m – Sol, longues tenues, réverbération, quelques notes de piano légères. */
 const PAD={on:false};
 /* musique de louange originale (ElevenLabs Music), en boucle avec fondu ; la nappe ci-dessous sert de secours hors connexion */
-function padStart(){if(PAD.on||S.music===false)return;if(!HAS_LOUANGE){padSynth();return}PAD.on=true;PAD.mode="file";const a=new Audio("audio/louange.mp3");a.loop=true;a.volume=0;PAD.el=a;
+function padStart(){if(PAD.on||S.music===false)return;if(!HAS_LOUANGE){padSynth();return}PAD.on=true;PAD.mode="file";const a=new Audio("audio/louange.mp3");a.loop=true;PAD.el=a;
+ /* volume par Web Audio (seul réglage accepté par l'iPhone), sinon par a.volume */
+ let g=null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const src=AC.createMediaElementSource(a);g=AC.createGain();g.gain.value=0;src.connect(g).connect(AC.destination)}catch(e){g=null}
+ PAD.gain=g;const setV=v=>{if(g)g.gain.value=v;else a.volume=v},getV=()=>g?g.gain.value:a.volume;setV(0);PAD.setV=setV;PAD.getV=getV;
  const fail=()=>{if(PAD.el!==a)return;PAD.el=null;clearInterval(PAD.fade);PAD.on=false;padSynth()};a.onerror=fail;
  const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=="AbortError")fail()});
- clearInterval(PAD.fade);PAD.fade=setInterval(()=>{if(PAD.el!==a){clearInterval(PAD.fade);return}a.volume=Math.min(.7,a.volume+.035);if(a.volume>=.7)clearInterval(PAD.fade)},200)}
+ clearInterval(PAD.fade);PAD.fade=setInterval(()=>{if(PAD.el!==a){clearInterval(PAD.fade);return}setV(Math.min(.55,getV()+.03));if(getV()>=.55)clearInterval(PAD.fade)},200)}
 function padSynth(){if(PAD.on||S.music===false)return;PAD.mode="synth";try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
  const ac=AC,out=ac.createGain(),comp=ac.createDynamicsCompressor(),rev=ac.createConvolver(),wet=ac.createGain(),dry=ac.createGain(),lp=ac.createBiquadFilter();
  if(!PAD.ir){const len=Math.round(ac.sampleRate*3.5),ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++){const x=1-i/len;d[i]=(Math.random()*2-1)*x*x*x}}PAD.ir=ir}rev.buffer=PAD.ir;
@@ -936,7 +939,7 @@ function padSynth(){if(PAD.on||S.music===false)return;PAD.mode="synth";try{AC=AC
  let k=0,next=ac.currentTime+.05;
  const tick=()=>{while(next<ac.currentTime+SPAN){chord(CH[k%CH.length],next);[2.5,5.5,7].forEach(x=>{if(Math.random()<.55)bell(next+x+Math.random()*.6)});k++;next+=SPAN}};
  tick();PAD.timer=setInterval(tick,2000);PAD.out=out;PAD.on=true}catch(e){PAD.on=false}}
-function padStop(fade=2.5){if(!PAD.on)return;PAD.on=false;clearInterval(PAD.fade);if(PAD.mode==="file"&&PAD.el){const a=PAD.el;PAD.el=null;const step=Math.max(.02,a.volume/(fade*5));const t=setInterval(()=>{a.volume=Math.max(0,a.volume-step);if(a.volume<=0){clearInterval(t);a.pause()}},200);return}clearInterval(PAD.timer);try{const g=PAD.out.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+fade);const o=PAD.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},fade*1000+200)}catch(e){}}
+function padStop(fade=2.5){if(!PAD.on)return;PAD.on=false;clearInterval(PAD.fade);if(PAD.mode==="file"&&PAD.el){const a=PAD.el,setV=PAD.setV,getV=PAD.getV;PAD.el=null;const step=Math.max(.02,getV()/(fade*5));const t=setInterval(()=>{setV(Math.max(0,getV()-step));if(getV()<=0){clearInterval(t);a.pause()}},200);return}clearInterval(PAD.timer);try{const g=PAD.out.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+fade);const o=PAD.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},fade*1000+200)}catch(e){}}
 function musicBtn(){const b=h("button",{type:"button",class:"chip",style:"color:"+C.rose,"aria-pressed":String(S.music!==false),"aria-label":"Musique de prière"},ic("sound"),S.music===false?"Musique coupée":"Musique");
  b.onclick=()=>{S.music=S.music===false;save();if(S.music===false)padStop(1);else padStart();b.setAttribute("aria-pressed",String(S.music!==false));b.lastChild.textContent=S.music===false?"Musique coupée":"Musique"};return b}
 function prayTime(){render("discover",[fbar(prayerGuide,0,8,C.rose),h("h1",{},"Mon temps de prière"),h("p",{class:"muted"},"8 étapes guidées, inspirées du Notre Père et des Psaumes. Combien de temps as-tu ?"),

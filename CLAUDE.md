@@ -34,3 +34,7 @@ Commit puis push sur `main` quand le propriétaire dit « mets en ligne ». GitH
 - Plan : un MP3 pré-généré par verset (texte + référence, ex. « Psaume 23, verset 1 »), rangé dans `audio/`, lu par `listen()` ; la voix du téléphone (speechSynthesis) reste en secours si le fichier manque.
 - Ne jamais mettre de clé API ElevenLabs dans l'appli.
 - Nécessite une session où le réseau autorise elevenlabs.io et storage.googleapis.com.
+
+## Musique de prière
+- `audio/louange.mp3` : instrumental original (ElevenLabs Music, 60 s, sans voix), joué en boucle avec fondu pendant le temps de prière. S'il manque, l'appli joue une nappe synthétisée.
+- Création : `eleven_music_v2_5` avec `duration_seconds` et `instrumental` fixés (sans eux, la création a échoué pour « fonds insuffisants »).
