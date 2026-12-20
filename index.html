@@ -1377,7 +1377,8 @@ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
 /* ---------- un verset ---------- */
 /* Voix : la voix enregistrée (Étienne) pour les 301 versets, la voix du téléphone en secours et pour « Mes versets ». */
 const vslug=r=>r.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-function ttsSay(v,rate,end){if(!("speechSynthesis" in window)){toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."));return}const u=new SpeechSynthesisUtterance(v.txt+". "+TB(v.ref).replace(":",{fr:", verset ",en:", verse ",es:", versículo "}[LANG]));u.lang={fr:"fr-FR",en:"en-US",es:"es-ES"}[LANG];u.rate=rate;if(end)u.onend=()=>end();u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."))};speechSynthesis.speak(u)}
+let TTSU=null;
+function ttsSay(v,rate,end){if(!("speechSynthesis" in window)){toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."));return}const u=new SpeechSynthesisUtterance(v.txt+". "+TB(v.ref).replace(":",{fr:", verset ",en:", verse ",es:", versículo "}[LANG]));u.lang={fr:"fr-FR",en:"en-US",es:"es-ES"}[LANG];u.rate=rate;TTSU=u;if(end)u.onend=()=>end();u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."))};speechSynthesis.speak(u)}
 function voiced(v){return LANG==="fr"&&VERSES.some(x=>x.ref===v.ref&&x.txt===v.txt)}
 function sayVerse(v,rate=1){stopSpeech();if(!voiced(v)){ttsSay(v,rate);return}const a=new Audio("audio/"+vslug(v.ref)+".mp3");VA=a;a.playbackRate=rate;try{a.preservesPitch=true}catch(e){}const back=()=>{if(VA===a){VA=null;ttsSay(v,rate)}};a.onerror=back;a.onended=()=>{if(VA===a)VA=null};const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=="AbortError")back()})}
 function listen(v,rate=1){return B([ic("sound"),rate<1?T("Lentement"):T("Écouter")],()=>sayVerse(v,rate),"ghost sm")}
@@ -2203,14 +2204,15 @@ function shieldNote(){const t=S.shieldNote;if(!t)return null;const used=String(t
 /* ---------- Mode écoute : les versets d'un thème lus à la suite, sur la musique de louange ---------- */
 const LISTEN_OPEN=true; /* pendant le test, tous les thèmes sont offerts ; sinon seul le premier est gratuit */
 let LP=null;
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&LP&&LP.on&&LP.wake)LP.wake()});
 const listenThemes=()=>{const m={};all().filter(kidsOK).forEach(v=>{(m[v.th]=m[v.th]||[]).push(v)});return Object.keys(m).map(t=>[t,m[t]])};
 function listenLine(){return h("button",{type:"button",class:"item",style:"border-color:color-mix(in srgb,"+C.sky+" 45%,var(--line))",onclick:()=>{sfx.tap();listenHome()}},h("span",{class:"sq",style:"background:"+C.sky},ic("sound")),h("span",{class:"grow"},h("b",{},T("Mode écoute")),h("small",{},T("Les versets lus à la suite, en musique"))),ic("back","rot"))}
 function listenHome(){const th=listenThemes();
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":T("Retour"),onclick:()=>home()},ic("back")),h("h1",{},T("Mode écoute"))),
   h("p",{class:"muted"},T("Choisis un thème : les versets sont lus l'un après l'autre, sur une musique de louange douce. En voiture, en marchant ou avant de dormir.")),
   LISTEN_OPEN?h("p",{class:"muted small"},T("Pendant le test, tous les thèmes sont offerts. Ensuite, un thème restera gratuit et les autres feront partie de Verset School Plus.")):null,
-  h("div",{class:"stack"},th.map(([t,vs],k)=>{const free=k===0,open=free||LISTEN_OPEN;
-   const b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+(THEMES[t]||C.sky)},ic(open?"play":"star")),h("span",{class:"grow"},h("b",{},TL(t)),h("small",{},vs.length+T(" versets"))),h("span",{class:"lbadge"+(free?" free":"")},free?T("Gratuit"):(LISTEN_OPEN?T("Plus · offert"):T("Plus"))));
+  h("div",{class:"stack"},th.map(([t,vs],k)=>{const free=k===0||t==="Mes versets",open=free||LISTEN_OPEN;
+   const b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+(THEMES[t]||C.sky)},ic(open?"play":"star")),h("span",{class:"grow"},h("b",{},TL(t)),h("small",{},vs.length+(vs.length>1?T(" versets"):T(" verset")))),h("span",{class:"lbadge"+(free?" free":"")},free?T("Gratuit"):(LISTEN_OPEN?T("Plus · offert"):T("Plus"))));
    b.onclick=()=>{sfx.tap();if(open)listenPlay(t,vs);else plusScreen()};return b}))])}
 function listenPlay(t,vs,start=0){const c=THEMES[t]||C.sky;
  const P={i:start,on:false,tok:0,tm:0,fin:false,wl:null,a:new Audio()};try{P.a.preservesPitch=true}catch(e){}
@@ -2219,7 +2221,7 @@ function listenPlay(t,vs,start=0){const c=THEMES[t]||C.sky;
  const prevB=h("button",{type:"button","aria-label":T("Verset précédent")},ic("back")),nextB=h("button",{type:"button","aria-label":T("Verset suivant")},ic("back","rot"));
  const repB=h("button",{type:"button",class:"chip lsrep","aria-pressed":String(!!S.lrep)},ic("check"),T("Répéter chaque verset 2 fois"));
  const alive=()=>LP===P&&document.body.contains(playB);
- const wake=async()=>{try{if(navigator.wakeLock&&!P.wl){P.wl=await navigator.wakeLock.request("screen");if(!P.on||!alive()){P.wl.release();P.wl=null}}}catch(e){}};
+ const wake=async()=>{try{if(navigator.wakeLock&&(!P.wl||P.wl.released)){P.wl=await navigator.wakeLock.request("screen");if(!P.on||!alive()){P.wl.release();P.wl=null}}}catch(e){}};
  const relWake=()=>{try{if(P.wl)P.wl.release()}catch(e){}P.wl=null};
  const duck=low=>{if(!PAD.on||PAD.mode!=="file"||!PAD.setV)return;clearInterval(PAD.fade);const to=low?.2:.42;PAD.fade=setInterval(()=>{const v=PAD.getV(),d=to-v;if(Math.abs(d)<=.03){PAD.setV(to);clearInterval(PAD.fade)}else PAD.setV(v+Math.sign(d)*.03)},60)};
  const ms=()=>{if(!("mediaSession" in navigator))return;try{const v=vs[P.i];navigator.mediaSession.metadata=new MediaMetadata({title:v.ref,artist:"Verset School",album:TL(t)});
@@ -2231,12 +2233,12 @@ function listenPlay(t,vs,start=0){const c=THEMES[t]||C.sky;
   else ttsSay(v,1,end)};
  const step=()=>{if(!alive()||!P.on)return;const v=vs[P.i];show();let again=!!S.lrep;
   const once=()=>{duck(true);say(v,()=>{duck(false);if(again){again=false;P.tm=setTimeout(()=>{if(alive()&&P.on)once()},1500);return}
-   P.tm=setTimeout(()=>{if(!alive()||!P.on)return;if(P.i<vs.length-1){P.i++;step()}else{P.on=false;P.fin=true;show();relWake();duck(false);toast(T("Fin du thème. Que la Parole demeure en toi !"),2600)}},2500)})};once()};
+   P.tm=setTimeout(()=>{if(!alive()||!P.on)return;if(P.i<vs.length-1){P.i++;step()}else{P.on=false;P.fin=true;show();relWake();padStop(4);toast(T("Fin du thème. Que la Parole demeure en toi !"),2600)}},2500)})};once()};
  const halt=()=>{P.tok++;clearTimeout(P.tm);stopSpeech();try{P.a.pause()}catch(e){}};
- const play=()=>{if(P.on){P.on=false;halt();show();relWake();duck(false);return}
+ const play=()=>{if(P.on){P.on=false;halt();show();relWake();padStop(1);return}
   P.on=true;if(P.fin){P.i=0;P.fin=false}if(!P.used){P.used=true;track("ecoute-lancee","Mode écoute : lancé")}padStart();wake();step()};
  const jump=d=>{const n=P.i+d;if(n<0||n>=vs.length)return;halt();P.i=n;P.fin=false;if(P.on)step();else show()};
- P.stop=()=>{P.on=false;halt();relWake();try{if("mediaSession" in navigator)navigator.mediaSession.metadata=null}catch(e){}};
+ P.stop=()=>{P.on=false;halt();relWake();try{if("mediaSession" in navigator){navigator.mediaSession.metadata=null;["previoustrack","nexttrack","pause","play"].forEach(a=>navigator.mediaSession.setActionHandler(a,null))}}catch(e){}};P.wake=wake;
  playB.onclick=()=>{sfx.tap();play()};prevB.onclick=()=>jump(-1);nextB.onclick=()=>jump(1);
  repB.onclick=()=>{S.lrep=!S.lrep;save();repB.setAttribute("aria-pressed",String(S.lrep))};
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":T("Retour"),onclick:()=>listenHome()},ic("back")),h("h1",{class:"grow"},T("Mode écoute")),musicBtn()),
