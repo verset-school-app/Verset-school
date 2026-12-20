@@ -40,7 +40,7 @@ Commit puis push sur `main` quand le propriétaire dit « mets en ligne ». GitH
 - Création : `eleven_music_v2_5` avec `duration_seconds` et `instrumental` fixés (sans eux, la création a échoué pour « fonds insuffisants »).
 
 ## En ligne : amis, messages, classement de groupe, défis (`sources/online.js`)
-- Serveur : Firebase (connexion anonyme + Firestore), appelé par son API web, sans bibliothèque. La configuration web va dans `const FB={apiKey,projectId}` en haut de `online.js` ; tant qu'elle est vide, ces écrans affichent « Bientôt disponible » et l'accueil ne montre rien de plus.
+- Serveur : Firebase (connexion anonyme + Firestore), appelé par son API web, sans bibliothèque. La configuration web (projet Firebase `verset-school`, plan gratuit Spark, base `eur3`) est dans `const FB={apiKey,projectId}` en haut de `online.js` ; vide, ces écrans affichent « Bientôt disponible ».
 - La configuration web Firebase n'est pas secrète : la sécurité vient de `firestore.rules`, à coller dans la console Firebase (Firestore › Règles).
 - Défi Couronne : on défie quelqu'un placé au-dessus ; victoire = échange des places ; défaite ou égalité = rien ne bouge, 24 h d'attente contre ce joueur ; les deux sont protégés 24 h ; un seul défi Couronne à la fois ; le responsable (créateur du classement) peut le désactiver.
 - Défi Points : 3 par jour ; gagnant +20, +5 par place de retard (60 max), perdant +5, égalité +10 chacun ; le classement Points ajoute les points gagnés dans l'appli depuis l'arrivée dans le groupe.

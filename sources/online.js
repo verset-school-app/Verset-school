@@ -2,7 +2,7 @@
    Serveur : Firebase (Authentication anonyme + Firestore), appelé par son API web, sans bibliothèque.
    La configuration web Firebase n'est pas secrète : la sécurité vient des règles (firestore.rules).
    Tant que FB est vide, les écrans en ligne affichent « Bientôt disponible ». */
-const FB={apiKey:"",projectId:""};
+const FB={apiKey:"AIzaSyDKAhQp_wNQyb1ltKjfuPh7Kxaaqh8Ecyw",projectId:"verset-school"};
 /* tests sur l'ordinateur seulement : émulateurs Firebase locaux */
 const FBX=(()=>{try{return/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?JSON.parse(localStorage.getItem("vs-fb-test")||"null"):null}catch(e){return null}})();
 const FBC=FBX||FB,ONLINE=!!(FBC.apiKey&&FBC.projectId);
