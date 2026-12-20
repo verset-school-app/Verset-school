@@ -6,7 +6,7 @@ Amour|Jean 15:13|Il n'y a pas de plus grand amour que de donner sa vie pour ses 
 Amour|1 Corinthiens 13:13|Maintenant donc ces trois choses demeurent: la foi, l'espérance, la charité; mais la plus grande de ces choses, c'est la charité.|Ici, « charité » traduit le mot grec agapè : l'amour.
 Amour|Jean 15:12|C'est ici mon commandement: Aimez-vous les uns les autres, comme je vous ai aimés.|
 Amour|Matthieu 22:39|Et voici le second, qui lui est semblable: Tu aimeras ton prochain comme toi-même.|
-Amour|1 Pierre 4:8|Avant tout, ayez les uns pour les autres une ardente charité, car la charité couvre une multitude de péchés.|
+Amour|1 Pierre 4:8|Avant tout, ayez les uns pour les autres une ardente charité, car La charité couvre une multitude de péchés.|
 Amour|1 Corinthiens 16:14|Que tout ce que vous faites se fasse avec charité!|
 Force|Philippiens 4:13|Je puis tout par celui qui me fortifie.|Paul écrit depuis sa captivité. Il parle d'être content dans l'abondance comme dans le manque.
 Force|Psaume 46:2|Dieu est pour nous un refuge et un appui, Un secours qui ne manque jamais dans la détresse.|Ce psaume a inspiré à Luther son cantique « C'est un rempart que notre Dieu ».
@@ -24,7 +24,7 @@ Paix|1 Pierre 5:7|Et déchargez-vous sur lui de tous vos soucis, car lui-même p
 Paix|Jean 14:27|Je vous laisse la paix, je vous donne ma paix.|Jésus prononce ces paroles au dernier repas, avant son arrestation.
 Paix|Psaume 4:9|Je me couche et je m'endors en paix, Car toi seul, ô Éternel! tu me donnes la sécurité dans ma demeure.|David dit pouvoir dormir tranquille parce que sa sécurité vient de Dieu.
 Paix|Philippiens 4:6|Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces.|Le verset suivant promet la paix de Dieu, qui surpasse toute intelligence.
-Paix|Ésaïe 26:3|À celui qui est ferme dans ses sentiments Tu assures la paix, la paix, Parce qu'il se confie en toi.|Le mot « paix » est répété : en hébreu, c'est une façon d'insister sur sa plénitude.
+Paix|Ésaïe 26:3|A celui qui est ferme dans ses sentiments Tu assures la paix, la paix, Parce qu'il se confie en toi.|Le mot « paix » est répété : en hébreu, c'est une façon d'insister sur sa plénitude.
 Paix|Matthieu 5:9|Heureux ceux qui procurent la paix, car ils seront appelés fils de Dieu!|C'est l'une des Béatitudes, au début du Sermon sur la montagne.
 Paix|Psaume 55:23|Remets ton sort à l'Éternel, et il te soutiendra, Il ne laissera jamais chanceler le juste.|
 Paix|Jean 16:33|Je vous ai dit ces choses, afin que vous ayez la paix en moi. Vous aurez des tribulations dans le monde; mais prenez courage, j'ai vaincu le monde.|
@@ -53,7 +53,7 @@ Prière|1 Thessaloniciens 5:17|Priez sans cesse.|L'un des versets les plus court
 Prière|Jérémie 33:3|Invoque-moi, et je te répondrai; Je t'annoncerai de grandes choses, des choses cachées, Que tu ne connais pas.|Jérémie reçoit cette parole alors qu'il est enfermé.
 Prière|Psaume 145:18|L'Éternel est près de tous ceux qui l'invoquent, De tous ceux qui l'invoquent avec sincérité;|Ce psaume de louange suit l'alphabet hébreu.
 Prière|Marc 11:24|C'est pourquoi je vous dis: Tout ce que vous demanderez en priant, croyez que vous l'avez reçu, et vous le verrez s'accomplir.|
-Prière|Psaume 51:12|Ô Dieu! crée en moi un cœur pur, Renouvelle en moi un esprit bien disposé.|
+Prière|Psaume 51:12|O Dieu! Crée en moi un cœur pur, Renouvelle en moi un esprit bien disposé.|
 Salut|Romains 3:23|Car tous ont péché et sont privés de la gloire de Dieu;|
 Salut|Romains 6:23|Car le salaire du péché, c'est la mort; mais le don gratuit de Dieu, c'est la vie éternelle en Jésus-Christ notre Seigneur.|
 Salut|Éphésiens 2:8|Car c'est par la grâce que vous êtes sauvés, par le moyen de la foi. Et cela ne vient pas de vous, c'est le don de Dieu.|

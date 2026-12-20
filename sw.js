@@ -21,7 +21,12 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("verset-school") && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => caches.open(AUDIO)).then(c => c.keys().then(ks => Promise.all(ks.filter(r => REVOICED.some(p => new URL(r.url).pathname.endsWith(p))).map(r => c.delete(r)))))
+    .then(() => caches.open(AUDIO)).then(async c => {
+      // Une seule fois par téléphone : une marque dans le cache évite de les effacer à chaque mise à jour.
+      if (await c.match("./audio/.revoiced-1")) return;
+      for (const r of await c.keys()) if (REVOICED.some(p => new URL(r.url).pathname.endsWith(p))) await c.delete(r);
+      await c.put("./audio/.revoiced-1", new Response("1"));
+    })
     .catch(() => {}).then(() => self.clients.claim()));
 });
 const keep = (req, res) => (res.ok && new URL(req.url).origin === location.origin) || (req.url.includes("fonts.g") && (res.ok || res.type === "opaque"));
