@@ -34,11 +34,14 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  await A.evaluate(()=>groupOnline());ok(await wait(A,'Réglages du responsable'),'A est responsable');
  const order=async p=>p.$$eval('.item b',e=>e.map(x=>x.innerText).filter(x=>/^(Anne|Ben|Carl)/.test(x)));
  ok(JSON.stringify(await order(A))===JSON.stringify(['Anne (toi)','Ben','Carl']),'Couronne : ordre initial '+(await order(A)));
+ // places en double (deux arrivées au même moment) : Carl a la même place que Ben
+ await C.evaluate(async()=>fSet('/groups/K7PM/members/'+S.on.uid,{rank:2}));
  // C (dernier) défie A (premier) à la Couronne et gagne
  await C.evaluate(()=>{window.__score=8;groupOnline()});await wait(C,'Anne');await C.click('.item:has-text("Anne") button:has-text("Desafiar"), .item:has-text("Anne") button:has-text("Défier")');ok(await wait(C,'48'),'C lance un défi Couronne');
  await C.evaluate(()=>groupOnline());await wait(C,'Anne');const t2=await txt(C);ok(/Ben[\s\S]*(Desafiar|Défier)/.test(t2),'écran C chargé');
  await A.evaluate(()=>{window.__score=5;groupOnline()});ok(await wait(A,'veut ta place'),'A voit le défi Couronne');await A.click('button:has-text("Relever")');ok(await wait(A,'Ton adversaire gagne'),'C gagne');
  await A.evaluate(()=>groupOnline());await wait(A,'Carl');ok(JSON.stringify(await order(A))===JSON.stringify(['Carl','Ben','Anne (toi)']),'places échangées : '+(await order(A)));
+ const rk=await A.evaluate(async()=>(await fList('/groups/K7PM/members')).map(m=>m.name+':'+m.rank).sort().join(','));ok(rk==='Anne:3,Ben:2,Carl:1','places renumérotées : '+rk);
  await A.click('.item:has-text("Carl") button:has-text("Défier")');ok(await wait(A,'Protégé encore'),'Carl protégé 24 h');
  // Points : B défie A (A est 3e aux points ? on vérifie seulement le calcul)
  await B.evaluate(()=>{window.__score=4;groupOnline('pts')});await wait(B,'Anne');await B.click('.item:has-text("Anne") button:has-text("Challenge")');ok(await wait(B,'48'),'B lance un défi Points');

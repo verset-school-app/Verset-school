@@ -172,9 +172,10 @@ function oGroupAccept(c){const cfg=dCfgParse(c.cfg);dPlay({cfg,seed:c.seed,quit:
    else{const ms=await fList(gp+"/members"),r=await oResolve(OG.gd,ms,fresh,p);msg=r}}catch(e){msg="Le résultat n'a pas pu être enregistré : vérifie internet."}
   oResultScreen(p,items,ans,dName(cfg),msg,()=>groupOnline(c.kind==="crown"?"crown":"pts"))}})}
 /* résultat d'un défi de groupe : places échangées (Couronne) ou points (Points) ; toScore null = forfait */
-async function oResolve(gd,ms,c,toScore){const gp="/groups/"+S.group.code,raw=await fReq("GET",gp+"/challenges/"+c._id),cur=fDoc(raw);if(!cur||cur.st!=="open")return "Ce défi était déjà terminé.";c=cur;const A=ms.find(m=>m._id===c.from),Bm=ms.find(m=>m._id===c.to),now=Date.now(),ff=toScore==null,ts=ff?-1:toScore;
+async function oResolve(gd,ms,c,toScore){const gp="/groups/"+S.group.code,raw=await fReq("GET",gp+"/challenges/"+c._id),cur=fDoc(raw);if(!cur||cur.st!=="open")return "Ce défi était déjà terminé.";c=cur;ms=await fList(gp+"/members");const A=ms.find(m=>m._id===c.from),Bm=ms.find(m=>m._id===c.to),now=Date.now(),ff=toScore==null,ts=ff?-1:toScore;
  const win=ff?c.from:c.fs>ts?c.from:ts>c.fs?c.to:"",w=[[gp+"/challenges/"+c._id,{st:"done",ts,win,end:now}]];let note="",mine="";
- if(c.kind==="crown"){if(win===c.from&&A&&Bm){w.push([gp+"/members/"+c.from,{rank:Bm.rank,prot:now+ODAY}],[gp+"/members/"+c.to,{rank:A.rank,prot:now+ODAY}]);note="Places échangées";mine=c.to===S.on.uid?"Tu perds ta place, mais tu pourras la reprendre !":""}
+ if(c.kind==="crown"){if(win===c.from&&A&&Bm){const o=oCrownOrder(ms),ia=o.indexOf(A),ib=o.indexOf(Bm);o[ia]=Bm;o[ib]=A;
+   o.forEach((m,i)=>{if(m===A||m===Bm)w.push([gp+"/members/"+m._id,{rank:i+1,prot:now+ODAY}]);else if(m.rank!==i+1)w.push([gp+"/members/"+m._id,{rank:i+1}])});note="Places échangées";mine=c.to===S.on.uid?"Tu perds ta place, mais tu pourras la reprendre !":""}
   else{if(Bm)w.push([gp+"/members/"+c.to,{prot:now+ODAY}]);if(A){const cool=Object.assign({},A.cool||{});cool[c.to]=now+ODAY;w.push([gp+"/members/"+c.from,{cool,prot:now+ODAY}])}note="Places inchangées";mine=c.to===S.on.uid?"Tu gardes ta place !":""}}
  else{const add=(m,n)=>{if(m)w.push([gp+"/members/"+m._id,{pts:(m.pts||0)+n}])};
   if(ff){add(A,20);note="+20 points"}else if(!win){add(A,10);add(Bm,10);note="+10 points chacun"}
