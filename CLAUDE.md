@@ -44,5 +44,6 @@ Commit puis push sur `main` quand le propriétaire dit « mets en ligne ». GitH
 - La configuration web Firebase n'est pas secrète : la sécurité vient de `firestore.rules`, à coller dans la console Firebase (Firestore › Règles).
 - Défi Couronne : on défie quelqu'un placé au-dessus ; victoire = échange des places ; défaite ou égalité = rien ne bouge, 24 h d'attente contre ce joueur ; les deux sont protégés 24 h ; un seul défi Couronne à la fois ; le responsable (créateur du classement) peut le désactiver.
 - Défi Points : 3 par jour ; gagnant +20, +5 par place de retard (60 max), perdant +5, égalité +10 chacun ; le classement Points ajoute les points gagnés dans l'appli depuis l'arrivée dans le groupe.
+- Duel en direct entre amis, sans lien : l'invitation (`type:"live"`, code PeerJS) arrive dans la boîte de l'ami ; l'appli la cherche toutes les 6 s (requête `runQuery`, appli visible et hors partie) et affiche « Rejoindre / Pas maintenant ». Le jeu lui-même passe toujours par PeerJS (`live.js`). Invitation valable 2 min.
 - 48 h pour répondre, sinon forfait (résolu par le premier membre qui ouvre le classement).
 - Test : `tests/online_test.js` (trois joueurs, contre les émulateurs Firebase `auth` et `firestore` du projet `demo-vs`, avec `firestore.rules`). Sur 127.0.0.1, l'appli utilise les émulateurs si `localStorage["vs-fb-test"]` les indique.

@@ -8,7 +8,9 @@ const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toLocaleDateStr
 const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console.log('ok',m):fail(m);
 (async()=>{await fetch('http://127.0.0.1:8085/emulator/v1/projects/demo-vs/databases/(default)/documents',{method:'DELETE'});await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-vs/accounts',{method:'DELETE'});
  const b=await chromium.launch();
- async function player(name,lang='fr'){const ctx=await b.newContext({viewport:{width:390,height:844}}),pg=await ctx.newPage();pg.on('pageerror',e=>fail(name+' page: '+e.message));
+ const fs_=require('fs'),PAGES=[],MOCK=fs_.readFileSync(__dirname+'/live_mock.js','utf8').replace('const ch=()=>new BroadcastChannel("mockpeer");','const ch=()=>{const c={postMessage:m=>window.__relay(m),onmessage:null};(window.__mockch=window.__mockch||[]).push(c);return c};');
+ async function player(name,lang='fr'){const ctx=await b.newContext({viewport:{width:390,height:844}}),pg=await ctx.newPage();pg.on('pageerror',e=>fail(name+' page: '+e.message));PAGES.push(pg);await pg.route('**/peerjs.min.js',r=>r.fulfill({body:MOCK,contentType:'application/javascript'}));
+  await pg.exposeFunction('__relay',m=>{for(const q of PAGES)q.evaluate(m=>(window.__mockch||[]).forEach(c=>c.onmessage&&c.onmessage({data:m})),m).catch(()=>{})});
   await pg.addInitScript(([name,cfg,log,lang])=>{if(!localStorage.getItem('verset-school')){localStorage.setItem('vs-fb-test',JSON.stringify(cfg));localStorage.setItem('vs-lang',lang);localStorage.setItem('verset-school',JSON.stringify({seen:true,name,log,goal:3}))}},[name,CFG,[-2,-1].map(k=>({d:d(k),id:'x',ok:true,m:'hide',t:1})),lang]);
   await pg.goto(URL);await pg.waitForTimeout(700);await pg.evaluate(()=>document.querySelectorAll('[class*=splash]').forEach(e=>e.remove()));
   /* jeux remplacés : le score est donné par le test (les jeux eux-mêmes sont testés ailleurs) */
@@ -62,4 +64,17 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  // quitter le groupe retire du classement
  await B.evaluate(()=>{groupHome()});await B.click('text=Leave the group');await B.click('text=Tap again to leave').catch(()=>B.click('button.link'));await B.waitForTimeout(800);
  const n=await A.evaluate(async()=>(await fList('/groups/K7PM/members')).length);ok(n===2,'B a quitté le classement ('+n+')');
+ // duel en direct sans lien : A invite B, B reçoit l'invitation dans l'appli et rejoint
+ await A.evaluate(()=>friendsHome());await wait(A,'Ben');await A.click('button[aria-label^="Duel en direct avec Ben"]');ok(await wait(A,'Invitation envoyée',8000),'A invite B en direct');
+ await B.evaluate(()=>home());ok(await B.waitForSelector('.livepop',{timeout:12000}).then(()=>true,()=>false),'B reçoit l\'invitation à l\'écran');
+ ok(/Anne invites you to a live duel/.test(await B.$eval('.livepop',e=>e.innerText)),'invitation traduite');
+ await B.click('.livepop button:has-text("Join")');
+ ok(await A.waitForFunction(()=>LIVE&&LIVE.conn&&LIVE.conn.open&&LIVE.started,null,{timeout:10000}).then(()=>true,()=>false),'duel en direct lancé chez A');
+ ok(await B.waitForFunction(()=>LIVE&&LIVE.conn&&LIVE.conn.open,null,{timeout:5000}).then(()=>true,()=>false),'B connecté');
+ await A.evaluate(()=>{liveStop();home()});await B.evaluate(()=>{liveStop();home()});await A.waitForTimeout(800);
+ // B refuse
+ await A.evaluate(()=>friendsHome());await wait(A,'Ben');await A.click('button[aria-label^="Duel en direct avec Ben"]');await wait(A,'Invitation envoyée',8000);
+ await B.evaluate(()=>home());await B.waitForSelector('.livepop',{timeout:12000});await B.click('.livepop button:has-text("Not now")');
+ ok(await wait(A,'ne peut pas jouer maintenant',10000),'A apprend que B ne peut pas');
+ const left=await B.evaluate(async()=>(await oQuery('live')).length);ok(left===0,'invitations marquées lues : '+left);
  await b.close();console.log(errs.length?'ERREURS '+errs.length:'ERRORS []');process.exit(errs.length?1:0)})();

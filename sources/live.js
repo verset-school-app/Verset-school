@@ -91,12 +91,13 @@ function liveWire(conn){LIVE.conn=conn;
  conn.on("close",()=>{if(!LIVE||LIVE.conn!==conn)return;if(!LIVE.started){liveStop();toast("Ton ami s'est déconnecté.");return duelHome()}if(!LIVE.over){LIVE.over=true;toast(LIVE.opName+" a quitté le duel.");liveFinish(true)}});
  conn.on("error",()=>{})}
 function liveNew(o){LIVE=Object.assign({me:0,op:0,opDone:null,meDone:null,opAt:0,opRes:[],round:0,over:false,started:false,opName:"Ton ami"},o)}
-async function liveHost(cfg){liveStop();const code=newCode();liveWait("Connexion…",["Préparation du duel."]);
+async function liveHost(cfg,inv){liveStop();const code=newCode();liveWait("Connexion…",["Préparation du duel."]);
  try{await liveLib()}catch(e){return liveFail("Impossible de charger le module de duel. Vérifie ta connexion.")}
  const peer=new Peer(LIVE_PFX+code,{debug:0});liveNew({peer,code,host:true,cfg});
  const to=later(()=>{if(LIVE&&LIVE.peer===peer&&!peer.open)liveErr({type:"network"})},15000);
  peer.on("error",liveErr);
  peer.on("open",()=>{clearTimeout(to);track("live-cree","Duel en direct créé");
+  if(inv&&inv.to)return oLiveInvite(inv,code,cfg);
   const url=location.href.split("#")[0]+"#live-"+code,msg="Viens m'affronter en direct sur Verset School ("+dName(cfg)+") ! Ouvre ce lien : "+url+" (code : "+code+")",out=h("div",{});
   liveWait("Ton code : "+code,[h("p",{class:"kicker"},dName(cfg)),"Envoie le lien à ton ami. Le duel commence dès qu'il l'ouvre.","Garde cet écran ouvert."],h("div",{class:"stack"},
    B([ic("users"),"Partager le lien"],async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e&&e.name==="AbortError")return}copy(msg,out)},"block",C.grape),out))});
