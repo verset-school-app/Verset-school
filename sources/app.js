@@ -432,44 +432,46 @@ const FRUITS=GDv("FRUITS",["AMOUR","JOIE","PAIX","PATIENCE","BONTÉ","BÉNIGNIT�
 function rrect(cx,x,y,w,hh,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+hh,r);cx.arcTo(x+w,y+hh,x,y+hh,r);cx.arcTo(x,y+hh,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 /* La colombe : attrape les fruits de l'Esprit dans l'ordre du verset (Galates 5:22-23). Les épines coûtent une vie. */
 function arcadeDove(){SESSION=false;played("colombe");
- const W=340,H=460,cv=h("canvas",{width:W,height:H,role:"img","aria-label":"La colombe attrape les fruits de l'Esprit dans l'ordre"}),cx=cv.getContext("2d");
- cv.style.cssText="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:22px;touch-action:none";
+ const W=340,H=460,[cv,cx]=gCanvas(W,H,"La colombe attrape les fruits de l'Esprit dans l'ordre");
  const TX=70;
  const targetEl=h("b",{},FRUITS[0]),countEl=h("b",{},"0 / 9"),lEl=h("b",{},"3"),bEl=h("b",{},String(S.colBest||0)),res=h("div",{class:"stack"}),
-   info=h("p",{class:"muted small","aria-live":"polite"},"");
- let y=H/2,vy=0,prog=0,lives=3,tick=0,inv=0,started=false,over=false,obs=[],fr=[],timer=0;
- const flap=()=>{if(over)return;started=true;vy=-5.6;sfx.tap()};
+   info=h("p",{class:"muted small","aria-live":"polite",style:"min-height:2.8em;margin:4px 0"},"");
+ let y=H/2,vy=0,prog=0,lives=3,tick=0,inv=0,obs=[],fr=[],timer=null,miss=0,glow=0;const st={started:false,over:false,paused:false};
+ const flap=()=>{if(st.over)return;if(st.paused){st.paused=false;vy=0;return}st.started=true;vy=-5.4;sfx.tap()};
  const onKey=e=>{if(!cv.isConnected){document.removeEventListener("keydown",onKey);return}if(e.code!=="Space")return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||""))return;e.preventDefault();flap()};
- const stop=()=>{clearInterval(timer);document.removeEventListener("keydown",onKey)};
+ const stop=()=>{timer&&timer.stop();document.removeEventListener("keydown",onKey)};
  cv.onpointerdown=e=>{e.preventDefault();flap()};
  document.addEventListener("keydown",onKey);
- const endGame=win=>{if(over)return;over=true;stop();const best=Math.max(S.colBest||0,prog);S.colBest=best;reward(prog*2);save();bEl.textContent=String(best);
-  res.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},win?"Les neuf fruits sont à toi !":"Fin de partie"),h("p",{class:"score",style:"color:"+C.mint},prog+" / 9 fruits dans l'ordre"),h("p",{class:"muted"},"Meilleur : "+best+"."),quote("Galates 5:22-23")),B("Rejouer",arcadeDove,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"))};
- const hurt=()=>{if(inv>0||over)return;inv=80;lives--;lEl.textContent=String(lives);vy=-3;gbad(cv,false);info.textContent="Une épine ! Il te reste "+lives+" vie"+(lives>1?"s":"")+".";if(lives<=0)endGame(false)};
- const spawn=()=>{const gap=122,top=50+Math.random()*(H-gap-100),t=FRUITS[prog];obs.push({x:W+10,top,gap,w:36});
-  const word=Math.random()<.5?t:pick(FRUITS.filter(f=>f!==t));
+ const endGame=win=>{if(st.over)return;st.over=true;stop();const best=Math.max(S.colBest||0,prog);S.colBest=best;reward(prog*2);save();bEl.textContent=String(best);
+  res.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},win?"Les neuf fruits sont à toi !":"Fin de partie"),h("p",{class:"score",style:"color:"+C.mint},prog+" / 9 fruits dans l'ordre"),h("p",{class:"muted"},"Meilleur : "+best+"."),quote("Galates 5:22-23")),B("Rejouer",arcadeDove,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"));setTimeout(()=>res.scrollIntoView({behavior:"smooth",block:"start"}),60)};
+ const hurt=()=>{if(inv>0||st.over)return;inv=80;lives--;lEl.textContent=String(lives);vy=-3;gbad(cv,false);info.textContent="Une épine ! Il te reste "+lives+" vie"+(lives>1?"s":"")+".";if(lives<=0)endGame(false)};
+ const spawn=()=>{const gap=Math.max(126,150-prog*3),py=obs.length?obs[obs.length-1].top:H/2-gap/2,top=Math.max(50,Math.min(H-gap-50,py+(Math.random()*2-1)*150)),t=FRUITS[prog];obs.push({x:W+10,top,gap,w:36});
+  const word=miss>=1||Math.random()<.5?t:pick(FRUITS.filter(f=>f!==t));miss=word===t?0:miss+1;
   cx.font="800 13px Nunito, system-ui, sans-serif";fr.push({x:W+28,y:top+gap/2,word,w:cx.measureText(word).width+20,got:false})};
  const catchFruit=f=>{f.got=true;const t=FRUITS[prog];
-  if(f.word===t){prog++;countEl.textContent=prog+" / 9";targetEl.textContent=FRUITS[prog]||"";sfx.ok();info.textContent="Bravo : "+t.toLowerCase()+" !";if(prog===9)endGame(true)}
+  if(f.word===t){prog++;glow=24;miss=0;countEl.textContent=prog+" / 9";targetEl.textContent=FRUITS[prog]||"";sfx.ok();info.textContent="Bravo : "+t.toLowerCase()+" !";if(prog===9)endGame(true)}
   else{sfx.tap();info.textContent="Ce fruit ne compte pas maintenant. On cherche « "+t.toLowerCase()+" »."}};
   const draw=()=>{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#8D6DFF");g.addColorStop(1,"#1A8FE3");cx.fillStyle=g;cx.fillRect(0,0,W,H);
   obs.forEach(o=>{cx.fillStyle="#2B1D66";cx.fillRect(o.x,0,o.w,o.top);cx.fillRect(o.x,o.top+o.gap,o.w,H-o.top-o.gap);cx.strokeStyle="#F2552C";cx.lineWidth=3;cx.strokeRect(o.x,-3,o.w,o.top+3);cx.strokeRect(o.x,o.top+o.gap,o.w,H-o.top-o.gap+3)});
   fr.forEach(f=>{if(f.got)return;rrect(cx,f.x-f.w/2,f.y-14,f.w,28,14);cx.fillStyle="#FFFFFF";cx.fill();cx.lineWidth=3;cx.strokeStyle="#FFC83D";cx.stroke();cx.fillStyle="#1B1D3A";cx.font="800 13px Nunito, system-ui, sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(f.word,f.x,f.y+1)});
-  cx.save();cx.translate(TX-32,y-22);cx.scale(.92,.92);cx.globalAlpha=inv>0&&Math.floor(inv/6)%2?.35:1;cx.fillStyle="#fff";cx.fill(new Path2D(WING));cx.fill(new Path2D(BODY));cx.restore();
-  if(!started&&!over){cx.fillStyle="#fff";cx.font="800 20px Nunito, system-ui, sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("Touche l'écran pour voler",W/2,H-60)}
+  if(glow>0){cx.beginPath();cx.arc(TX,y,22+(24-glow),0,Math.PI*2);cx.strokeStyle="rgba(255,200,61,"+(glow/24).toFixed(2)+")";cx.lineWidth=4;cx.stroke()}
+  cx.save();cx.translate(TX,y);cx.rotate(Math.max(-.45,Math.min(.6,vy*.06)));cx.translate(-32,-22);cx.scale(.92,.92);cx.globalAlpha=inv>0&&Math.floor(inv/6)%2?.35:1;cx.fillStyle="#fff";cx.fill(new Path2D(WING));cx.fill(new Path2D(BODY));cx.restore();
+  if(!st.started&&!st.over){cx.fillStyle="#fff";cx.font="800 20px Nunito, system-ui, sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("Touche l'écran pour voler",W/2,H-60)}
+  if(st.paused)gPauseText(cx,W,H);
  };
- const step=()=>{
-  if(!cv.isConnected){clearInterval(timer);return}
-  if(over)return;
-  if(started){
-   tick++;vy+=0.34;y+=vy;
+ const step=still=>{
+  if(st.over)return;
+  if(still){draw();return}
+  if(st.started){
+   tick++;vy=Math.min(7.5,vy+0.32);y+=vy;if(glow>0)glow--;
    if(y<20){y=20;vy=0}
    if(y>H-20){y=H-20;vy=0;hurt()}
-   if(tick%84===0)spawn();
-   obs.forEach(o=>o.x-=2.3);fr.forEach(f=>f.x-=2.3);
+   if(tick%84===0||tick===20)spawn();
+   const sp=2.2+prog*.06;obs.forEach(o=>o.x-=sp);fr.forEach(f=>f.x-=sp);
    if(inv>0)inv--;
-   fr.forEach(f=>{if(!f.got&&!over&&Math.abs(f.x-TX)<f.w/2+14&&Math.abs(f.y-y)<22)catchFruit(f)});
-   obs.forEach(o=>{if(o.x<TX+23&&o.x+o.w>TX-23&&(y-18<o.top||y+14>o.top+o.gap))hurt()});
+   fr.forEach(f=>{if(!f.got&&!st.over&&Math.abs(f.x-TX)<f.w/2+16&&Math.abs(f.y-y)<26)catchFruit(f)});
+   obs.forEach(o=>{if(o.x<TX+20&&o.x+o.w>TX-20&&(y-14<o.top||y+11>o.top+o.gap))hurt()});
+   if(st.over){draw();return}
    obs=obs.filter(o=>o.x>-50);fr=fr.filter(f=>f.x>-60&&!f.got);
   }
   draw();
@@ -480,7 +482,7 @@ function arcadeDove(){SESSION=false;played("colombe");
   h("div",{class:"row",style:"justify-content:space-between;margin-top:6px"},h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl),h("span",{class:"chip",style:"color:"+C.sun},"Meilleur ",bEl)),
   info,cv,res]);
  draw();
- timer=every(step,16);
+ timer=gLoop(cv,step,st);
 }
 
 /* ---------- Rébus biblique : 5 rébus par jour, réponse en un mot ---------- */
@@ -551,43 +553,59 @@ function anagramGame(){SESSION=false;played("anagramme");
 }
 
 /* ---------- Attrape la manne : 60 secondes, 3 vies (Exode 16) ---------- */
+/* boucle de jeu commune : 60 pas par seconde quel que soit l'écran, image nette, pause quand on quitte l'appli */
+function gCanvas(W,H,label){const d=Math.min(3,window.devicePixelRatio||1),cv=h("canvas",{width:Math.round(W*d),height:Math.round(H*d),role:"img","aria-label":label}),cx=cv.getContext("2d");cx.setTransform(d,0,0,d,0,0);
+ cv.style.cssText="width:100%;max-width:min(340px,calc((100svh - 250px)*"+(W/H).toFixed(3)+"));min-width:220px;height:auto;display:block;margin:0 auto;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent";return[cv,cx]}
+function gLoop(cv,step,st){let last=0,acc=0,id=0,on=true;const run=t=>{if(!on)return;if(!cv.isConnected){on=false;document.removeEventListener("visibilitychange",vis);return}
+  if(document.hidden||st.paused){last=0;id=requestAnimationFrame(run);if(st.paused&&!st.pdrawn){st.pdrawn=1;step(true)}return}
+  st.pdrawn=0;if(!last)last=t;acc=Math.min(acc+(t-last),100);last=t;let n=0;while(acc>=1000/60&&n<6){acc-=1000/60;n++;step(false)}id=requestAnimationFrame(run)};
+ const vis=()=>{if(document.hidden&&st.started&&!st.over)st.paused=true};document.addEventListener("visibilitychange",vis);id=requestAnimationFrame(run);
+ return{stop(){on=false;cancelAnimationFrame(id);document.removeEventListener("visibilitychange",vis)}}}
+function gPauseText(cx,W,H){cx.fillStyle="rgba(27,29,58,.55)";cx.fillRect(0,0,W,H);cx.fillStyle="#fff";cx.font="800 20px Nunito, system-ui, sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("Pause",W/2,H/2-14);cx.font="700 15px Nunito, system-ui, sans-serif";cx.fillText("Touche pour reprendre",W/2,H/2+14)}
 function mannaGame(){SESSION=false;played("manne");
- const W=340,H=460,cv=h("canvas",{width:W,height:H,role:"img","aria-label":"Attrape la manne qui tombe du ciel"}),cx=cv.getContext("2d");
- cv.style.cssText="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:22px;touch-action:none";
+ const W=340,H=460,[cv,cx]=gCanvas(W,H,"Attrape la manne qui tombe du ciel");
  const tEl=h("b",{},"60"),sEl=h("b",{},"0"),lEl=h("b",{},"3"),res=h("div",{class:"stack"});
- let bx=W/2,score=0,lives=3,items=[],started=false,over=false,t0=0,frame=0,timer=0,flash=0,elapsed=0;
- const toX=e=>{const r=cv.getBoundingClientRect();return Math.min(W-38,Math.max(38,(e.clientX-r.left)*(W/r.width)))};
- cv.onpointerdown=e=>{e.preventDefault();if(!started){started=true;t0=Date.now()}bx=toX(e)};
- cv.onpointermove=e=>{if(e.buttons)bx=toX(e)};
- const end=why=>{if(over)return;over=true;clearInterval(timer);const best=Math.max(S.manBest||0,score);S.manBest=best;save();
-  res.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},why),h("p",{class:"score",style:"color:"+C.sun},score+" manne"+(score>1?"s":"")),h("p",{class:"muted"},"Meilleur score : "+best+"."),quote("Exode 16:31")),B("Rejouer",mannaGame,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"))};
+ let bx=W/2,score=0,lives=3,items=[],frame=0,timer=null,flash=0,elapsed=0,off=0,drag=false,pops=[],keys=0;const st={started:false,over:false,paused:false};
+ const lx=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)*(W/r.width)},clampX=x=>Math.min(W-38,Math.max(38,x));
+ /* le panier suit le doigt sans passer dessous : on le fait glisser de n'importe où */
+ cv.onpointerdown=e=>{e.preventDefault();if(st.over)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}if(st.paused){st.paused=false;return}
+  const x=lx(e);if(!st.started){st.started=true;sfx.tap()}off=Math.abs(x-bx)<60?bx-x:0;if(!off)bx=clampX(x);drag=true};
+ cv.onpointermove=e=>{if(drag&&!st.paused)bx=clampX(lx(e)+off)};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=false};
+ const onKey=e=>{if(!cv.isConnected){document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",onKey);return}const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!d)return;e.preventDefault();if(e.type==="keydown"){keys=d;if(!st.started)st.started=true;st.paused=false}else if(keys===d)keys=0};
+ document.addEventListener("keydown",onKey);document.addEventListener("keyup",onKey);
+ const end=why=>{if(st.over)return;st.over=true;timer&&timer.stop();document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",onKey);const best=Math.max(S.manBest||0,score);S.manBest=best;save();
+  res.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},why),h("p",{class:"score",style:"color:"+C.sun},score+" manne"+(score>1?"s":"")),h("p",{class:"muted"},"Meilleur score : "+best+"."),quote("Exode 16:31")),B("Rejouer",mannaGame,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"));setTimeout(()=>res.scrollIntoView({behavior:"smooth",block:"start"}),60)};
  const draw=()=>{
   const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#FFF1C2");g.addColorStop(1,"#F2B45E");cx.fillStyle=g;cx.fillRect(0,0,W,H);
   items.forEach(it=>{cx.beginPath();cx.arc(it.x,it.y,it.k==="m"?9:12,0,Math.PI*2);cx.fillStyle=it.k==="m"?"#FFFFFF":"#5E6270";cx.fill();if(it.k==="m"){cx.lineWidth=2;cx.strokeStyle="#D9A13B";cx.stroke()}});
   cx.fillStyle="#8A5A2B";cx.beginPath();cx.moveTo(bx-40,H-62);cx.lineTo(bx+40,H-62);cx.lineTo(bx+28,H-26);cx.lineTo(bx-28,H-26);cx.closePath();cx.fill();
-  if(flash>0){cx.fillStyle="rgba(242,85,44,"+(flash/40).toFixed(2)+")";cx.fillRect(0,0,W,H);flash--}
-  if(!started&&!over){cx.fillStyle="#2B1D66";cx.font="800 18px Nunito, system-ui, sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("Touche l'écran pour commencer",W/2,H/2)}
+  pops.forEach(p=>{cx.globalAlpha=Math.max(0,p.t/30);cx.fillStyle="#2B8A3E";cx.font="800 16px Nunito, system-ui, sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("+1",p.x,p.y-(30-p.t));cx.globalAlpha=1});
+  if(flash>0){cx.fillStyle="rgba(242,85,44,"+(flash/40).toFixed(2)+")";cx.fillRect(0,0,W,H)}
+  if(!st.started&&!st.over){cx.fillStyle="#2B1D66";cx.font="800 18px Nunito, system-ui, sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("Touche l'écran pour commencer",W/2,H/2)}
+  if(st.paused)gPauseText(cx,W,H);
  };
- const step=()=>{
-  if(!cv.isConnected){clearInterval(timer);return}
-  if(over)return;
-  if(started){
-   elapsed=Date.now()-t0;
+ const step=still=>{
+  if(st.over)return;
+  if(still){draw();return}
+  if(st.started){
+   elapsed+=1000/60;if(keys)bx=clampX(bx+keys*6);if(flash>0)flash--;pops.forEach(p=>p.t--);pops=pops.filter(p=>p.t>0);
    const left=Math.max(0,Math.ceil((60000-elapsed)/1000));
    if(String(left)!==tEl.textContent)tEl.textContent=String(left);
    if(elapsed>=60000){end("Temps écoulé");draw();return}
-   frame++;if(frame%38===0)items.push({x:24+Math.random()*(W-48),y:-16,k:Math.random()<.72?"m":"p"});
+   frame++;if(frame%Math.max(26,38-Math.floor(elapsed/10000)*2)===0){let x=24+Math.random()*(W-48);const k=Math.random()<.72?"m":"p",q=items[items.length-1];if(q&&q.y<40&&Math.abs(q.x-x)<40)x=(x+W/2)%(W-48)+24;items.push({x,y:-16,k})}
    const sp=2.2+Math.min(2.6,elapsed/22000);
    items.forEach(it=>{it.y+=sp;if(it.done||it.y<H-74||it.y>H-30||Math.abs(it.x-bx)>38)return;it.done=true;
-    if(it.k==="m"){score++;sEl.textContent=String(score);reward(1);sfx.ok()}
+    if(it.k==="m"){score++;sEl.textContent=String(score);reward(1);sfx.ok();pops.push({x:it.x,y:H-80,t:30})}
     else{lives--;lEl.textContent=String(lives);flash=18;gbad(cv,false);if(lives<=0)end("Plus de vies")}});
+   if(st.over){draw();return}
    items=items.filter(it=>!it.done&&it.y<H+20);
   }
   draw();
  };
  render("games",[head("Attrape la manne",C.coral),h("p",{class:"muted"},"Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 60 secondes, 3 vies."),h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl),h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl)),cv,res]);
  draw();
- timer=every(step,16);
+ timer=gLoop(cv,step,st);
 }
 
 /* ---------- Étoiles de Bethléem : tape l'étoile dès qu'elle s'allume, 45 secondes ---------- */
