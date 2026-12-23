@@ -461,3 +461,7 @@ html,body{overflow-x:clip}
 /* grande taille de texte : les cartes gardent la largeur de l'écran, la barre du bas reste lisible */
 .card{grid-template-columns:minmax(0,1fr)}
 html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* mode sombre : textes colorés (mots hébreux et grecs, liens, « Comprendre en profondeur ») éclaircis pour bien se lire */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}}
+:root[data-theme="dark"] :is(.o,.cxmore>summary,.reflink,.fact a),:root[data-night] :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}
