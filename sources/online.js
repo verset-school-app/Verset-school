@@ -43,8 +43,10 @@ async function oSync(force){if(!ONLINE||!S.on||!S.on.code)return;if(!force&&Date
  try{await fSet("/users/"+S.on.uid,oMe());if(S.group&&S.on.g===S.group.code)await fSet("/groups/"+S.group.code+"/members/"+S.on.uid,{name:S.group.me||S.name||"Ami",xp:xp(),streak:streak()})}catch(e){}}
 const oSend=(to,o)=>fAdd("/users/"+to+"/inbox",Object.assign({from:S.on.uid,fromName:S.name||"Ami",ts:Date.now(),read:false},o));
 /* Code collé avec le message de partage ou le lien : on retrouve les 6 caractères du code. */
-function oPickCode(x){x=String(x||"").toUpperCase();const flat=x.replace(/[\s.-]/g,"");if(/^[A-Z0-9]{6}$/.test(flat))return flat;
- const m=x.match(/#AMI-([A-Z0-9]{6})/)||x.match(/CODE\W{0,4}([A-Z0-9]{6})\b/)||x.match(/(?:^|[^A-Z0-9])([A-Z0-9]*\d[A-Z0-9]*)(?![A-Z0-9])/);return m&&m[1].length===6?m[1]:flat}
+function pickCode(x,n,tags){x=String(x||"").toUpperCase();const flat=x.replace(/[\s.-]/g,"");if(new RegExp("^[A-Z0-9]{"+n+"}$").test(flat))return flat;
+ for(const t of tags){const m=x.match(new RegExp("#"+t+"-([A-Z0-9]{"+n+"})(?![A-Z0-9])"));if(m)return m[1]}
+ const m=x.match(new RegExp("(?:CODE|CÓDIGO|CODIGO)[^A-Z0-9]{0,20}([A-Z0-9]{"+n+"})(?![A-Z0-9])"))||x.match(new RegExp("(?:^|[^A-Z0-9])([A-Z0-9]*\\d[A-Z0-9]*)(?![A-Z0-9])"));return m&&m[1].length===n?m[1]:flat}
+const oPickCode=x=>pickCode(x,6,["AMI"]);
 async function oAddFriend(code){code=oPickCode(code);if(!/^[A-Z0-9]{6}$/.test(code))throw new Error("format");if(code===S.on.code)throw new Error("self");
  const c=await fGet("/codes/"+code);if(!c||!c.uid)throw new Error("nf");const p=await fGet("/users/"+c.uid),now=Date.now();
  if(await fGet("/users/"+S.on.uid+"/friends/"+c.uid))return p&&p.name||"Ami";
