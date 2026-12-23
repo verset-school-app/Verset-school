@@ -256,7 +256,7 @@ input[type=time]{font-size:1.2rem;font-weight:900}
 .rb-em{font-size:clamp(52px,17vw,84px);text-align:center;line-height:1.25;padding:14px 0;letter-spacing:.08em}
 .anag-l{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
 .anag-c{display:grid;place-items:center;min-width:42px;height:50px;padding:0 10px;border-radius:14px;background:var(--card);color:var(--fg);font-weight:800;font-size:22px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
-.etgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:16px auto}
+.etgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:max(260px,min(440px,calc(100vw - 60px),calc(100svh - 320px)));margin:16px auto}
 .etc{aspect-ratio:1/1;width:100%;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--soft);cursor:pointer;transition:transform .12s}
 .etc .et{font-size:clamp(26px,9vw,38px);color:var(--sun);opacity:0;transition:opacity .12s,transform .12s}
 .etc.on{background:var(--card)}
@@ -353,7 +353,8 @@ a.btn{text-decoration:none}
 :root[data-night]{--bg:#15100C;--card:#211913;--soft:#2D231A;--fg:#EFE3D3;--muted:#B5A691;--line:#3A2D22;--ok:#7FC79A;--okbg:#1F2A1D;--bad:#E8918A;--badbg:#3A1E1A;--eye:#EFE3D3;color-scheme:dark}
 :root[data-night] body::after{content:"";position:fixed;inset:0;background:#FF8A1E;opacity:.07;mix-blend-mode:multiply;pointer-events:none;z-index:2147483000}
 :root[data-night] .btn:not(.ghost),:root[data-night] .tile,:root[data-night] .hero,:root[data-night] .sq{filter:saturate(.72) brightness(.9)}
-.amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;clip-path:inset(0)}
+html,body{overflow-x:clip}
 .amb i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.16;background:radial-gradient(closest-side,var(--b) 0%,transparent 100%);will-change:transform}
 .amb i:first-child{--b:var(--grape);left:-25vmax;top:-30vmax;animation:drift 22s ease-in-out infinite alternate}
 .amb i:last-child{--b:var(--sky);right:-28vmax;bottom:-32vmax;animation:drift 27s ease-in-out infinite alternate}

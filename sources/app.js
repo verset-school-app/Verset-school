@@ -478,8 +478,8 @@ function arcadeDove(){SESSION=false;played("colombe");
  };
  render("games",[head("La colombe",C.sky),
   h("p",{class:"muted"},"Touche l'écran pour faire voler la colombe. Attrape les fruits de l'Esprit dans l'ordre du verset (Galates 5:22-23). Le mot demandé est écrit au-dessus du jeu. Les autres fruits ne comptent pas, et les épines te coûtent une vie."),
-  h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"chip",style:"color:"+C.sky},"Attrape : ",targetEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),countEl)),
-  h("div",{class:"row",style:"justify-content:space-between;margin-top:6px"},h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl),h("span",{class:"chip",style:"color:"+C.sun},"Meilleur ",bEl)),
+  h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sky},"Attrape : ",targetEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),countEl)),
+  h("div",{class:"row",style:"justify-content:space-between;margin:6px auto 0;max-width:520px"},h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl),h("span",{class:"chip",style:"color:"+C.sun},"Meilleur ",bEl)),
   info,cv,res]);
  draw();
  timer=gLoop(cv,step,st);
@@ -548,14 +548,14 @@ function anagramGame(){SESSION=false;played("anagramme");
  inp.onkeydown=e=>{if(e.key==="Enter")check()};
  const start=()=>{if(running||over)return;running=true;showWord();timer=every(tick,1000)};
  area.append(h("p",{class:"muted"},"Remets les lettres dans l'ordre pour trouver le mot biblique. Chaque bonne réponse ajoute 3 secondes, chaque erreur en retire 2. Après chaque mot, complète un petit verset pour gagner 5 secondes."),B("Commencer",start,"block",C.sun));
- render("games",[head("Mots brouillés",C.sun),h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,area]);
+ render("games",[head("Mots brouillés",C.sun),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,area]);
  paint();
 }
 
 /* ---------- Attrape la manne : 60 secondes, 3 vies (Exode 16) ---------- */
 /* boucle de jeu commune : 60 pas par seconde quel que soit l'écran, image nette, pause quand on quitte l'appli */
-function gCanvas(W,H,label){const d=Math.min(3,window.devicePixelRatio||1),cv=h("canvas",{width:Math.round(W*d),height:Math.round(H*d),role:"img","aria-label":label}),cx=cv.getContext("2d");cx.setTransform(d,0,0,d,0,0);
- cv.style.cssText="width:100%;max-width:min(340px,calc((100svh - 250px)*"+(W/H).toFixed(3)+"));min-width:220px;height:auto;display:block;margin:0 auto;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent";return[cv,cx]}
+function gCanvas(W,H,label){const d=Math.min(4,(window.devicePixelRatio||1)*Math.max(1,Math.min(520,innerWidth-32)/W)),cv=h("canvas",{width:Math.round(W*d),height:Math.round(H*d),role:"img","aria-label":label}),cx=cv.getContext("2d");cx.setTransform(d,0,0,d,0,0);
+ cv.style.cssText="width:100%;max-width:min(520px,calc((100svh - 250px)*"+(W/H).toFixed(3)+"));min-width:220px;height:auto;display:block;margin:0 auto;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent";return[cv,cx]}
 function gLoop(cv,step,st){let last=0,acc=0,id=0,on=true;const run=t=>{if(!on)return;if(!cv.isConnected){on=false;document.removeEventListener("visibilitychange",vis);return}
   if(document.hidden||st.paused){last=0;id=requestAnimationFrame(run);if(st.paused&&!st.pdrawn){st.pdrawn=1;step(true)}return}
   st.pdrawn=0;if(!last)last=t;acc=Math.min(acc+(t-last),100);last=t;let n=0;while(acc>=1000/60&&n<6){acc-=1000/60;n++;step(false)}id=requestAnimationFrame(run)};
@@ -603,7 +603,7 @@ function mannaGame(){SESSION=false;played("manne");
   }
   draw();
  };
- render("games",[head("Attrape la manne",C.coral),h("p",{class:"muted"},"Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 60 secondes, 3 vies."),h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl),h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl)),cv,res]);
+ render("games",[head("Attrape la manne",C.coral),h("p",{class:"muted"},"Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 60 secondes, 3 vies."),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl),h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl)),cv,res]);
  draw();
  timer=gLoop(cv,step,st);
 }
@@ -618,7 +618,7 @@ function etoilesGame(){SESSION=false;played("etoiles");
  const hit=(i,c)=>{if(over)return;if(i!==lit){sfx.tap();return}score++;sEl.textContent=String(score);reward(1);save();sfx.ok();off();c.classList.add("hit");later(()=>c.classList.remove("hit"),220);nextAt=ms+300};
  for(let i=0;i<9;i++){const c=h("button",{type:"button",class:"etc","aria-label":"Trou "+(i+1)},h("span",{class:"et","aria-hidden":"true"},"★"));c.onclick=()=>hit(i,c);cells.push(c);board.append(c)}
  const end=()=>{if(over)return;over=true;clearInterval(timer);off();const best=Math.max(S.etBest||0,score);S.etBest=best;save();
-  res.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Fin du temps"),h("p",{class:"score",style:"color:"+C.sun},score+" étoile"+(score>1?"s":"")),h("p",{class:"muted"},"Meilleur score : "+best+"."),quote("Matthieu 2:10")),B("Rejouer",etoilesGame,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"))};
+  res.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Fin du temps"),h("p",{class:"score",style:"color:"+C.sun},score+" étoile"+(score>1?"s":"")),h("p",{class:"muted"},"Meilleur score : "+best+"."),quote("Matthieu 2:10")),B("Rejouer",etoilesGame,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"));setTimeout(()=>res.scrollIntoView({behavior:"smooth",block:"start"}),60)};
  const step=()=>{
   if(!board.isConnected){clearInterval(timer);return}
   if(over)return;
@@ -628,7 +628,7 @@ function etoilesGame(){SESSION=false;played("etoiles");
   if(lit<0&&ms>=nextAt)light();
  };
  barBox.replaceChildren(bar(45,45,C.sun));
- render("games",[head("Étoiles de Bethléem",C.grape),h("p",{class:"muted"},"Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible."),h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
+ render("games",[head("Étoiles de Bethléem",C.grape),h("p",{class:"muted"},"Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible."),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
  timer=every(step,50);
 }
 
@@ -917,7 +917,9 @@ end:p=>{const x=gw(),first=x.q==null;if(first)x.q=p;save();reward(p);sfx.win();f
 function groupSetup(pre){const nm=h("input",{id:"gname",placeholder:"Ex. Église de la Grâce, Jeunes…",maxlength:"40"}),me=h("input",{id:"gme",placeholder:"Ton prénom",maxlength:"20",autocomplete:"given-name",value:S.name||null}),code=h("input",{id:"gcode",placeholder:"Code reçu, ex. K7PM",maxlength:"4",style:"text-transform:uppercase"}),jn=h("input",{id:"gjname",placeholder:"Nom du groupe (facultatif)",maxlength:"40"}),me2=h("input",{id:"gme2",placeholder:"Ton prénom",maxlength:"20",value:S.name||null}),m1=h("p",{class:"muted small","aria-live":"polite"}),m2=h("p",{class:"muted small","aria-live":"polite"});
 render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:home},ic("back")),h("h1",{},"Mon église")),
  h("section",{class:"hero",style:"--c:"+C.grape},h("div",{class:"deco",html:dove("slow")}),h("h2",{},"Apprendre la Parole ensemble"),h("p",{},"Chaque semaine, tout le groupe apprend le même verset et joue au même quiz. Chacun partage son résultat sur WhatsApp et le classement se construit.")),
- h("section",{class:"card"},h("h2",{},"Créer le groupe"),h("p",{class:"muted small"},"Pour le responsable : crée le groupe puis envoie le lien."),h("label",{},"Nom du groupe",nm),h("label",{},"Ton prénom",me),B("Créer et obtenir le lien",()=>{const n=nm.value.trim().slice(0,40),p=cleanName(me.value);if(!n||!p){m1.textContent="Indique le nom du groupe et ton prénom.";oops(nm,false);return}S.group={code:newCode(),name:n,me:p};save();track("groupe-cree","Groupe créé");good(null);groupHome()},"block",C.grape),m1),
+ h("section",{class:"card"},h("h2",{},"Créer le groupe"),h("p",{class:"muted small"},"Pour le responsable : crée le groupe puis envoie le lien."),h("label",{},"Nom du groupe",nm),h("label",{},"Ton prénom",me),B("Créer et obtenir le lien",async()=>{const n=nm.value.trim().slice(0,40),p=cleanName(me.value);if(!n||!p){m1.textContent="Indique le nom du groupe et ton prénom.";oops(nm,false);return}let code=newCode();
+ if(ONLINE&&S.on&&S.on.code)for(let k=0;k<5;k++){try{if(!(await fGet("/groups/"+code)))break}catch(e){break}code=newCode()}
+ S.group={code,name:n,me:p};save();track("groupe-cree","Groupe créé");good(null);groupHome()},"block",C.grape),m1),
  h("section",{class:"card"},h("h2",{},"Rejoindre avec un code"),h("p",{class:"muted small"},"Le plus simple : ouvre le lien reçu. Sinon, tape le code."),code,jn,h("label",{},"Ton prénom",me2),B("Rejoindre",()=>{const c=code.value.trim().toUpperCase(),p=cleanName(me2.value);if(!/^[A-Z0-9]{4}$/.test(c)||!p){m2.textContent="Le code fait 4 caractères, et ton prénom est nécessaire.";oops(code,false);return}S.group={code:c,name:jn.value.trim()||"Groupe "+c,me:p};save();track("groupe-rejoint","Groupe rejoint");good(null);groupHome()},"block ghost"),m2)])}
 function groupInvite(c,name){if(S.group&&S.group.code===c)return groupHome();const me=h("input",{id:"gme3",placeholder:"Ton prénom",maxlength:"20",value:S.name||null}),m=h("p",{class:"muted small","aria-live":"polite"});
 render("home",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("p",{class:"kicker"},"Invitation"),h("h1",{},name),h("p",{class:"muted"},"Chaque semaine : un verset à apprendre ensemble et un quiz biblique.")),h("label",{},"Ton prénom, visible par le groupe",me),

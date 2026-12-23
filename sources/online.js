@@ -168,7 +168,7 @@ function oGroupDuel(kind,t,gap){const g=S.group,gp="/groups/"+g.code;
  dPicker((kind==="crown"?"Couronne : ": "Points : ")+t.name,cfg=>{const seed=oId(8);dPlay({cfg,seed,quit:()=>groupOnline(),onEnd:async(p,ans,items)=>{const id=oId(12);
   try{await fCreate(gp+"/challenges/"+id,{kind,from:S.on.uid,to:t._id,cfg:dCfgStr(cfg),seed,fs:p,ts:-1,st:"open",gap,created:Date.now(),dl:Date.now()+2*ODAY});
    await oSend(t._id,{type:"gchal",kind,gid:g.code,gname:g.name,cid:id});track(kind==="crown"?"defi-couronne":"defi-points",kind==="crown"?"Groupe : défi Couronne": "Groupe : défi Points");
-   oResultScreen(p,items,ans,dName(cfg),"Défi envoyé à "+t.name+". Il a 48 h pour jouer les mêmes questions.",()=>groupOnline(kind==="crown"?"crown":"pts"))}
+   oResultScreen(p,items,ans,dName(cfg),"Défi envoyé à "+t.name+". 48 h pour jouer les mêmes questions.",()=>groupOnline(kind==="crown"?"crown":"pts"))}
   catch(e){oResultScreen(p,items,ans,dName(cfg),"Le défi n'a pas pu être envoyé : vérifie internet.",()=>groupOnline())}}})},()=>groupOnline())}
 function oGroupAccept(c){const cfg=dCfgParse(c.cfg);dPlay({cfg,seed:c.seed,quit:()=>groupOnline(),onEnd:async(p,ans,items)=>{let msg="";
   try{const gp="/groups/"+S.group.code,fresh=await fGet(gp+"/challenges/"+c._id);if(!fresh||fresh.st!=="open")msg="Ce défi était déjà terminé.";
@@ -198,12 +198,12 @@ async function oQuery(type){const j=await fReq("POST","/users/"+S.on.uid+":runQu
 const oMark=id=>fSet("/users/"+S.on.uid+"/inbox/"+id,{read:true}).catch(()=>{});
 function oLiveDuel(to,name){dPicker("Duel en direct avec "+name,cfg=>liveHost(cfg,{to,name}),()=>friendsHome())}
 async function oLiveInvite(inv,code,cfg){const L=LIVE,t0=Date.now(),info=h("p",{class:"muted small","aria-live":"polite"}),cancel=()=>oSend(inv.to,{type:"lcancel",code}).catch(()=>{});
- liveWait("Invitation envoyée",[h("p",{class:"kicker"},dName(cfg)),"Nous attendons "+inv.name+". Le duel commence dès qu'il touche « Rejoindre ».","Garde cet écran ouvert.",info],
+ liveWait("Invitation envoyée",[h("p",{class:"kicker"},dName(cfg)),"Nous attendons "+inv.name+". Le duel commence dès que ton ami touche « Rejoindre ».","Garde cet écran ouvert.",info],
   h("div",{class:"stack"},B("Annuler",()=>{cancel();liveQuit()},"ghost block")));
  try{await oSend(inv.to,{type:"live",code,mode:dName(cfg)});track("live-ami","Duel en direct : ami invité")}
  catch(e){info.textContent="L'invitation n'a pas pu être envoyée : vérifie internet.";return}
  const tick=async()=>{if(!LIVE||LIVE!==L||L.conn)return;
-  if(Date.now()-t0>120000){cancel();liveStop();liveWait(inv.name+" n'a pas répondu",["Il n'a peut-être pas l'appli ouverte en ce moment. Tu peux lui lancer un défi : il jouera quand il pourra."],
+  if(Date.now()-t0>120000){cancel();liveStop();liveWait(inv.name+" n'a pas répondu",["L'appli n'est peut-être pas ouverte de son côté. Tu peux lancer un défi : ton ami jouera dès que possible."],
    h("div",{class:"stack"},B("Lancer un défi",()=>oFriendDuel(inv.to,inv.name),"block",C.grape),B("Réessayer",()=>liveHost(cfg,inv),"ghost block"),h("button",{type:"button",class:"link",onclick:()=>friendsHome()},"Retour")));return}
   try{const no=(await oQuery("lno")).filter(m=>m.code===code);if(no.length){no.forEach(m=>oMark(m._id));liveStop();
    liveWait(inv.name+" ne peut pas jouer maintenant",["Réessaie un peu plus tard, ou lance-lui un défi."],h("div",{class:"stack"},B("Lancer un défi",()=>oFriendDuel(inv.to,inv.name),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>friendsHome()},"Retour")));return}}catch(e){}
