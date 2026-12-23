@@ -147,6 +147,7 @@ const hero=h("section",{class:"hero",style:"--c:"+(doneToday?C.mint:colorOf(nx))
  h("p",{class:"kicker"},doneToday?"Séance du jour terminée":"Ta séance du jour · 3 minutes"),
  h("h2",{style:"font-size:1.55rem"},doneToday?"Bravo, à demain !":nx.ref),
  h("div",{class:"row",style:"gap:6px"},[["book",due?"1 révision":"1 verset"],["star","1 question"],["bulb","1 découverte"]].map(([i,t])=>h("span",{class:"chip",style:"background:rgba(255,255,255,.22);color:#fff"},ic(i),t))),
+ doneToday?h("p",{style:"opacity:.92;font-weight:800"},"Demain : "+nx.ref+" t'attend."):null,
  h("div",{},doneToday?B("Continuer à apprendre",()=>verse(nx),"white"):B([ic("play"),"Commencer"],()=>session(0),"white")));
 render("home",[
  h("header",{class:"top"},h("button",{type:"button",class:"logo","aria-label":"Faire voler la colombe",html:dove("slow"),onclick:flyDove}),h("div",{class:"grow"},h("p",{class:"kicker"},"Verset School"),h("h1",{style:"font-size:1.3rem"},(hr<18?"Bonjour":"Bonsoir")+(S.name?" "+S.name:""))),h("button",{type:"button",class:"chip",style:"color:"+C.coral,"aria-label":streak()+" jours de suite. Comment ça marche ?",onclick:explain},ic("flame"),streak()),shield().n?h("button",{type:"button",class:"chip",style:"color:"+C.sky,"aria-label":shield().n+" boucliers de série. Comment ça marche ?",onclick:explain},ic("shield"),shield().n):null,h("button",{type:"button",class:"chip",style:"color:"+C.sun,"aria-label":xp()+" points. Comment ça marche ?",onclick:explain},ic("bolt"),xp())),

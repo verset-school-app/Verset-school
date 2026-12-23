@@ -21,7 +21,10 @@ p{margin:0}
 .stack{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+:focus-visible{outline:3px solid var(--fg);outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--sun) 60%,transparent)}
+/* chiffres colorés des pastilles : un peu plus foncés en mode clair, pour la lecture */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]):not([data-night]) .chip b{filter:brightness(.8) saturate(1.15)}}
+:root[data-theme="light"]:not([data-night]) .chip b{filter:brightness(.8) saturate(1.15)}
 a{color:inherit}
 
 /* icônes */
