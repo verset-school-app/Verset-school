@@ -109,6 +109,9 @@ button:disabled{cursor:default}
 .chips button{flex:0 0 auto;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-weight:800;display:flex;align-items:center;gap:7px}
 .chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chips [aria-pressed="true"]{background:var(--c,var(--fg));border-color:var(--c,var(--fg));color:#fff}
+/* « Tous » (sans couleur) : texte de la couleur du fond, lisible en clair comme en sombre */
+.chips [aria-pressed="true"]:not([style*="--c"]){color:var(--bg)}
+.chips [aria-pressed="true"]:not([style*="--c"]) i{background:var(--bg)}
 .chips [aria-pressed="true"] i{background:#fff}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:16px;padding:4px}
 .seg.s3{grid-template-columns:repeat(3,1fr)}
@@ -207,7 +210,7 @@ body.focus nav{display:none}
 nav button{flex:1;max-width:6.2rem;border:0;background:none;color:var(--muted);font-size:.7rem;font-weight:900;padding:2px 0;display:grid;justify-items:center;gap:1px}
 nav .ic{width:46px;height:34px;border-radius:12px;transition:background .2s}
 nav .ic svg{width:25px;height:25px}
-nav button[aria-current="page"]{color:var(--c)}
+nav button[aria-current="page"]{color:color-mix(in srgb,var(--c) 66%,#000)}
 nav button[aria-current="page"] .ic{background:color-mix(in srgb,var(--c) 16%,transparent);animation:bounce .4s}
 @keyframes bounce{40%{transform:translateY(-4px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -450,3 +453,7 @@ html,body{overflow-x:clip}
 /* zones de toucher confortables (44 px) sans changer la mise en page */
 .reflink{padding-block:11px;margin-block:-11px;min-width:44px}
 .logo{min-height:44px}
+
+/* onglet actif plus lisible en mode sombre */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button[aria-current="page"]{color:color-mix(in srgb,var(--c) 62%,#fff)}}
+:root[data-theme="dark"] nav button[aria-current="page"],:root[data-night] nav button[aria-current="page"]{color:color-mix(in srgb,var(--c) 62%,#fff)}

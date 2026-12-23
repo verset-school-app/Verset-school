@@ -76,8 +76,8 @@ function lookCard(){const re=()=>{save();applyLook();me()};
   h("p",{class:"muted small"},"Douces : sans mouvements décoratifs en continu. Aucune : rien ne bouge."))}
 const ic=(n,cls)=>h("span",{class:"ic "+(cls||""),"aria-hidden":"true",html:'<svg viewBox="0 0 24 24">'+(ICON[n]||TI[n]||n)+"</svg>"});
 function B(label,f,cls="",c){const b=h("button",{type:"button",class:"btn "+cls,style:c?"--c:"+c:null},label);b.onclick=e=>{ripple(b,e);sfx.tap();f&&f(e)};return b}
-const bar=(a,b,c)=>{const w=h("div",{class:"bar",role:"progressbar","aria-valuemin":"0","aria-valuemax":String(b),"aria-valuenow":String(a),style:c?"--c:"+c:null},h("i"));requestAnimationFrame(()=>requestAnimationFrame(()=>{w.firstChild.style.width=Math.min(100,b?a/b*100:0)+"%"}));return w};
-const lvDots=n=>h("span",{class:"dots","aria-label":"niveau "+n+" sur 5"},[0,1,2,3,4].map(k=>h("i",{class:k<n?"on":""})));
+const bar=(a,b,c,lbl)=>{const w=h("div",{class:"bar",role:"progressbar","aria-label":lbl||"Progression","aria-valuemin":"0","aria-valuemax":String(b),"aria-valuenow":String(a),style:c?"--c:"+c:null},h("i"));requestAnimationFrame(()=>requestAnimationFrame(()=>{w.firstChild.style.width=Math.min(100,b?a/b*100:0)+"%"}));return w};
+const lvDots=n=>h("span",{class:"dots",role:"img","aria-label":"niveau "+n+" sur 5"},[0,1,2,3,4].map(k=>h("i",{class:k<n?"on":""})));
 const bgUrl=r=>"https://www.biblegateway.com/passage/?search="+encodeURIComponent(TB(r))+"&version="+BGVER;
 const refLink=(r,c)=>r?h("a",{class:"reflink",href:bgUrl(r),target:"_blank",rel:"noopener",style:c?"--c:"+c:null},r,ic("ext")):null;
 let timers=[];const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t};

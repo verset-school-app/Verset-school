@@ -16,6 +16,8 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - [x] Finitions : vérifier le mode nuit sur les nouveaux écrans (amis, défis, invitations)
 - [x] Messages : masquer les invitations expirées
 
+- [ ] Contraste : pastilles colorées sur fond clair (vert menthe), boutons blancs sur bleu ciel, liens roses en mode sombre (audit axe)
+
 ## Journal
 - 23/12, tour 1 (v33) : annulation d'une invitation en direct transmise à l'ami (sa fenêtre se ferme, message « a annulé ») ; « Réessayer en direct » garde l'ami invité. Tous les tests passent.
 - 23/12, tour 2 (v34) : page plus large que l'écran corrigée (le fond animé débordait : le téléphone dézoomait à ~88 %) ; jeux Manne, Colombe et Étoiles agrandis et nets sur tablette, barre des scores alignée ; résultat des Étoiles affiché directement ; code de groupe unique en ligne à la création ; phrases neutres (« ton ami ») au lieu de « il ». Ouverture mesurée : premier affichage < 1 s sur téléphone lent simulé. Libellés des boutons vérifiés sur tous les écrans. Tous les tests passent. Mis en ligne.
@@ -25,3 +27,4 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - 23/12, tour 6 (v38) : Anagrammes se met en pause quand on quitte l'appli ; avertissement si la mémoire du téléphone est pleine (progrès non enregistrés) ; jeux dessinés (manne, colombe) entièrement visibles sur téléphone à l'horizontale ; iPad à l'horizontale vérifié. Tous les tests passent. Mis en ligne.
 - 23/12, tour 7 (v39) : recherche de versets refaite — références tapées librement (« jean 3 16 », « Jean3:16 »), noms des livres dans la langue choisie (« juan 3 16 », « salmo 23 »), plusieurs mots dans n'importe quel ordre ; compteur « N versets trouvés » mis à jour (accord correct en FR/EN/ES) ; la recherche est gardée au retour d'un verset ; Entrée ferme le clavier. Tous les tests passent. Mis en ligne.
 - 23/12, tour 8 (v40) : bouton retour du téléphone logique — ferme d'abord la fenêtre ouverte (invitation = « Pas maintenant », badge, fenêtre Plus, demande de quitter), puis revient à l'écran précédent (verset → liste, duel → jeux…) au lieu de toujours renvoyer à l'accueil ; touche Échap ferme les fenêtres (tablette avec clavier). Tous les tests passent. Mis en ligne.
+- 23/12, tour 9 (v41) : audit d'accessibilité automatique (axe-core, clair et sombre) ; filtre actif « Tous » illisible en mode sombre corrigé ; libellé de l'onglet actif plus contrasté (clair et sombre) ; barres de progression et points de niveau annoncés correctement aux lecteurs d'écran. Tous les tests passent. Mis en ligne.
