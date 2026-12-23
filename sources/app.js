@@ -52,7 +52,7 @@ function h(tag,at,...kids){const e=document.createElement(tag);if(at)for(const k
 Object.assign(ICON,{lsun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',lamp:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z" fill="currentColor"/>'});
 const SKINS=[["colombe","Colombe",["#6A45F5","#1A8FE3","#F2552C"]],["ocean","Océan",["#1769C4","#0E9BB0","#EE6A3A"]],["foret","Forêt",["#2E7D4F","#2A878A","#D2652C"]],["aurore","Aurore",["#D93F78","#7457F0","#F2783C"]],["ardoise","Ardoise",["#4B5D82","#3F7FA6","#C8684A"]]];
 function isNight(){const hr=new Date().getHours();return hr>=21||hr<7}
-function applyLook(){const r=document.documentElement,m=S.look||"auto",night=m==="night"||(S.nightAuto&&isNight());
+function applyLook(){document.documentElement.style.fontSize={big:"112.5%",xl:"125%"}[S.fsz]||"";const r=document.documentElement,m=S.look||"auto",night=m==="night"||(S.nightAuto&&isNight());
  if(night||m==="dark")r.setAttribute("data-theme","dark");else if(m==="light")r.setAttribute("data-theme","light");else r.removeAttribute("data-theme");
  night?r.setAttribute("data-night",""):r.removeAttribute("data-night");
  S.skin&&S.skin!=="colombe"?r.setAttribute("data-skin",S.skin):r.removeAttribute("data-skin");
@@ -73,7 +73,10 @@ function lookCard(){const re=()=>{save();applyLook();me()};
   h("div",{class:"looks"},SKINS.map(([k,l,cs])=>h("button",{type:"button",class:"look","aria-pressed":String((S.skin||"colombe")===k),onclick:()=>{S.skin=k;re()}},h("span",{class:"sw"},cs.map(c=>h("i",{style:"background:"+c}))),l))),
   h("p",{style:"font-weight:800"},"Animations"),
   h("div",{class:"chips"},[["full","Toutes"],["soft","Douces"],["off","Aucune"]].map(([k,l])=>h("button",{type:"button","aria-pressed":String((S.motion||"full")===k),style:"--c:var(--grape)",onclick:()=>{S.motion=k;re()}},l))),
-  h("p",{class:"muted small"},"Douces : sans mouvements décoratifs en continu. Aucune : rien ne bouge."))}
+  h("p",{class:"muted small"},"Douces : sans mouvements décoratifs en continu. Aucune : rien ne bouge."),
+  h("p",{style:"font-weight:800"},"Taille du texte"),
+  h("div",{class:"chips",role:"group","aria-label":"Taille du texte"},[["","Normale"],["big","Grande"],["xl","Très grande"]].map(([k,l])=>h("button",{type:"button","aria-pressed":String((S.fsz||"")===k),style:"--c:var(--grape)",onclick:()=>{S.fsz=k;re()}},l))),
+  h("p",{class:"muted small"},"Pour lire les versets plus confortablement."))}
 const ic=(n,cls)=>h("span",{class:"ic "+(cls||""),"aria-hidden":"true",html:'<svg viewBox="0 0 24 24">'+(ICON[n]||TI[n]||n)+"</svg>"});
 function B(label,f,cls="",c){const b=h("button",{type:"button",class:"btn "+cls,style:c?"--c:"+c:null},label);b.onclick=e=>{ripple(b,e);sfx.tap();f&&f(e)};return b}
 const bar=(a,b,c,lbl)=>{const w=h("div",{class:"bar",role:"progressbar","aria-label":lbl||"Progression","aria-valuemin":"0","aria-valuemax":String(b),"aria-valuenow":String(a),style:c?"--c:"+c:null},h("i"));requestAnimationFrame(()=>requestAnimationFrame(()=>{w.firstChild.style.width=Math.min(100,b?a/b*100:0)+"%"}));return w};
@@ -1164,6 +1167,9 @@ const views={
 render("me",[head("Progrès",C.sun),seg,views[V]?views[V]():views.bilan()])}
 
 window.addEventListener("load",trackReturn);
+/* Réseau perdu ou retrouvé : on le dit simplement */
+window.addEventListener("offline",()=>toast("Hors connexion : tes versets, tes jeux et tes progrès restent disponibles.",3500));
+window.addEventListener("online",()=>toast("Connexion retrouvée.",2000));
 /* Bouton retour : demander confirmation avant de quitter l'appli */
 let leaving=false;
 function askQuit(){if(document.querySelector(".quitdlg"))return;const d=h("div",{class:"quitdlg",role:"alertdialog","aria-modal":"true","aria-labelledby":"quitt",style:"position:fixed;inset:0;z-index:60;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center"},h("h2",{id:"quitt"},"Voulez-vous quitter Verset School ?"),h("p",{class:"muted small"},"Ta progression reste enregistrée sur ce téléphone."),B("Rester",()=>d.remove(),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>{const n=trapped?2:1;trapped=false;leaving=true;d.remove();history.go(-n);setTimeout(()=>{if(leaving){leaving=false;toast("Pour quitter, ferme l'appli depuis ton téléphone.")}},700)}},"Quitter")));document.body.append(d)}

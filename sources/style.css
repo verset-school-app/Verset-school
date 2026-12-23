@@ -1,11 +1,11 @@
 /* Mobile d'abord : une colonne, cinq onglets en bas, la colombe comme fil conducteur. Boutons « épais » qui s'enfoncent au toucher. */
 :root{
 --bg:#F4F5FB;--card:#FFFFFF;--soft:#ECEEF7;--fg:#1B1D3A;--muted:#5F6384;--line:#E1E4F0;
---grape:#6A45F5;--sky:#1A8FE3;--coral:#F2552C;--mint:#0E9F72;--sun:#E59A00;--rose:#E8336F;
+--grape:#6A45F5;--sky:#1677C7;--coral:#F2552C;--mint:#0E9F72;--sun:#E59A00;--rose:#E8336F;
 --ok:#12A150;--okbg:#E2F7E9;--bad:#D93A40;--badbg:#FDE7E7;--eye:#1B1D3A;
 --ui:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--verse:"Literata",Georgia,serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10112A;--card:#1B1D3D;--soft:#25284F;--fg:#F3F4FF;--muted:#A9ACCD;--line:#2E3262;--ok:#3DD68C;--okbg:#12382A;--bad:#FF7C82;--badbg:#3E1B24;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10112A;--card:#1B1D3D;--soft:#25284F;--fg:#F3F4FF;--muted:#A9ACCD;--line:#2E3262;--ok:#3DD68C;--okbg:#12382A;--bad:#FF7C82;--badbg:#3E1B24;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10112A;--card:#1B1D3D;--sky:#1A8FE3;--soft:#25284F;--fg:#F3F4FF;--muted:#A9ACCD;--line:#2E3262;--ok:#3DD68C;--okbg:#12382A;--bad:#FF7C82;--badbg:#3E1B24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10112A;--card:#1B1D3D;--sky:#1A8FE3;--soft:#25284F;--fg:#F3F4FF;--muted:#A9ACCD;--line:#2E3262;--ok:#3DD68C;--okbg:#12382A;--bad:#FF7C82;--badbg:#3E1B24;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:600 1rem/1.5 var(--ui);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 main{max-width:31rem;margin:0 auto;padding-block:16px 112px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -457,3 +457,7 @@ html,body{overflow-x:clip}
 /* onglet actif plus lisible en mode sombre */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button[aria-current="page"]{color:color-mix(in srgb,var(--c) 62%,#fff)}}
 :root[data-theme="dark"] nav button[aria-current="page"],:root[data-night] nav button[aria-current="page"]{color:color-mix(in srgb,var(--c) 62%,#fff)}
+
+/* grande taille de texte : les cartes gardent la largeur de l'écran, la barre du bas reste lisible */
+.card{grid-template-columns:minmax(0,1fr)}
+html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;overflow:hidden;text-overflow:ellipsis}
