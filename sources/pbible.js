@@ -100,7 +100,7 @@ const PBV={
 };
 // r: référence ; h: comment prier avec ; k: condition ou contexte (facultatif) ; p: prière modèle
 const PB=[
-{id:"cherche",t:"Chercher Dieu",c:"#1A8FE3",i:"search",intro:"Dieu se laisse trouver par ceux qui le cherchent vraiment. Et quand il semble se cacher, la Bible nous donne des mots pour le lui dire.",
+{id:"cherche",t:"Chercher Dieu",c:"#1677C7",i:"search",intro:"Dieu se laisse trouver par ceux qui le cherchent vraiment. Et quand il semble se cacher, la Bible nous donne des mots pour le lui dire.",
  v:[{r:"Jérémie 29:13",h:"Une promesse claire, avec sa condition : chercher Dieu « de tout votre cœur », pas à moitié.",k:"Dite aux exilés de Babylone, qui devaient attendre 70 ans. Chercher Dieu demande parfois de la patience.",p:"Seigneur, je ne veux pas te chercher à moitié. Prends tout mon cœur."},
  {r:"Deutéronome 4:29",h:"Même loin, même après s'être égaré, on peut chercher Dieu et le trouver.",k:"« C'est de là » : Moïse parle d'un peuple dispersé à cause de sa désobéissance. Le retour reste possible.",p:"Même là où je suis aujourd'hui, je te cherche, Éternel. Je reviens vers toi."},
  {r:"2 Chroniques 15:2",h:"Dieu est avec ceux qui sont avec lui. La relation marche dans les deux sens.",k:"La promesse a son revers : « si vous l'abandonnez, il vous abandonnera ». Ce n'est pas une garantie automatique.",p:"Je veux rester avec toi, Seigneur. Garde-moi de m'éloigner."},

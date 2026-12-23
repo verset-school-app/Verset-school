@@ -82,10 +82,10 @@ Louange|Psaume 103:2|Mon âme, bénis l'Éternel, Et n'oublie aucun de ses bienf
 Louange|Philippiens 4:4|Réjouissez-vous toujours dans le Seigneur; je le répète, réjouissez-vous.|
 Louange|1 Thessaloniciens 5:18|Rendez grâces en toutes choses, car c'est à votre égard la volonté de Dieu en Jésus-Christ.|`.split("\n").map(l=>{const[th,ref,txt,note]=l.split("|");return{id:ref,ref,th,txt,note:note||""}});
 
-const THEMES={Paix:"#1A8FE3",Force:"#F2552C",Amour:"#E8336F",Confiance:"#6A45F5",Pardon:"#0E9F72","Prière":"#D07A1E",Salut:"#C2304A","Jésus":"#2F5BEA",Sagesse:"#4E8A12",Louange:"#A93BD0","Mes versets":"#3D4466"};
+const THEMES={Paix:"#1677C7",Force:"#F2552C",Amour:"#E8336F",Confiance:"#6A45F5",Pardon:"#0E9F72","Prière":"#D07A1E",Salut:"#C2304A","Jésus":"#2F5BEA",Sagesse:"#4E8A12",Louange:"#A93BD0","Mes versets":"#3D4466"};
 
 const PATHS=[
-{n:"Vaincre la peur",c:"#1A8FE3",ids:["Ésaïe 41:10","Psaume 27:1","2 Timothée 1:7","Philippiens 4:6","1 Pierre 5:7","Psaume 4:9","Jean 14:27"]},
+{n:"Vaincre la peur",c:"#1677C7",ids:["Ésaïe 41:10","Psaume 27:1","2 Timothée 1:7","Philippiens 4:6","1 Pierre 5:7","Psaume 4:9","Jean 14:27"]},
 {n:"Rencontrer Jésus",c:"#2F5BEA",ids:["Jean 8:12","Jean 10:11","Jean 14:6","Jean 6:35","Jean 11:25","Jean 10:9","Jean 15:5"]},
 {n:"Recevoir et donner le pardon",c:"#0E9F72",ids:["1 Jean 1:9","Psaume 103:12","Actes 3:19","Romains 5:8","Romains 8:1","Éphésiens 4:32","Matthieu 6:14"]},
 {n:"Mon identité en Christ",c:"#6A45F5",ids:["2 Corinthiens 5:17","Romains 8:1","Jean 3:16","Romains 5:8","1 Jean 4:19","2 Timothée 1:7","Romains 8:28"]},
@@ -232,7 +232,7 @@ Marie|Luc 1:38|Un ange m'a saluée.|Je vivais à Nazareth.|J'ai mis Jésus au mo
 
 const BOOKS="Genèse,Exode,Lévitique,Nombres,Deutéronome,Josué,Juges,Ruth,1 Samuel,2 Samuel,1 Rois,2 Rois,1 Chroniques,2 Chroniques,Esdras,Néhémie,Esther,Job,Psaumes,Proverbes,Ecclésiaste,Cantique des cantiques,Ésaïe,Jérémie,Lamentations,Ézéchiel,Daniel,Osée,Joël,Amos,Abdias,Jonas,Michée,Nahum,Habacuc,Sophonie,Aggée,Zacharie,Malachie,Matthieu,Marc,Luc,Jean,Actes,Romains,1 Corinthiens,2 Corinthiens,Galates,Éphésiens,Philippiens,Colossiens,1 Thessaloniciens,2 Thessaloniciens,1 Timothée,2 Timothée,Tite,Philémon,Hébreux,Jacques,1 Pierre,2 Pierre,1 Jean,2 Jean,3 Jean,Jude,Apocalypse".split(",");
 
-const FCOL={"Hébreu":"#1A8FE3","Grec":"#6A45F5","Araméen":"#D07A1E","Histoire":"#C2304A","Vie chrétienne":"#0E9F72"};
+const FCOL={"Hébreu":"#1677C7","Grec":"#6A45F5","Araméen":"#D07A1E","Histoire":"#C2304A","Vie chrétienne":"#0E9F72"};
 const FACTS=`Hébreu|Shalom|שָׁלוֹם|Traduit par « paix », shalom évoque bien plus que l'absence de conflit : la plénitude, l'harmonie, le bien-être complet.|Nombres 6:26
 Hébreu|Amen|אָמֵן|Amen vient d'une racine qui exprime la solidité. Dire amen, c'est dire : « c'est sûr, je m'appuie là-dessus ».|2 Corinthiens 1:20
 Hébreu|Alléluia|הַלְלוּ־יָהּ|Hallelou-Yah signifie « louez Yah », une forme courte du nom de Dieu.|Psaume 150:1

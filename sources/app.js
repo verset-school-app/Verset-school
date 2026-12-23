@@ -14,6 +14,13 @@ const dove=(cls="")=>`<svg class="dove ${cls}" viewBox="0 0 72 44" aria-hidden="
 /* ---------- état ---------- */
 let S={seen:false,goal:3,focus:null,sound:true,quiz:{},path:null,prayed:0,mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},bonus:0,facts:{},played:{},best:0,notes:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem("verset-school")||"{}"))}catch(e){}
+/* Données d'une ancienne version, abîmées ou restaurées : on remet d'aplomb ce qui manque, sans rien perdre de bon. */
+function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},facts:{},played:{},notes:{}};
+ for(const k in D){const v=S[k],arr=Array.isArray(D[k]);if(arr?!Array.isArray(v):(!v||typeof v!=="object"||Array.isArray(v)))S[k]=D[k]}
+ S.log=S.log.filter(x=>x&&typeof x==="object");S.mine=S.mine.filter(v=>v&&typeof v.ref==="string"&&typeof v.txt==="string");
+ S.goal=[1,3,5].includes(+S.goal)?+S.goal:3;if(S.path&&(typeof S.path!=="object"||!PATHS[S.path.k]))S.path=null;
+ for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0}
+try{fixS()}catch(e){}
 const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast("Mémoire du téléphone pleine : tes derniers progrès ne sont pas enregistrés. Libère un peu de place.",5000)}catch(x){}},0)}}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-CA")};
 const dayIndex=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
@@ -50,7 +57,7 @@ function nextVerse(){const a=all().filter(v=>typeof kidsOK!=="function"||kidsOK(
 /* ---------- utilitaires DOM ---------- */
 function h(tag,at,...kids){const e=document.createElement(tag);if(at)for(const k in at){const v=at[k];if(v==null||v===false)continue;if(k.startsWith("on")||k[0]==="_")e[k]=v;else if(k==="html")e.innerHTML=v;else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
 Object.assign(ICON,{lsun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',lamp:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z" fill="currentColor"/>'});
-const SKINS=[["colombe","Colombe",["#6A45F5","#1A8FE3","#F2552C"]],["ocean","Océan",["#1769C4","#0E9BB0","#EE6A3A"]],["foret","Forêt",["#2E7D4F","#2A878A","#D2652C"]],["aurore","Aurore",["#D93F78","#7457F0","#F2783C"]],["ardoise","Ardoise",["#4B5D82","#3F7FA6","#C8684A"]]];
+const SKINS=[["colombe","Colombe",["#6A45F5","#1677C7","#F2552C"]],["ocean","Océan",["#1769C4","#0E9BB0","#EE6A3A"]],["foret","Forêt",["#2E7D4F","#2A878A","#D2652C"]],["aurore","Aurore",["#D93F78","#7457F0","#F2783C"]],["ardoise","Ardoise",["#4B5D82","#3F7FA6","#C8684A"]]];
 function isNight(){const hr=new Date().getHours();return hr>=21||hr<7}
 function applyLook(){document.documentElement.style.fontSize={big:"112.5%",xl:"125%"}[S.fsz]||"";const r=document.documentElement,m=S.look||"auto",night=m==="night"||(S.nightAuto&&isNight());
  if(night||m==="dark")r.setAttribute("data-theme","dark");else if(m==="light")r.setAttribute("data-theme","light");else r.removeAttribute("data-theme");
@@ -1165,7 +1172,7 @@ const views={
   h("section",{class:"card"},h("h2",{},"Sauvegarde"),h("p",{class:"muted small"},"Ta progression reste sur ce téléphone. Copie ton code pour la retrouver ailleurs."),B("Copier mon code",()=>copy(JSON.stringify(S),o2),"ghost sm"),inp,B("Restaurer",e=>{let d;try{const cut=t=>{const i=t.indexOf("{"),j=t.lastIndexOf("}");if(i<0||j<i)throw 0;return JSON.parse(t.slice(i,j+1))};try{d=cut(inp.value)}catch(y){d=cut(inp.value.replace(/[“”„]/g,'"'))}if(!d||!Array.isArray(d.log)||!Array.isArray(d.mine))throw 0}catch(x){o2.textContent="Ce code n'est pas valide. Copie-le en entier, sans rien changer.";oops(inp,false);return}
    const btn=e&&e.currentTarget||e&&e.target&&e.target.closest("button");
    if(S.log.length&&!(btn&&btn.dataset.sure)){if(btn){btn.dataset.sure="1";btn.textContent=T("Toucher encore pour remplacer ma progression")}o2.textContent=T("Ta progression actuelle sur ce téléphone sera remplacée par celle du code (")+d.log.length+T(" réponses).");return}
-   S=Object.assign(S,d);save();applyLook();me();toast("Progression restaurée.")},"ghost sm"),o2),
+   S=Object.assign(S,d);fixS();save();applyLook();me();toast("Progression restaurée.")},"ghost sm"),o2),
   h("p",{class:"muted small",style:"text-align:center"},"Versets : Louis Segond 1910. Les liens ouvrent BibleGateway."),h("p",{class:"muted small",style:"text-align:center"},"Pour améliorer Verset School, l'appli compte des visites et des retours de façon anonyme (GoatCounter, sans cookie). Ta progression reste sur ton téléphone."),h("p",{class:"small",style:"text-align:center"},h("a",{href:"confidentialite.html",target:"_blank",rel:"noopener"},"Politique de confidentialité"))]};
 render("me",[head("Progrès",C.sun),seg,views[V]?views[V]():views.bilan()])}
 
