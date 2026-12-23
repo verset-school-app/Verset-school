@@ -486,14 +486,19 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}}
 :root[data-theme="dark"] :is(.o,.cxmore>summary,.reflink,.fact a),:root[data-night] :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}
 /* Lisibilité (WCAG AA) : boutons colorés un peu plus profonds, texte sombre sur l'or, pastilles vertes et dorées lisibles */
-:root{--mintTxt:#0A7352;--sunTxt:#8A5A00}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mintTxt:#3FD39B;--sunTxt:#F2B630}}
-:root[data-theme="dark"],:root[data-night]{--mintTxt:#3FD39B;--sunTxt:#F2B630}
+:root{--mintTxt:#0A7352;--sunTxt:#8A5A00;--coralTxt:#B83A18;--grapeTxt:var(--grape);--pinkTxt:#B4318F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mintTxt:#3FD39B;--sunTxt:#F2B630;--coralTxt:#FF8A66;--grapeTxt:#A78BFF;--pinkTxt:#F07BC8}}
+:root[data-theme="dark"],:root[data-night]{--mintTxt:#3FD39B;--sunTxt:#F2B630;--coralTxt:#FF8A66;--grapeTxt:#A78BFF;--pinkTxt:#F07BC8}
 .btn:not(.ghost):not(.white){background:color-mix(in srgb,var(--c) 80%,#000)}
 .btn:not(.ghost)[style*="--c:var(--sun)"]{background:var(--c);color:#241600}
 .free,.lbadge.free{color:var(--mintTxt)}
-.chip[style*="color:var(--sun)"]{color:var(--sunTxt)!important}
-.chip[style*="color:var(--mint)"]{color:var(--mintTxt)!important}
+.chip[style*="color:var(--sun)"],.kicker[style*="color:var(--sun)"]{color:var(--sunTxt)!important}
+.chip[style*="color:var(--mint)"],.kicker[style*="color:var(--mint)"]{color:var(--mintTxt)!important}
+.chip[style*="color:var(--coral)"],.kicker[style*="color:var(--coral)"]{color:var(--coralTxt)!important}
+.kicker[style*="color:var(--grape)"],.chip[style*="color:var(--grape)"]{color:var(--grapeTxt)!important}
+.chips button[aria-pressed="true"][style*="--c:var(--sun)"]{color:#241600}
+.chips button[aria-pressed="true"][style*="--c:var(--sun)"] i{background:#241600}
+.chips button[aria-pressed="true"][style*="--c"]:not([style*="--c:var(--sun)"]){background:color-mix(in srgb,var(--c) 80%,#000);border-color:color-mix(in srgb,var(--c) 80%,#000)}
 </style>
 </head>
 <body>
@@ -2412,7 +2417,7 @@ function discoverSeg(mode){return h("div",{class:"seg",role:"group"},[["facts",T
 function prayerGuide(){SESSION=false;const n=pgRead();
 render("discover",[head(T("Découvrir"),C.mint),discoverSeg("pray"),
  h("section",{class:"hero",style:"--c:"+C.rose},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},T("Guide de la prière")),h("h2",{style:"font-size:1.45rem"},T("Apprendre à prier avec la Bible")),h("p",{},T("Pourquoi prier, avec quel cœur, sur quelle base, avec quelle autorité. Et comment, concrètement.")),bar(n,GUIDE.length,"#fff"),h("p",{class:"small"},n+T(" chapitre")+(n>1?"s":"")+T(" lu")+(n>1?"s":"")+T(" sur ")+GUIDE.length),h("div",{},B([ic("play"),T("Mon temps de prière")],()=>prayTime(),"white"))),
- h("button",{type:"button",class:"item pbentry",onclick:pbHome},h("span",{class:"sq",style:"background:#B4318F"},ic("book")),h("span",{class:"grow",style:"display:grid"},h("small",{style:"color:#B4318F;font-weight:900"},T("Nouveau")),h("b",{},T("Prier avec la Bible")),h("small",{},T("Chercher Dieu, ses promesses, le combat spirituel"))),ic("back","rot")),
+ h("button",{type:"button",class:"item pbentry",onclick:pbHome},h("span",{class:"sq",style:"background:#B4318F"},ic("book")),h("span",{class:"grow",style:"display:grid"},h("small",{style:"color:var(--pinkTxt);font-weight:900"},T("Nouveau")),h("b",{},T("Prier avec la Bible")),h("small",{},T("Chercher Dieu, ses promesses, le combat spirituel"))),ic("back","rot")),
  h("div",{class:"grid2"},GUIDE.map((g,k)=>{const t=h("button",{type:"button",class:"tile",style:"--c:"+g.c},(S.pg||{})[g.id]?h("span",{class:"badge"},"Lu ✓"):null,ic(g.i),h("span",{},h("small",{},T("Chapitre ")+(k+1)),h("br"),h("b",{},g.t)));t.onclick=()=>{sfx.tap();chapter(k)};return t})),
  h("button",{type:"button",class:"item",onclick:declarations},h("span",{class:"sq",style:"background:"+C.grape},ic("sound")),h("span",{class:"grow"},h("b",{},T("Déclarations bibliques")),h("small",{},DECL.length+T(" versets à proclamer à voix haute"))),ic("back","rot"))])}
 function chapter(k){const g=GUIDE[k],c=g.c,read=(S.pg||{})[g.id];
