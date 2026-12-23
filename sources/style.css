@@ -441,3 +441,8 @@ html,body{overflow-x:clip}
 .orow{flex-wrap:nowrap}
 .ibtn{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center}
 .ibtn svg{width:20px;height:20px}
+
+/* jeux dessinés : moins éblouissants le soir */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) main canvas{filter:brightness(.86)}}
+:root[data-theme="dark"] main canvas{filter:brightness(.86)}
+:root[data-night] main canvas{filter:brightness(.68) sepia(.15)}

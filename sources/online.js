@@ -57,11 +57,12 @@ function friendsTeaser(){return h("button",{type:"button",class:"item",onclick:(
 /* ---------- écran Mes amis ---------- */
 function oSoon(back,title){render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:back},ic("back")),h("h1",{},title)),
  h("section",{class:"card"},h("h2",{},"Bientôt disponible"),h("p",{class:"muted"},"Cette partie a besoin du serveur de Verset School. Elle s'ouvrira très bientôt."))])}
-function oOffer(back,title,then){const m=h("p",{class:"muted small","aria-live":"polite"});
+function oOffer(back,title,then){const m=h("p",{class:"muted small","aria-live":"polite"}),nm=S.name?null:h("input",{id:"oname",placeholder:"Ton prénom",maxlength:"30",autocomplete:"given-name","aria-label":"Ton prénom"});
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:back},ic("back")),h("h1",{},title)),
   h("section",{class:"hero",style:"--c:"+C.coral},h("div",{class:"deco",html:dove("flap")}),h("h2",{},"Retrouve tes amis sur Verset School"),h("p",{},"Un code ami pour vous ajouter, des défis, des versets à partager et le classement de ton église.")),
   h("section",{class:"card"},h("h2",{},"Ce que les autres verront"),h("ul",{class:"plain"},h("li",{},"Ton prénom, ta série de jours et tes points."),h("li",{},"Pas d'e-mail, pas de mot de passe, pas de numéro de téléphone.")),h("p",{class:"muted small"},"Tes progrès restent sur ton téléphone. Garde ton code de sauvegarde (Progrès › Réglages) : il contient aussi ton compte d'amis.")),
-  B([ic("check"),"Activer"],async()=>{if(!S.name){m.textContent="Indique d'abord ton prénom dans Progrès › Réglages.";return}m.textContent="Un instant…";try{await oActivate();then()}catch(e){m.textContent="Connexion impossible. Vérifie internet et réessaie."}},"block",C.coral),m])}
+  nm?h("section",{class:"card"},h("h2",{},"Ton prénom"),h("p",{class:"muted small"},"C'est ainsi que tes amis te verront."),nm):null,
+  B([ic("check"),"Activer"],async()=>{if(nm){const p=cleanName(nm.value);if(!p){m.textContent="Indique ton prénom.";oops(nm,false);return}S.name=p;save()}if(!S.name){m.textContent="Indique d'abord ton prénom dans Progrès › Réglages.";return}m.textContent="Un instant…";try{await oActivate();then()}catch(e){m.textContent="Connexion impossible. Vérifie internet et réessaie."}},"block",C.coral),m])}
 async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.on||!S.on.code)return oOffer(home,"Mes amis",()=>friendsHome(pre));
  const box=h("div",{class:"stack"},h("p",{class:"muted"},"Chargement…")),m=h("p",{class:"muted small","aria-live":"polite"});
  const inp=h("input",{id:"fcode",placeholder: "Code de ton ami, ex. K7PM2Q",maxlength:"6",autocomplete:"off",style:"text-transform:uppercase",value:pre||null}),out=h("div",{});
@@ -74,9 +75,10 @@ async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.o
  if(pre&&/^[A-Z0-9]{6}$/.test(pre)&&pre!==S.on.code)add();
  async function load(){try{const[fr,inb]=await Promise.all([fList("/users/"+S.on.uid+"/friends"),fList("/users/"+S.on.uid+"/inbox")]);
   const prof=await Promise.all(fr.map(f=>fGet("/users/"+f._id).catch(()=>null)));inb.sort((a,b)=>b.ts-a.ts);
+  const old=Date.now()-36e5,shown=inb.filter(x=>!((x.type==="live"||x.type==="lcancel"||x.type==="lno")&&x.ts<old));
   const unread=inb.filter(x=>!x.read);OIN.n=0;OIN.ts=Date.now();
   box.replaceChildren(
-   h("h2",{},"Messages"),inb.length?h("div",{class:"stack"},inb.slice(0,30).map(x=>oMsg(x))):h("p",{class:"muted small"},"Aucun message pour l'instant."),
+   h("h2",{},"Messages"),shown.length?h("div",{class:"stack"},shown.slice(0,30).map(x=>oMsg(x))):h("p",{class:"muted small"},"Aucun message pour l'instant."),
    h("h2",{},"Mes amis"),fr.length?h("div",{class:"stack"},fr.map((f,k)=>oFriendRow(f,prof[k]))):h("p",{class:"muted small"},"Partage ton code ou ton lien pour ajouter tes premiers amis."));
   unread.forEach(x=>fSet("/users/"+S.on.uid+"/inbox/"+x._id,{read:true}).catch(()=>{}));
   inb.slice(40).forEach(x=>fDel("/users/"+S.on.uid+"/inbox/"+x._id).catch(()=>{}))}
