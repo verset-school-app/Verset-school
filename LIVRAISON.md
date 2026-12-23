@@ -16,7 +16,7 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - [x] Finitions : vérifier le mode nuit sur les nouveaux écrans (amis, défis, invitations)
 - [x] Messages : masquer les invitations expirées
 
-- [ ] Contraste : pastilles colorées sur fond clair (vert menthe), boutons blancs sur bleu ciel, liens roses en mode sombre (audit axe)
+- [x] Contraste : pastilles colorées sur fond clair (vert menthe), boutons blancs sur bleu ciel, liens roses en mode sombre (audit axe)
 
 ## Journal
 - 23/12, tour 1 (v33) : annulation d'une invitation en direct transmise à l'ami (sa fenêtre se ferme, message « a annulé ») ; « Réessayer en direct » garde l'ami invité. Tous les tests passent.
@@ -35,3 +35,4 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - 23/12, tour 14 (v46) : codes de groupe et de duel en direct retrouvés dans un message ou un lien collé (avant, le champ coupait à 4 caractères) ; lien de duel par lien collé dans le champ « code » ouvre directement le duel ; lien de duel, groupe ou ami ouvert pendant que l'appli est déjà ouverte maintenant pris en compte ; codes reconnus aussi en espagnol (« código »). Tous les tests passent. Mis en ligne.
 - 23/12, tour 15 (v47) : retour d'un verset vers la liste « Apprendre » : le thème choisi, la longueur de la liste (« Afficher plus ») et la position sont gardés (avant : retour en haut, thème « Tous », 20 versets) ; titre de l'onglet et de l'appli dans la liste des applis récentes selon l'écran (« Jeux · Verset School ») ; test au hasard sur tablette à l'horizontale dans les 3 langues (aucun plantage). Tous les tests passent. Mis en ligne.
 - 23/12, tour 16 (v48) : tablette ou ordinateur avec clavier : touches A-D ou 1-4 pour répondre aux quiz, Entrée pour continuer, flèches gauche/droite pour le verset d'avant/d'après dans la Bible (sans gêner la saisie dans les champs ni les fenêtres ouvertes) ; vérifié qu'un double ou triple toucher sur une réponse ne compte qu'une fois. Tous les tests passent. Mis en ligne.
+- 23/12, tour 17 (v49) : contrastes terminés (audit axe : 0 problème sur les écrans contrôlés, clair et sombre) : boutons colorés un peu plus profonds, texte foncé sur les boutons dorés, pastilles vertes et dorées et badge « Gratuit » lisibles, liens roses plus foncés sur fond clair ; boutons blancs inchangés (vérifié en capture). Tous les tests passent. Mis en ligne.

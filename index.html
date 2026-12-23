@@ -481,8 +481,19 @@ html,body{overflow-x:clip}
 html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* mode sombre : textes colorés (mots hébreux et grecs, liens, « Comprendre en profondeur ») éclaircis pour bien se lire */
+/* liens colorés : un peu plus foncés sur fond clair (éclaircis en sombre juste en dessous) */
+:is(.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 80%,#000)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}}
 :root[data-theme="dark"] :is(.o,.cxmore>summary,.reflink,.fact a),:root[data-night] :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}
+/* Lisibilité (WCAG AA) : boutons colorés un peu plus profonds, texte sombre sur l'or, pastilles vertes et dorées lisibles */
+:root{--mintTxt:#0A7352;--sunTxt:#8A5A00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mintTxt:#3FD39B;--sunTxt:#F2B630}}
+:root[data-theme="dark"],:root[data-night]{--mintTxt:#3FD39B;--sunTxt:#F2B630}
+.btn:not(.ghost):not(.white){background:color-mix(in srgb,var(--c) 80%,#000)}
+.btn:not(.ghost)[style*="--c:var(--sun)"]{background:var(--c);color:#241600}
+.free,.lbadge.free{color:var(--mintTxt)}
+.chip[style*="color:var(--sun)"]{color:var(--sunTxt)!important}
+.chip[style*="color:var(--mint)"]{color:var(--mintTxt)!important}
 </style>
 </head>
 <body>
