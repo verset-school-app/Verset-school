@@ -1197,6 +1197,11 @@ window.addEventListener("click",armTrap);
 window.addEventListener("keydown",armTrap);
 function closeDlg(){const dlg=[...document.querySelectorAll('[aria-modal="true"]')].pop();if(!dlg)return false;if(dlg.classList.contains("quitdlg")){dlg.remove();return true}const c=dlg._close;if(typeof c==="function")c();else dlg.remove();return true}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeDlg())e.preventDefault()});
+/* Tablette ou ordinateur avec clavier : A-D ou 1-4 pour répondre, flèches pour le verset d'avant / d'après. */
+document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(document.querySelector('[aria-modal="true"],.sheet'))return;
+ const k=e.key.toLowerCase(),n="abcd".indexOf(k)>=0?"abcd".indexOf(k):"1234".indexOf(k);
+ if(n>=0&&k.length===1){const o=[...document.querySelectorAll("main .opts .opt")][n];if(o&&!o.disabled){e.preventDefault();o.click()}return}
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const d=e.key==="ArrowRight";const b=document.querySelector("main .vnav."+(d?"next":"prev"))||[...document.querySelectorAll("main .lnav")][d?1:0];if(b){e.preventDefault();b.click()}}});
 /* Retour du téléphone : ferme d'abord une fenêtre ouverte, puis revient à l'écran précédent (comme la flèche ‹ en haut), sinon à l'accueil. */
 window.addEventListener("popstate",()=>{if(leaving)return;trapped=false;
  if(closeDlg())return;
