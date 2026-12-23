@@ -76,5 +76,9 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  await A.evaluate(()=>friendsHome());await wait(A,'Ben');await A.click('button[aria-label^="Duel en direct avec Ben"]');await wait(A,'Invitation envoyée',8000);
  await B.evaluate(()=>home());await B.waitForSelector('.livepop',{timeout:12000});await B.click('.livepop button:has-text("Not now")');
  ok(await wait(A,'ne peut pas jouer maintenant',10000),'A apprend que B ne peut pas');
+ // A annule : la fenêtre de B se ferme
+ await A.evaluate(()=>friendsHome());await wait(A,'Ben');await A.click('button[aria-label^="Duel en direct avec Ben"]');await wait(A,'Invitation envoyée',8000);
+ await B.evaluate(()=>home());await B.waitForSelector('.livepop',{timeout:12000});await A.click('button:has-text("Annuler")');
+ ok(await B.waitForSelector('.livepop',{state:'detached',timeout:12000}).then(()=>true,()=>false),'annulation : la fenêtre de B se ferme');
  const left=await B.evaluate(async()=>(await oQuery('live')).length);ok(left===0,'invitations marquées lues : '+left);
  await b.close();console.log(errs.length?'ERREURS '+errs.length:'ERRORS []');process.exit(errs.length?1:0)})();

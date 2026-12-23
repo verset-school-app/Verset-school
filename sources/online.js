@@ -98,6 +98,7 @@ function oMsg(x){const n=x.fromName||"Ami",st=x.read?"":"border-color:"+C.coral,
  if(x.type==="fres"||x.type==="gres"){const w=x.win===S.on.uid,t=!x.win,n=x.opp||x.fromName||"Ami";if(x.lostff)return row("game","#9AA3B8",(x.gname?x.gname+" · ":"")+"Défi de "+n+" perdu par forfait",x.note||"");return row(w?"star":"game",w?C.sun:t?C.sky:"#9AA3B8",(x.type==="gres"?(x.gname?x.gname+" · ":""):"")+(x.forfeit?"Victoire par forfait contre "+n:w?"Tu as battu "+n+" !":t?"Égalité avec "+n:n+" a gagné le défi"),(x.forfeit?"": "Ton score : "+x.my+"/10 · "+n+" : "+x.their+"/10")+(x.note?" · "+x.note:""))}
  if(x.type==="gchal")return row(x.kind==="crown"?"star":"bolt",x.kind==="crown"?C.sun:C.grape,n+(x.kind==="crown"?" te lance un défi Couronne":" te lance un défi Points")+(x.gname?" · "+x.gname:""),"Tu as 48 h pour jouer.",B("Voir",()=>{if(S.group&&S.group.code===x.gid)groupOnline();else toast("Ce défi concerne un autre groupe.",2200)},"sm",C.grape));
  if(x.type==="live"){const fresh=Date.now()-x.ts<120000;return row("bolt",C.coral,n+" t'a invité à un duel en direct",fresh?(x.mode||""):"Invitation expirée",fresh?B("Rejoindre",()=>liveJoin(x.code),"sm",C.coral):null)}
+ if(x.type==="lcancel")return row("bolt","#9AA3B8",n+" a annulé son invitation au duel en direct","");
  if(x.type==="lno")return row("bolt","#9AA3B8",n+" ne pouvait pas jouer en direct","Réessaie plus tard ou lance-lui un défi.");
  return row("bell",C.sky,n,"")}
 
@@ -196,25 +197,27 @@ async function oQuery(type){const j=await fReq("POST","/users/"+S.on.uid+":runQu
  return(j||[]).filter(x=>x.document).map(x=>fDoc(x.document))}
 const oMark=id=>fSet("/users/"+S.on.uid+"/inbox/"+id,{read:true}).catch(()=>{});
 function oLiveDuel(to,name){dPicker("Duel en direct avec "+name,cfg=>liveHost(cfg,{to,name}),()=>friendsHome())}
-async function oLiveInvite(inv,code,cfg){const L=LIVE,t0=Date.now(),info=h("p",{class:"muted small","aria-live":"polite"});
+async function oLiveInvite(inv,code,cfg){const L=LIVE,t0=Date.now(),info=h("p",{class:"muted small","aria-live":"polite"}),cancel=()=>oSend(inv.to,{type:"lcancel",code}).catch(()=>{});
  liveWait("Invitation envoyée",[h("p",{class:"kicker"},dName(cfg)),"Nous attendons "+inv.name+". Le duel commence dès qu'il touche « Rejoindre ».","Garde cet écran ouvert.",info],
-  h("div",{class:"stack"},B("Annuler",()=>{liveQuit()},"ghost block")));
+  h("div",{class:"stack"},B("Annuler",()=>{cancel();liveQuit()},"ghost block")));
  try{await oSend(inv.to,{type:"live",code,mode:dName(cfg)});track("live-ami","Duel en direct : ami invité")}
  catch(e){info.textContent="L'invitation n'a pas pu être envoyée : vérifie internet.";return}
  const tick=async()=>{if(!LIVE||LIVE!==L||L.conn)return;
-  if(Date.now()-t0>120000){liveStop();liveWait(inv.name+" n'a pas répondu",["Il n'a peut-être pas l'appli ouverte en ce moment. Tu peux lui lancer un défi : il jouera quand il pourra."],
+  if(Date.now()-t0>120000){cancel();liveStop();liveWait(inv.name+" n'a pas répondu",["Il n'a peut-être pas l'appli ouverte en ce moment. Tu peux lui lancer un défi : il jouera quand il pourra."],
    h("div",{class:"stack"},B("Lancer un défi",()=>oFriendDuel(inv.to,inv.name),"block",C.grape),B("Réessayer",()=>liveHost(cfg,inv),"ghost block"),h("button",{type:"button",class:"link",onclick:()=>friendsHome()},"Retour")));return}
   try{const no=(await oQuery("lno")).filter(m=>m.code===code);if(no.length){no.forEach(m=>oMark(m._id));liveStop();
    liveWait(inv.name+" ne peut pas jouer maintenant",["Réessaie un peu plus tard, ou lance-lui un défi."],h("div",{class:"stack"},B("Lancer un défi",()=>oFriendDuel(inv.to,inv.name),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>friendsHome()},"Retour")));return}}catch(e){}
   setTimeout(tick,4000)};
  setTimeout(tick,4000)}
 function oLiveAsk(m){if(document.querySelector(".livepop"))return;const n=m.fromName||"Ton ami";
- const close=()=>d.remove(),no=()=>{close();oMark(m._id);oSend(m.from,{type:"lno",code:m.code}).catch(()=>{})};
+ const gone=async()=>{try{const c=(await oQuery("lcancel")).filter(x=>x.code===m.code);c.forEach(x=>oMark(x._id));return c.length>0}catch(e){return false}};
+ const close=()=>{d.remove();clearInterval(w)},no=()=>{close();oMark(m._id);oSend(m.from,{type:"lno",code:m.code}).catch(()=>{})};
  const d=h("div",{class:"livepop",role:"dialog","aria-modal":"true","aria-labelledby":"livet",style:"position:fixed;inset:0;z-index:65;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},
   h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center"},h("span",{class:"sq",style:"background:"+C.coral+";margin:4px auto 0"},ic("game")),
    h("h2",{id:"livet"},n+" t'invite à un duel en direct"),m.mode?h("p",{class:"kicker"},m.mode):null,h("p",{class:"muted small"},"Vous jouez en même temps, avec les mêmes questions."),
-   B("Rejoindre",()=>{close();oMark(m._id);sfx.tap();liveJoin(m.code)},"block",C.coral),h("button",{type:"button",class:"link",onclick:no},"Pas maintenant")));
- document.body.append(d);sfx.ok&&sfx.ok();buzz()}
+   B("Rejoindre",async()=>{if(await gone()){close();oMark(m._id);toast(n+" a annulé l'invitation.",2600);return}close();oMark(m._id);sfx.tap();liveJoin(m.code)},"block",C.coral),h("button",{type:"button",class:"link",onclick:no},"Pas maintenant")));
+ document.body.append(d);sfx.ok&&sfx.ok();buzz();
+ const w=setInterval(async()=>{if(!d.isConnected){clearInterval(w);return}if(await gone()){close();oMark(m._id);toast(n+" a annulé l'invitation.",2600)}},5000)}
 /* vérifie les invitations toutes les 6 secondes, seulement quand l'appli est à l'écran et hors partie */
 async function oLivePoll(){if(!ONLINE||!S.on||!S.on.code||document.hidden||OLIVE.busy||LIVE||document.querySelector(".livepop,.fbar,canvas"))return;OLIVE.busy=true;
  try{const l=(await oQuery("live")).sort((a,b)=>b.ts-a.ts),now=Date.now();for(const m of l){if(now-m.ts>120000||OLIVE.seen[m._id]){oMark(m._id);continue}OLIVE.seen[m._id]=1;oLiveAsk(m);break}}catch(e){}

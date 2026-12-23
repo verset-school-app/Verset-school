@@ -79,8 +79,8 @@ function liveMyName(){return S.name||"Moi"}
 function liveQuit(){liveSend({t:"bye"});liveStop();duelHome()}
 function liveWait(title,lines,extra){render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:liveQuit},ic("x")),h("p",{class:"kicker grow",style:"color:"+C.grape},"Duel en direct")),
  h("div",{class:"result live"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},title),...lines.map(l=>typeof l==="string"?h("p",{class:"muted"},l):l)),extra||null],true)}
-function liveFail(msg){const cfg=LIVE&&LIVE.cfg||{m:"mix",t:-1};liveStop();render("games",[h("div",{class:"result"},h("div",{class:"dv",html:dove("slow")}),h("h1",{},"Connexion impossible"),h("p",{class:"muted"},msg),h("p",{class:"muted small"},"Le duel par lien marche partout : vous jouez chacun de votre côté avec exactement les mêmes questions.")),
- B("Faire ce duel par lien",()=>duel(newCode(),null,cfg),"block",C.grape),B("Réessayer en direct",()=>liveHost(cfg),"ghost block"),h("button",{type:"button",class:"link",onclick:duelHome},"Retour")],true)}
+function liveFail(msg){const cfg=LIVE&&LIVE.cfg||{m:"mix",t:-1},inv=LIVE&&LIVE.inv;liveStop();render("games",[h("div",{class:"result"},h("div",{class:"dv",html:dove("slow")}),h("h1",{},"Connexion impossible"),h("p",{class:"muted"},msg),h("p",{class:"muted small"},"Le duel par lien marche partout : vous jouez chacun de votre côté avec exactement les mêmes questions.")),
+ B("Faire ce duel par lien",()=>duel(newCode(),null,cfg),"block",C.grape),B("Réessayer en direct",()=>liveHost(cfg,inv),"ghost block"),h("button",{type:"button",class:"link",onclick:duelHome},"Retour")],true)}
 function liveErr(e){const t=e&&e.type;if(LIVE&&LIVE.conn&&LIVE.conn.open&&t!=="peer-unavailable")return;
  if(t==="peer-unavailable")return liveFail("Ce code n'existe pas ou ton ami a fermé l'écran du duel. Demande-lui un nouveau code.");
  if(t==="unavailable-id"&&LIVE&&LIVE.host&&!LIVE.conn){const c=LIVE.cfg;liveStop();return liveHost(c)}
@@ -93,7 +93,7 @@ function liveWire(conn){LIVE.conn=conn;
 function liveNew(o){LIVE=Object.assign({me:0,op:0,opDone:null,meDone:null,opAt:0,opRes:[],round:0,over:false,started:false,opName:"Ton ami"},o)}
 async function liveHost(cfg,inv){liveStop();const code=newCode();liveWait("Connexion…",["Préparation du duel."]);
  try{await liveLib()}catch(e){return liveFail("Impossible de charger le module de duel. Vérifie ta connexion.")}
- const peer=new Peer(LIVE_PFX+code,{debug:0});liveNew({peer,code,host:true,cfg});
+ const peer=new Peer(LIVE_PFX+code,{debug:0});liveNew({peer,code,host:true,cfg,inv});
  const to=later(()=>{if(LIVE&&LIVE.peer===peer&&!peer.open)liveErr({type:"network"})},15000);
  peer.on("error",liveErr);
  peer.on("open",()=>{clearTimeout(to);track("live-cree","Duel en direct créé");
