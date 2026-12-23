@@ -48,7 +48,7 @@ function gotPath(id){return S.path&&S.log.some(x=>x.id===id&&x.t>=S.path.t)}
 function nextVerse(){const a=all().filter(v=>typeof kidsOK!=="function"||kidsOK(v));const p=S.path&&PATHS[S.path.k].ids.find(id=>!gotPath(id));return dueList()[0]||(p&&a.find(v=>v.id===p))||a.find(v=>v.th===S.focus&&!S.lv[v.id])||a.find(v=>!S.lv[v.id])||pick(a)}
 
 /* ---------- utilitaires DOM ---------- */
-function h(tag,at,...kids){const e=document.createElement(tag);if(at)for(const k in at){const v=at[k];if(v==null||v===false)continue;if(k.startsWith("on"))e[k]=v;else if(k==="html")e.innerHTML=v;else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
+function h(tag,at,...kids){const e=document.createElement(tag);if(at)for(const k in at){const v=at[k];if(v==null||v===false)continue;if(k.startsWith("on")||k[0]==="_")e[k]=v;else if(k==="html")e.innerHTML=v;else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
 Object.assign(ICON,{lsun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',lamp:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z" fill="currentColor"/>'});
 const SKINS=[["colombe","Colombe",["#6A45F5","#1A8FE3","#F2552C"]],["ocean","Océan",["#1769C4","#0E9BB0","#EE6A3A"]],["foret","Forêt",["#2E7D4F","#2A878A","#D2652C"]],["aurore","Aurore",["#D93F78","#7457F0","#F2783C"]],["ardoise","Ardoise",["#4B5D82","#3F7FA6","#C8684A"]]];
 function isNight(){const hr=new Date().getHours();return hr>=21||hr<7}
@@ -233,7 +233,7 @@ function checkBadges(){if(typeof S==="undefined")return;let got;try{got=badges()
 const busy=()=>document.querySelector(".bdgpop")||document.querySelector(".splash")||(document.body.classList.contains("focus")&&!document.querySelector("main .result"));
 function showNextBadge(){if(!bQueue.length||busy()){if(bQueue.length)setTimeout(showNextBadge,800);return}
  const b=bQueue.shift();let el;const close=()=>{el.remove();setTimeout(showNextBadge,250)};
- el=h("div",{class:"bdgpop",role:"alertdialog","aria-modal":"true","aria-label":b.t},
+ el=h("div",{class:"bdgpop",role:"alertdialog","aria-modal":"true","aria-label":b.t,_close:()=>close()},
   h("div",{class:"bdgbox"},h("span",{class:"md big"},ic(b.i)),h("p",{class:"kicker"},b.t),h("h2",{},b.n),h("p",{class:"muted"},b.d),
    B("Super !",close,"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>{close();me()}},"Voir tous mes badges")));
  document.body.append(el);try{sfx.win();burst(el.querySelector(".md"),18)}catch(e){}el.querySelector("button").focus()}
@@ -1174,7 +1174,13 @@ function armTrap(){if(trapped||leaving)return;trapped=true;history.pushState({vs
 window.addEventListener("pointerup",armTrap,{passive:true});
 window.addEventListener("click",armTrap);
 window.addEventListener("keydown",armTrap);
-window.addEventListener("popstate",()=>{if(leaving)return;trapped=false;if(tab!=="home"||SESSION){SESSION=false;home();return}askQuit()});
+function closeDlg(){const dlg=[...document.querySelectorAll('[aria-modal="true"]')].pop();if(!dlg)return false;if(dlg.classList.contains("quitdlg")){dlg.remove();return true}const c=dlg._close;if(typeof c==="function")c();else dlg.remove();return true}
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeDlg())e.preventDefault()});
+/* Retour du téléphone : ferme d'abord une fenêtre ouverte, puis revient à l'écran précédent (comme la flèche ‹ en haut), sinon à l'accueil. */
+window.addEventListener("popstate",()=>{if(leaving)return;trapped=false;
+ if(closeDlg())return;
+ const bk=!SESSION&&document.querySelector("main .top > button:first-child:not(.logo)");if(bk){bk.click();return}
+ if(tab!=="home"||SESSION){SESSION=false;home();return}askQuit()});
 /* Écran d'accueil animé d'environ 10 s, avec un « Le savais-tu ? » ; il ne se ferme pas au toucher */
 function splash(){
  const first=!(S.seen||S.log.length),DUR=10000;

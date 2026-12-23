@@ -214,7 +214,7 @@ async function oLiveInvite(inv,code,cfg){const L=LIVE,t0=Date.now(),info=h("p",{
 function oLiveAsk(m){if(document.querySelector(".livepop"))return;const n=m.fromName||"Ton ami";
  const gone=async()=>{try{const c=(await oQuery("lcancel")).filter(x=>x.code===m.code);c.forEach(x=>oMark(x._id));return c.length>0}catch(e){return false}};
  const close=()=>{d.remove();clearInterval(w)},no=()=>{close();oMark(m._id);oSend(m.from,{type:"lno",code:m.code}).catch(()=>{})};
- const d=h("div",{class:"livepop",role:"dialog","aria-modal":"true","aria-labelledby":"livet",style:"position:fixed;inset:0;z-index:65;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},
+ const d=h("div",{class:"livepop",role:"dialog","aria-modal":"true","aria-labelledby":"livet",_close:()=>no(),style:"position:fixed;inset:0;z-index:65;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},
   h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center"},h("span",{class:"sq",style:"background:"+C.coral+";margin:4px auto 0"},ic("game")),
    h("h2",{id:"livet"},n+" t'invite à un duel en direct"),m.mode?h("p",{class:"kicker"},m.mode):null,h("p",{class:"muted small"},"Vous jouez en même temps, avec les mêmes questions."),
    B("Rejoindre",async()=>{if(await gone()){close();oMark(m._id);toast(n+" a annulé l'invitation.",2600);return}close();oMark(m._id);sfx.tap();liveJoin(m.code)},"block",C.coral),h("button",{type:"button",class:"link",onclick:no},"Pas maintenant")));
