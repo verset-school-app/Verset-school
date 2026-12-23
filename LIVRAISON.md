@@ -11,7 +11,7 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - [x] Tablette et grand écran : mise en page centrée et lisible
 - [x] Accessibilité : libellés, focus visible, contrastes des pastilles
 - [x] Groupe : éviter qu'un nouveau groupe tombe sur le code d'un groupe en ligne existant
-- [ ] Finitions : messages d'erreur réseau homogènes, états vides
+- [x] Finitions : messages d'erreur réseau homogènes, états vides
 
 - [x] Finitions : vérifier le mode nuit sur les nouveaux écrans (amis, défis, invitations)
 - [x] Messages : masquer les invitations expirées
@@ -21,3 +21,4 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - 23/12, tour 2 (v34) : page plus large que l'écran corrigée (le fond animé débordait : le téléphone dézoomait à ~88 %) ; jeux Manne, Colombe et Étoiles agrandis et nets sur tablette, barre des scores alignée ; résultat des Étoiles affiché directement ; code de groupe unique en ligne à la création ; phrases neutres (« ton ami ») au lieu de « il ». Ouverture mesurée : premier affichage < 1 s sur téléphone lent simulé. Libellés des boutons vérifiés sur tous les écrans. Tous les tests passent. Mis en ligne.
 - 23/12, tour 3 (v35) : contour de focus visible au clavier (contour foncé + halo doré) ; chiffres des pastilles plus lisibles en mode clair ; accueil après la séance : « Demain : Jean 3:16 t'attend » ; recherche des textes restés en français dans les écrans EN/ES (aucun trouvé) ; test au hasard de ~1000 touchers dans les 3 langues (aucun plantage). Tous les tests passent. Mis en ligne.
 - 23/12, tour 4 (v36) : écran Duel entre amis → accès direct « Défier un de tes amis directement » ; jeux dessinés atténués en mode sombre et nuit ; invitations en direct de plus d'1 h masquées dans les messages ; prénom saisi directement à l'activation des amis ; écrans amis, groupe, duels et invitation vérifiés en mode sombre et nuit. Tous les tests passent. Mis en ligne.
+- 23/12, tour 5 (v37) : Étoiles se met en pause quand on quitte l'appli ; erreurs réseau identiques partout (« Connexion impossible. Vérifie internet et réessaie. ») ; hors connexion l'erreur s'affiche tout de suite et une requête bloquée s'arrête après 15 s ; liens de référence et logo faciles à toucher (44 px) ; liste d'amis vide → bouton « Partager mon lien ». Tous les tests passent. Mis en ligne.

@@ -20,7 +20,7 @@ const fFields=o=>{const f={};for(const k in o)if(o[k]!==undefined)f[k]=fEnc(o[k]
 const fDec=x=>"stringValue" in x?x.stringValue:"integerValue" in x?+x.integerValue:"doubleValue" in x?x.doubleValue:"booleanValue" in x?x.booleanValue:"arrayValue" in x?(x.arrayValue.values||[]).map(fDec):"mapValue" in x?fObj(x.mapValue.fields||{}):"timestampValue" in x?Date.parse(x.timestampValue):null;
 const fObj=f=>{const o={};for(const k in f)o[k]=fDec(f[k]);return o};
 const fDoc=d=>d&&d.name?Object.assign(fObj(d.fields||{}),{_id:d.name.split("/").pop()}):null;
-async function fReq(method,path,body){const t=await oToken(),r=await fetch(FBU.fs+path,{method,headers:{"Authorization": "Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+async function fReq(method,path,body){if(navigator.onLine===false){const e=new Error("offline");e.status=0;throw e}const t=await oToken(),ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);let r;try{r=await fetch(FBU.fs+path,{method,signal:ac.signal,headers:{"Authorization": "Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})}finally{clearTimeout(to)}
  if(r.status===404&&method==="GET")return null;if(!r.ok){const e=new Error("fs "+r.status);e.status=r.status;throw e}const x=await r.text();return x?JSON.parse(x):null}
 const fGet=async p=>fDoc(await fReq("GET",p));
 const fList=async p=>{const j=await fReq("GET",p+"?pageSize=300");return(j&&j.documents||[]).map(fDoc)};
@@ -66,7 +66,7 @@ function oOffer(back,title,then){const m=h("p",{class:"muted small","aria-live":
 async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.on||!S.on.code)return oOffer(home,"Mes amis",()=>friendsHome(pre));
  const box=h("div",{class:"stack"},h("p",{class:"muted"},"Chargement…")),m=h("p",{class:"muted small","aria-live":"polite"});
  const inp=h("input",{id:"fcode",placeholder: "Code de ton ami, ex. K7PM2Q",maxlength:"6",autocomplete:"off",style:"text-transform:uppercase",value:pre||null}),out=h("div",{});
- const add=async()=>{m.textContent="Un instant…";try{const n=await oAddFriend(inp.value);inp.value="";m.textContent=n+" est maintenant ton ami.";good(m);load()}catch(e){m.textContent=e.message==="self"?"C'est ton propre code.":e.message==="format"?"Le code fait 6 caractères.":e.message==="nf"?"Aucun ami avec ce code.": "Connexion impossible. Réessaie."}};
+ const add=async()=>{m.textContent="Un instant…";try{const n=await oAddFriend(inp.value);inp.value="";m.textContent=n+" est maintenant ton ami.";good(m);load()}catch(e){m.textContent=e.message==="self"?"C'est ton propre code.":e.message==="format"?"Le code fait 6 caractères.":e.message==="nf"?"Aucun ami avec ce code.": "Connexion impossible. Vérifie internet et réessaie."}};
  const share=async()=>{const t="Ajoute-moi comme ami sur Verset School, mon code : "+S.on.code+". "+oLink();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}copy(t,out)};
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:home},ic("back")),h("h1",{},"Mes amis")),
   h("section",{class:"hero center",style:"--c:"+C.coral},h("p",{class:"kicker"},"Ton code ami"),h("p",{class:"ocode"},S.on.code),h("div",{class:"row",style:"justify-content:center"},B([ic("ext"),"Partager mon lien"],share,"white")),out),
@@ -79,19 +79,19 @@ async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.o
   const unread=inb.filter(x=>!x.read);OIN.n=0;OIN.ts=Date.now();
   box.replaceChildren(
    h("h2",{},"Messages"),shown.length?h("div",{class:"stack"},shown.slice(0,30).map(x=>oMsg(x))):h("p",{class:"muted small"},"Aucun message pour l'instant."),
-   h("h2",{},"Mes amis"),fr.length?h("div",{class:"stack"},fr.map((f,k)=>oFriendRow(f,prof[k]))):h("p",{class:"muted small"},"Partage ton code ou ton lien pour ajouter tes premiers amis."));
+   h("h2",{},"Mes amis"),fr.length?h("div",{class:"stack"},fr.map((f,k)=>oFriendRow(f,prof[k]))):h("div",{class:"card center stack"},h("p",{class:"muted"},"Partage ton code ou ton lien pour ajouter tes premiers amis."),B([ic("ext"),"Partager mon lien"],share,"block",C.coral)));
   unread.forEach(x=>fSet("/users/"+S.on.uid+"/inbox/"+x._id,{read:true}).catch(()=>{}));
   inb.slice(40).forEach(x=>fDel("/users/"+S.on.uid+"/inbox/"+x._id).catch(()=>{}))}
  catch(e){box.replaceChildren(h("p",{class:"muted"},"Connexion impossible. Vérifie internet et réessaie."),B("Réessayer",()=>friendsHome(),"ghost sm"))}}
  load()}
 function oFriendRow(f,p){const name=p&&p.name||f.name||"Ami",ib=(i,lbl,fn)=>h("button",{type:"button",class:"ibtn","aria-label":lbl,title:lbl,onclick:()=>{sfx.tap();fn()}},ic(i));
  return h("div",{class:"item orow"},h("span",{class:"sq",style:"background:"+C.grape},h("b",{},name.slice(0,1).toUpperCase())),h("span",{class:"grow"},h("b",{},name),h("small",{},p?"Série "+(p.streak||0)+" · "+(p.xp||0)+" pts · "+(p.mast||0)+" versets maîtrisés":"")),
-  ib("bolt","Duel en direct avec "+name,()=>oLiveDuel(f._id,name)),ib("game","Défier "+name,()=>oFriendDuel(f._id,name)),ib("book","Envoyer un verset à "+name,()=>oPickVerse(f._id,name)),ib("heart","Encourager "+name,async()=>{try{await oSend(f._id,{type:"cheer"});toast("Encouragement envoyé à "+name+" !",2200)}catch(e){toast("Connexion impossible.")}}))}
+  ib("bolt","Duel en direct avec "+name,()=>oLiveDuel(f._id,name)),ib("game","Défier "+name,()=>oFriendDuel(f._id,name)),ib("book","Envoyer un verset à "+name,()=>oPickVerse(f._id,name)),ib("heart","Encourager "+name,async()=>{try{await oSend(f._id,{type:"cheer"});toast("Encouragement envoyé à "+name+" !",2200)}catch(e){toast("Connexion impossible. Vérifie internet et réessaie.")}}))}
 function oVerseById(id){return all().find(v=>v.id===id)||null}
 function oPickVerse(to,name){const mine=all().filter(v=>(S.lv[v.id]||0)>0),list=(mine.length?mine:VERSES.slice(0,30)).slice(0,60);
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:()=>friendsHome()},ic("back")),h("h1",{},"Envoyer un verset")),
   h("p",{class:"muted"},mine.length?"Les versets que tu apprends. Touche celui à envoyer à "+name+".": "Touche le verset à envoyer à "+name+"."),
-  h("div",{class:"stack"},list.map(v=>h("button",{type:"button",class:"item",onclick:async()=>{sfx.tap();try{await oSend(to,{type:"verse",vid:v.id,ref:v.ref});toast("Verset envoyé à "+name+" !",2200);friendsHome()}catch(e){toast("Connexion impossible.")}}},h("span",{class:"sq",style:"background:"+colorOf(v)},ic("book")),h("span",{class:"grow"},h("b",{},v.ref),h("small",{},v.txt)))))])}
+  h("div",{class:"stack"},list.map(v=>h("button",{type:"button",class:"item",onclick:async()=>{sfx.tap();try{await oSend(to,{type:"verse",vid:v.id,ref:v.ref});toast("Verset envoyé à "+name+" !",2200);friendsHome()}catch(e){toast("Connexion impossible. Vérifie internet et réessaie.")}}},h("span",{class:"sq",style:"background:"+colorOf(v)},ic("book")),h("span",{class:"grow"},h("b",{},v.ref),h("small",{},v.txt)))))])}
 function oMsg(x){const n=x.fromName||"Ami",st=x.read?"":"border-color:"+C.coral,row=(i,c,t,sub,act)=>h("div",{class:"item",style:st},h("span",{class:"sq",style:"background:"+c},ic(i)),h("span",{class:"grow"},h("b",{},t),sub?h("small",{style:"white-space:normal"},sub):null),act||null);
  if(x.type==="friend")return row("users",C.grape,n+" t'a ajouté comme ami.","Vous pouvez maintenant vous défier et partager des versets.");
  if(x.type==="cheer")return row("heart",C.rose,n+" t'encourage !","Continue, la Parole porte du fruit dans ta vie.");
@@ -111,7 +111,7 @@ function oFriendDuel(to,name){dPicker("Défier "+name,cfg=>{const seed=oId(8);dP
   try{await fCreate("/challenges/"+id,{kind:"friend",from:S.on.uid,to,fromName:S.name||"Ami",toName:name,cfg:dCfgStr(cfg),seed,fs:p,ts:-1,st:"open",created:Date.now(),dl:Date.now()+2*ODAY});await oSend(to,{type:"fchal",cid:id});
    track("ami-defi","Amis : défi lancé");oResultScreen(p,items,ans,dName(cfg),"Défi envoyé à "+name+". Tu verras le résultat dans tes messages.",()=>friendsHome())}
   catch(e){oResultScreen(p,items,ans,dName(cfg),"Le défi n'a pas pu être envoyé : vérifie internet.",()=>friendsHome())}}})},()=>friendsHome())}
-async function oFriendAccept(cid){let c;try{c=await fGet("/challenges/"+cid)}catch(e){toast("Connexion impossible.");return}
+async function oFriendAccept(cid){let c;try{c=await fGet("/challenges/"+cid)}catch(e){toast("Connexion impossible. Vérifie internet et réessaie.");return}
  if(!c||c.to!==S.on.uid){toast("Ce défi n'existe plus.");return}if(c.st!=="open"){toast("Tu as déjà joué ce défi.",2200);return}if(c.dl&&c.dl<Date.now()){toast("Le délai de 48 h pour ce défi est dépassé.",2400);return}
  const cfg=dCfgParse(c.cfg);dPlay({cfg,seed:c.seed,quit:()=>friendsHome(),onEnd:async(p,ans,items)=>{const win=p>c.fs?S.on.uid:p<c.fs?c.from:"";
   try{await fSet("/challenges/"+cid,{ts:p,st:"done",win,end:Date.now()});await oSend(c.from,{type:"fres",cid,win,my:c.fs,their:p})}catch(e){}
@@ -165,7 +165,7 @@ async function groupOnline(view){if(!ONLINE)return oSoon(groupHome,"Classement e
    h("p",{},h("b",{},"Points"),". Défie qui tu veux, 3 défis par jour. Le gagnant marque 20 points, plus 5 points par place qui le séparait de l'autre s'il était derrière (60 au maximum). Le perdant marque 5 points pour avoir joué ; l'égalité donne 10 points chacun. Tu remontes selon ton total."),
    h("p",{class:"muted small"},"Les deux joueurs ont les mêmes 10 questions. Celui qui est défié a 48 h pour jouer, sinon il perd par forfait.")),
   gd&&gd.owner===S.on.uid?h("section",{class:"card"},h("h2",{},"Réglages du responsable"),h("p",{class:"muted small"},"Tu as créé ce classement : tu choisis si le défi Couronne (échange de places) est actif."),
-   B(crownOn?"Désactiver le défi Couronne": "Activer le défi Couronne",async()=>{try{await fSet(gp,{crown:!crownOn});groupOnline()}catch(e){toast("Connexion impossible.")}},"ghost sm")):null].filter(Boolean))}
+   B(crownOn?"Désactiver le défi Couronne": "Activer le défi Couronne",async()=>{try{await fSet(gp,{crown:!crownOn});groupOnline()}catch(e){toast("Connexion impossible. Vérifie internet et réessaie.")}},"ghost sm")):null].filter(Boolean))}
 function oGroupDuel(kind,t,gap){const g=S.group,gp="/groups/"+g.code;
  dPicker((kind==="crown"?"Couronne : ": "Points : ")+t.name,cfg=>{const seed=oId(8);dPlay({cfg,seed,quit:()=>groupOnline(),onEnd:async(p,ans,items)=>{const id=oId(12);
   try{await fCreate(gp+"/challenges/"+id,{kind,from:S.on.uid,to:t._id,cfg:dCfgStr(cfg),seed,fs:p,ts:-1,st:"open",gap,created:Date.now(),dl:Date.now()+2*ODAY});

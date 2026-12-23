@@ -446,3 +446,7 @@ html,body{overflow-x:clip}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) main canvas{filter:brightness(.86)}}
 :root[data-theme="dark"] main canvas{filter:brightness(.86)}
 :root[data-night] main canvas{filter:brightness(.68) sepia(.15)}
+
+/* zones de toucher confortables (44 px) sans changer la mise en page */
+.reflink{padding-block:11px;margin-block:-11px;min-width:44px}
+.logo{min-height:44px}
