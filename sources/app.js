@@ -14,7 +14,7 @@ const dove=(cls="")=>`<svg class="dove ${cls}" viewBox="0 0 72 44" aria-hidden="
 /* ---------- état ---------- */
 let S={seen:false,goal:3,focus:null,sound:true,quiz:{},path:null,prayed:0,mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},bonus:0,facts:{},played:{},best:0,notes:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem("verset-school")||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S))}catch(e){}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
+const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast("Mémoire du téléphone pleine : tes derniers progrès ne sont pas enregistrés. Libère un peu de place.",5000)}catch(x){}},0)}}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-CA")};
 const dayIndex=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const all=()=>[...VERSES,...S.mine];
@@ -528,7 +528,7 @@ function anagramGame(){SESSION=false;played("anagramme");
   tickTxt();
   area.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Temps écoulé"),h("p",{class:"score",style:"color:"+C.sun},score+" point"+(score>1?"s":"")),h("p",{class:"muted"},found.length+" mot"+(found.length>1?"s":"")+" trouvé"+(found.length>1?"s":"")+". Meilleur score : "+best+".")),
    ...(found.length?[quote(found[found.length-1][1])]:[]),B("Rejouer",anagramGame,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"))};
- const tick=()=>{if(over)return;left--;tickTxt();if(left<=0)end()};
+ const tick=()=>{if(over||document.hidden)return;left--;tickTxt();if(left<=0)end()};
  const wrongAnswer=()=>{left=Math.max(0,left-2);tickTxt();gbad(inp);inp.value="";if(left<=0)end()};
  const hintWord=()=>{if(!cur||over)return;left=Math.max(0,left-3);tickTxt();fb.textContent="Indice : le mot commence par « "+cur[0][0]+" » et compte "+cur[0].length+" lettres (−3 s).";if(left<=0)end()};
  const showWord=()=>{area.replaceChildren(scrEl,inp,B("Valider",check,"block",C.mint),B("Indice (−3 s)",hintWord,"ghost block"),fb,foundEl);next()};
@@ -556,7 +556,9 @@ function anagramGame(){SESSION=false;played("anagramme");
 /* ---------- Attrape la manne : 60 secondes, 3 vies (Exode 16) ---------- */
 /* boucle de jeu commune : 60 pas par seconde quel que soit l'écran, image nette, pause quand on quitte l'appli */
 function gCanvas(W,H,label){const d=Math.min(4,(window.devicePixelRatio||1)*Math.max(1,Math.min(520,innerWidth-32)/W)),cv=h("canvas",{width:Math.round(W*d),height:Math.round(H*d),role:"img","aria-label":label}),cx=cv.getContext("2d");cx.setTransform(d,0,0,d,0,0);
- cv.style.cssText="width:100%;max-width:min(520px,calc((100svh - 250px)*"+(W/H).toFixed(3)+"));min-width:220px;height:auto;display:block;margin:0 auto;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent";return[cv,cx]}
+ cv.style.cssText="width:100%;max-width:min(520px,calc((100svh - 250px)*"+(W/H).toFixed(3)+"));min-width:220px;height:auto;display:block;margin:0 auto;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent";
+ /* téléphone à l'horizontale : le jeu remplit l'écran et vient sous le doigt */
+ setTimeout(()=>{if(!cv.isConnected||innerHeight>=560||innerWidth<=innerHeight)return;cv.style.maxWidth="min(520px,calc((100svh - 112px)*"+(W/H).toFixed(3)+"))";cv.style.minWidth="0";cv.style.scrollMarginTop="10px";cv.scrollIntoView({block:"start",behavior:"instant"})},90);return[cv,cx]}
 function gLoop(cv,step,st){let last=0,acc=0,id=0,on=true;const run=t=>{if(!on)return;if(!cv.isConnected){on=false;document.removeEventListener("visibilitychange",vis);return}
   if(document.hidden||st.paused){last=0;id=requestAnimationFrame(run);if(st.paused&&!st.pdrawn){st.pdrawn=1;step(true)}return}
   st.pdrawn=0;if(!last)last=t;acc=Math.min(acc+(t-last),100);last=t;let n=0;while(acc>=1000/60&&n<6){acc-=1000/60;n++;step(false)}id=requestAnimationFrame(run)};
