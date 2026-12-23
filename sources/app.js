@@ -185,6 +185,7 @@ const p=PATHS[S.path.k],n=p.ids.filter(gotPath).length;return h("section",{class
 
 /* ---------- apprendre ---------- */
 function row(v){const c=colorOf(v),b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+c},ic(v.th)),h("span",{class:"grow"},h("b",{},v.ref),h("small",{},v.txt)),lvDots(S.lv[v.id]||0));b.onclick=()=>{sfx.tap();verse(v)};return b}
+let LQ="";
 function learn(mode="verses",th="Tous"){SESSION=false;
 const seg=h("div",{class:"seg",role:"group"},[["verses","Versets"],["paths","Plans"]].map(([m,l])=>h("button",{type:"button","aria-pressed":String(m===mode),onclick:()=>learn(m)},l)));
 if(mode==="paths"){render("learn",[head("Apprendre",C.sky),seg,h("p",{class:"muted"},"Un verset par jour pendant 7 jours : l'apprendre, puis prier avec lui."),h("div",{class:"stack"},PATHS.map((p,k)=>[p,k]).sort((a,b)=>S.kids?(b[0].kids?1:0)-(a[0].kids?1:0):0).map(([p,k])=>{const on=S.path&&S.path.k===k,n=on?p.ids.filter(gotPath).length:0;return h("button",{type:"button",class:"tile",style:"--c:"+p.c+";min-height:96px",onclick:()=>pathScreen(k)},on?h("span",{class:"badge"},"En cours · "+n+"/7"):null,ic("target"),h("b",{},p.n),h("small",{},p.ids.slice(0,3).join(" · ")+"…"))}))]);return}
@@ -193,9 +194,15 @@ const themes=["Tous",...Object.keys(THEMES).filter(t=>all().some(v=>v.th===t))];
 const chips=h("div",{class:"chips"},themes.map(t=>{const b=h("button",{type:"button","aria-pressed":String(t===th),style:THEMES[t]?"--c:"+THEMES[t]:null},THEMES[t]?h("i"):null,t);b.onclick=()=>{th=t;[...chips.children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()};return b}));
 const fold=x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 let lim=20;
-const draw=(more)=>{lim=more?lim+20:20;const f=fold(q.value.trim()),r=all().filter(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&fold(v.ref+" "+v.txt).includes(f));list.replaceChildren(...(r.length?r.slice(0,lim).map(row):[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +.")]),r.length>lim?B("Afficher plus ("+(r.length-lim)+" autres)",()=>draw(true),"ghost block"):null)};
-q.oninput=()=>draw();draw();
-render("learn",[head("Apprendre",C.sky,h("button",{type:"button",class:"btn sm","aria-label":"Ajouter mon verset",style:"--c:"+C.sky,onclick:addVerse},ic("plus"),"Mon verset")),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,h("p",{class:"muted small"},all().length+" versets · Louis Segond 1910"),list])}
+const cnt=h("p",{class:"muted small","aria-live":"polite"});
+/* recherche souple : plusieurs mots (dans n'importe quel ordre), et références tapées librement : « jean 3 16 », « Jean3:16 » */
+const hit=(v,f)=>{if(!f)return true;const rt=TB(v.ref),qk=f.replace(/[^a-z0-9]/g,"");
+ if(/\d/.test(qk))return [rt,v.ref].some(x=>fold(x).replace(/[^a-z0-9]/g,"").startsWith(qk));
+ const hay=fold(rt+" "+v.ref+" "+v.txt);return f.split(/\s+/).filter(Boolean).every(w=>hay.includes(w))};
+const draw=(more)=>{lim=more?lim+20:20;const f=fold(q.value.trim()),r=all().filter(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,f));
+ cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?" versets trouvés":" verset trouvé"):all().length+" versets · Louis Segond 1910";list.replaceChildren(...(r.length?r.slice(0,lim).map(row):[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +.")]),r.length>lim?B("Afficher plus ("+(r.length-lim)+" autres)",()=>draw(true),"ghost block"):null)};
+q.value=LQ;q.oninput=()=>{LQ=q.value;draw()};q.onkeydown=e=>{if(e.key==="Enter")q.blur()};draw();
+render("learn",[head("Apprendre",C.sky,h("button",{type:"button",class:"btn sm","aria-label":"Ajouter mon verset",style:"--c:"+C.sky,onclick:addVerse},ic("plus"),"Mon verset")),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,cnt,list])}
 function addVerse(){const ref=h("input",{id:"ref",placeholder:"Romains 12:2",autocomplete:"off"}),txt=h("textarea",{id:"txt",rows:"5",placeholder:"Tape ou colle le texte, dans ta traduction"}),msg=h("p",{class:"muted","aria-live":"polite"});
 render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>learn()},ic("back")),h("h1",{},"Mon verset")),h("p",{class:"muted"},"Apprends n'importe quel verset avec les mêmes méthodes."),h("section",{class:"card"},h("label",{},"Référence",ref),h("label",{},"Texte",txt),B("Ajouter et apprendre",()=>{const r=ref.value.trim(),t=txt.value.trim().replace(/\s+/g," ");if(!r||t.split(" ").length<3){msg.textContent="Indique la référence et au moins trois mots.";oops(msg.parentNode,false);return}const v={id:"m"+Date.now(),ref:r,th:"Mes versets",txt:t,note:""};S.mine.push(v);save();good(msg);verse(v)},"block",C.sky),msg)])}
 function pathScreen(k){const p=PATHS[k],on=S.path&&S.path.k===k,cur=on?p.ids.findIndex(id=>!gotPath(id)):-1;
