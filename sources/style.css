@@ -113,9 +113,9 @@ button:disabled{cursor:default}
 .chips [aria-pressed="true"]:not([style*="--c"]){color:var(--bg)}
 .chips [aria-pressed="true"]:not([style*="--c"]) i{background:var(--bg)}
 .chips [aria-pressed="true"] i{background:#fff}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:16px;padding:4px}
-.seg.s3{grid-template-columns:repeat(3,1fr)}
-.seg button{border:0;background:none;border-radius:12px;padding:10px;font-weight:900;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--soft);border-radius:16px;padding:4px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{border:0;background:none;border-radius:12px;padding:10px 6px;font-weight:900;color:var(--muted);min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.2}
 .seg [aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 2px 0 var(--line)}
 input,textarea{width:100%;font:600 16px var(--ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
 input:focus,textarea:focus{border-color:var(--sky);outline:none}
@@ -503,3 +503,4 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 .jprom>summary{cursor:pointer;font-weight:800;font-size:.9rem;color:var(--grapeTxt);display:flex;align-items:center;gap:6px;min-height:36px}
 .jprom>summary svg{width:18px;height:18px}
 .chip[style*="color:var(--sky)"],.kicker[style*="color:var(--sky)"]{color:var(--skyTxt)!important}
+.tile b,.tile small{overflow-wrap:anywhere;hyphens:auto}.tile>span{min-width:0}
