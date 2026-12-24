@@ -481,3 +481,21 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 .chips button[aria-pressed="true"][style*="--c:var(--sun)"]{color:#241600}
 .chips button[aria-pressed="true"][style*="--c:var(--sun)"] i{background:#241600}
 .chips button[aria-pressed="true"][style*="--c"]:not([style*="--c:var(--sun)"]){background:color-mix(in srgb,var(--c) 80%,#000);border-color:color-mix(in srgb,var(--c) 80%,#000)}
+/* Croissance : réciter à voix haute, journal de prière, verset mystère, bilan de la semaine */
+.wok{color:var(--ok)}
+.wmiss{color:var(--bad);text-decoration:underline wavy;text-underline-offset:4px}
+.btn.rec{animation:recp 1.1s ease-in-out infinite}
+@keyframes recp{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 30%,transparent),0 4px 0 var(--sh)}}
+[data-motion] .btn.rec{animation:none;outline:3px solid var(--bad)}
+.rscore{display:flex;align-items:center;gap:10px;margin:0;font-weight:800}
+.rscore b{font-size:1.6rem;color:var(--c)}
+.jcard{gap:8px}.jcard.ans{border-left:4px solid var(--ok)}
+.jt{margin:0;white-space:pre-wrap;font-weight:700;overflow-wrap:anywhere}
+.jr{margin:0;font-style:italic;overflow-wrap:anywhere}
+.jsum{display:flex;align-items:center;gap:10px;color:var(--mintTxt)}.jsum b{font-size:1.4rem}
+.gstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gst{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;padding:10px;border-radius:14px;background:var(--soft)}
+.gst svg{grid-row:span 2;color:var(--c);width:22px;height:22px}
+.gst b{font-size:1.3rem;line-height:1}.gst small{color:var(--muted);font-weight:700;line-height:1.2}
+.myemo{font-size:1.8rem;letter-spacing:4px;margin:0}
+@media (min-width:700px){.gstats{grid-template-columns:repeat(4,minmax(0,1fr))}}

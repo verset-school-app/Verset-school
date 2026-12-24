@@ -15,7 +15,7 @@ const dove=(cls="")=>`<svg class="dove ${cls}" viewBox="0 0 72 44" aria-hidden="
 let S={seen:false,goal:3,focus:null,sound:true,quiz:{},path:null,prayed:0,mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},bonus:0,facts:{},played:{},best:0,notes:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem("verset-school")||"{}"))}catch(e){}
 /* Données d'une ancienne version, abîmées ou restaurées : on remet d'aplomb ce qui manque, sans rien perdre de bon. */
-function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},facts:{},played:{},notes:{}};
+function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},facts:{},played:{},notes:{},journal:[],pdays:[]};
  for(const k in D){const v=S[k],arr=Array.isArray(D[k]);if(arr?!Array.isArray(v):(!v||typeof v!=="object"||Array.isArray(v)))S[k]=D[k]}
  S.log=S.log.filter(x=>x&&typeof x==="object");S.mine=S.mine.filter(v=>v&&typeof v.ref==="string"&&typeof v.txt==="string");
  S.goal=[1,3,5].includes(+S.goal)?+S.goal:3;if(S.path&&(typeof S.path!=="object"||!PATHS[S.path.k]))S.path=null;
@@ -168,6 +168,8 @@ render("home",[
  hero,
  reviewCard(),
  pbLine(),
+ mystLine(),
+ growthLine(),
  listenLine(),
  h("section",{class:"card",style:"display:flex;align-items:center;gap:14px"},ring(n,S.goal),h("div",{class:"grow stack",style:"gap:6px"},h("h2",{},n>=S.goal?"Objectif atteint !":"Objectif du jour"),h("p",{class:"muted small"},"Niveau "+level()+" · encore "+(100-xp()%100)+" points pour le suivant"),bar(xp()%100,100,C.sun))),
  pathTeaser(),
@@ -370,9 +372,9 @@ let k=0;every(()=>{k=Math.min(pts,k+1);sc.textContent="+"+k},50);if(goalNow)late
 const exo=(v,step,steps,title,...n)=>render("learn",[fbar(()=>verse(v),step,steps,colorOf(v)),h("p",{class:"kicker",style:"color:"+colorOf(v)},v.ref),h("h2",{class:"prompt"},title),...n],true);
 const self=(v,m)=>h("div",{class:"grid2"},B("À revoir",()=>done(v,false,m),"ghost"),B("Je le savais",()=>done(v,true,m),"",C.ok));
 function hide(v,s){const every=[0,3,2,1][s],p=h("p",{class:"verse"});v.txt.split(" ").forEach((w,k)=>{if(every&&k%every===every-1){const b=h("button",{type:"button",class:"gap","aria-label":"mot caché, toucher pour voir"},w);b.onclick=()=>{b.classList.add("seen");sfx.flip()};p.append(b," ")}else p.append(w+" ")});
-exo(v,s+1,4,["Lis-le à voix haute","Quelques mots ont disparu","La moitié a disparu","Récite tout de mémoire"][s],h("section",{class:"card"},p),h("p",{class:"muted small"},s?"Touche un mot caché pour le voir.":"Prends ton temps. Ensuite, des mots vont s'effacer."),s<3?B("Effacer plus de mots",()=>hide(v,s+1),"block",colorOf(v)):self(v,"hide"))}
+exo(v,s+1,4,["Lis-le à voix haute","Quelques mots ont disparu","La moitié a disparu","Récite tout de mémoire"][s],h("section",{class:"card"},p),h("p",{class:"muted small"},s?"Touche un mot caché pour le voir.":"Prends ton temps. Ensuite, des mots vont s'effacer."),s<3?B("Effacer plus de mots",()=>hide(v,s+1),"block",colorOf(v)):[reciteMic(v.txt,colorOf(v)),self(v,"hide")])}
 function initials(v){const p=h("p",{class:"verse"});v.txt.split(" ").forEach(w=>{const b=h("button",{type:"button",class:"ini"},(w.match(/^[^\p{L}\p{N}]*[\p{L}\p{N}]/u)||[w])[0]);b.onclick=()=>{b.textContent=w;sfx.flip()};p.append(b," ")});
-exo(v,1,1,"Récite avec les initiales",h("section",{class:"card"},p),h("p",{class:"muted small"},"Bloqué ? Touche une lettre pour voir le mot."),self(v,"init"))}
+exo(v,1,1,"Récite avec les initiales",h("section",{class:"card"},p),h("p",{class:"muted small"},"Bloqué ? Touche une lettre pour voir le mot."),reciteMic(v.txt,colorOf(v)),self(v,"init"))}
 const clean=w=>w.replace(/[.,;:!?«»"]/g,"");
 function fill(v){const w=v.txt.split(" ");let c=w.map((_,k)=>k).filter(k=>clean(w[k]).length>3);if(!c.length)c=w.map((_,k)=>k);const holes=shuffle(c).slice(0,Math.min(4,Math.max(2,Math.round(c.length/4)))).sort((a,b)=>a-b);let pos=0,miss=0;const slot={},p=h("p",{class:"verse"});
 w.forEach((x,k)=>{if(holes.includes(k)){slot[k]=h("span",{class:"blank"}," ");p.append(slot[k]," ")}else p.append(x+" ")});
@@ -396,15 +398,97 @@ function prayer(v){const[a,b,c]=PRAY[v.th]||PRAY["Mes versets"],col=colorOf(v);
 render("learn",[fbar(()=>verse(v),1,1,col),h("h1",{},"Prier ce verset"),h("section",{class:"hero",style:"--c:"+col},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref)),listen(v),
  [["Remercie",a],["Parle à Dieu",b],["Confie-lui",c]].map(([t,x],k)=>h("section",{class:"card stepcard",style:"--c:"+col},h("span",{class:"num"},String(k+1)),h("div",{},h("h2",{},t),h("p",{class:"muted"},x)))),
  h("textarea",{id:"note",rows:"3",placeholder:"Ta prière avec tes mots (facultatif, rien n'est enregistré)"}),
- h("button",{type:"button",class:"link",onclick:prayerGuide},"Apprendre à prier : le guide complet"),
- B("Amen",e=>{S.prayed++;save();sfx.win();flyDove();popWord("Amen !",col);later(()=>render("learn",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Amen."),h("p",{class:"verse"},"« "+v.txt+" »"),h("p",{class:"muted"},"Garde ce verset avec toi aujourd'hui.")),B("Continuer",()=>S.path?pathScreen(S.path.k):home(),"block",col),B("Revoir le verset",()=>verse(v),"ghost block")],true),900)},"block",col)],true)}
+ h("button",{type:"button",class:"link",onclick:()=>openJournal(()=>prayer(v))},"Ajouter un sujet à mon journal de prière"),h("button",{type:"button",class:"link",onclick:prayerGuide},"Apprendre à prier : le guide complet"),
+ B("Amen",e=>{S.prayed++;markPray();save();sfx.win();flyDove();popWord("Amen !",col);later(()=>render("learn",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Amen."),h("p",{class:"verse"},"« "+v.txt+" »"),h("p",{class:"muted"},"Garde ce verset avec toi aujourd'hui.")),B("Continuer",()=>S.path?pathScreen(S.path.k):home(),"block",col),B("Revoir le verset",()=>verse(v),"ghost block")],true),900)},"block",col)],true)}
+
+/* ---------- Croissance : réciter à voix haute, journal de prière, verset mystère du jour, bilan de la semaine ---------- */
+/* Réciter à voix haute : la reconnaissance vocale du téléphone (gratuite, dans le navigateur) compare ce que tu dis au verset. */
+function srClass(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function wnorm(w){return String(w).toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
+function wordMatch(target,said){const T=String(target).split(/\s+/).filter(Boolean),tn=T.map(wnorm),sn=String(said).split(/\s+/).map(wnorm).filter(Boolean),n=tn.length,m=sn.length;
+ const L=[];for(let i=0;i<=n;i++)L.push(new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=tn[i]&&tn[i]===sn[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const ok=tn.map(x=>!x);let i=0,j=0;while(i<n&&j<m){if(tn[i]&&tn[i]===sn[j]){ok[i]=true;i++;j++}else if(!tn[i])i++;else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const real=tn.filter(Boolean).length;return{T,ok,score:Math.round(tn.filter((x,k)=>x&&ok[k]).length/Math.max(1,real)*100)}}
+function reciteMic(target,c){const SRC=srClass();if(!SRC)return null;let rec=null,txt="";const lab=h("span",{},"Réciter à voix haute"),out=h("div",{class:"stack",style:"gap:6px","aria-live":"polite"});
+ const btn=B([ic("sound"),lab],()=>{if(rec){try{rec.stop()}catch(e){}return}
+  try{rec=new SRC()}catch(e){out.replaceChildren(h("p",{class:"muted small"},"La reconnaissance vocale n'a pas marché. Réessaie."));return}
+  rec.lang={fr:"fr-FR",en:"en-US",es:"es-ES"}[LANG]||"fr-FR";rec.continuous=true;rec.interimResults=true;txt="";stopSpeech();
+  lab.textContent="J'ai fini";btn.classList.add("rec");out.replaceChildren(h("p",{class:"muted small"},"Je t'écoute… récite le verset."));
+  rec.onresult=e=>{let f="",tmp="";for(const r of e.results){if(r.isFinal)f+=r[0].transcript+" ";else tmp+=r[0].transcript+" "}txt=f+tmp;const p=out.firstChild;if(p)p.textContent=txt.trim()||p.textContent};
+  rec.onerror=e=>{const er=e.error;out.replaceChildren(h("p",{class:"muted small"},er==="not-allowed"||er==="service-not-allowed"?"Micro refusé : autorise le micro pour Verset School dans les réglages du téléphone.":er==="no-speech"?"Je n'ai rien entendu. Réessaie un peu plus fort.":er==="network"?"La reconnaissance vocale a besoin d'internet.":"La reconnaissance vocale n'a pas marché. Réessaie."));txt=""};
+  rec.onend=()=>{rec=null;lab.textContent="Réciter à voix haute";btn.classList.remove("rec");if(!txt.trim())return;const r=wordMatch(target,txt),p=h("p",{class:"verse",style:"font-size:1.02rem"});
+   r.T.forEach((w,k)=>p.append(h("span",{class:r.ok[k]?"wok":"wmiss"},w)," "));S.recite=Math.max(S.recite||0,r.score);save();
+   out.replaceChildren(h("p",{class:"rscore",style:"--c:"+(r.score>=85?"var(--ok)":r.score>=60?"var(--sunTxt)":"var(--bad)")},h("b",{},r.score+" %"),h("span",{},r.score>=95?"Parfait, tu le connais par cœur !":r.score>=85?"Très bien, presque parfait !":r.score>=60?"Bien parti ! Les mots soulignés t'ont échappé.":"Continue : relis-le, puis réessaie.")),p);
+   if(r.score>=85){sfx.win();flyDove()}else sfx.flip()};
+  try{rec.start()}catch(e){rec=null;lab.textContent="Réciter à voix haute";btn.classList.remove("rec")}},"block",c||C.grape);
+ return h("div",{class:"stack",style:"gap:8px"},btn,out)}
+
+/* Journal de prière : sujets, « j'ai prié », puis « Dieu a répondu ». Tout reste sur le téléphone. */
+function markPray(){S.pdays=Array.isArray(S.pdays)?S.pdays:[];if(!S.pdays.includes(day()))S.pdays.push(day());S.pdays=S.pdays.slice(-120)}
+function openJournal(back){journal.back=back||null;journal()}
+function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const J=S.journal,back=journal.back||home;
+ const inp=h("textarea",{id:"jtxt",rows:"3",maxlength:"400",autocapitalize:"sentences",placeholder:"Pour qui ou pour quoi veux-tu prier ?"}),msg=h("p",{class:"muted small","aria-live":"polite"});
+ const fmt=t=>new Date(t).toLocaleDateString(LOCALE,{day:"numeric",month:"long"}),open=J.filter(x=>!x.a),ans=J.filter(x=>x.a).sort((a,b)=>b.a-a.a);
+ const row=x=>{let sure=false;const del=h("button",{type:"button",class:"link"},"Effacer");del.onclick=()=>{if(!sure){sure=true;del.textContent="Toucher encore pour effacer";return}S.journal=S.journal.filter(y=>y.id!==x.id);save();journal()};
+  return h("section",{class:"card jcard"+(x.a?" ans":"")},h("p",{class:"jt"},x.t),
+   h("p",{class:"muted small",style:"margin:0"},x.a?["Dieu a répondu · ",fmt(x.a)]:["Depuis le ",fmt(x.d),x.n?[" · prié ",String(x.n),x.n>1?" fois":" fois"]:null]),
+   x.a&&x.r?h("p",{class:"small jr"},"« "+x.r+" »"):null,
+   x.a?h("div",{class:"row"},del):h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;align-items:center"},B([ic("drop"),"J'ai prié"],()=>{x.n=(x.n||0)+1;x.l=Date.now();S.prayed++;markPray();markPray();save();sfx.ok();toast("Amen. Continue de lui faire confiance.");journal()},"sm ghost"),B([ic("check"),"Dieu a répondu"],()=>answer(x),"sm",C.ok),del))};
+ const answer=x=>{const t=h("textarea",{id:"jans",rows:"3",maxlength:"300",autocapitalize:"sentences",placeholder:"Comment ? (facultatif)"});
+  render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:journal},ic("back")),h("h1",{},"Dieu a répondu !")),h("section",{class:"card"},h("p",{class:"jt"},x.t),h("label",{},"Raconte en quelques mots ce qu'il a fait",t)),
+   B([ic("heart"),"Garder ce témoignage"],()=>{x.a=Date.now();x.r=t.value.trim().slice(0,300);save();sfx.win();flyDove();popWord("Gloire à Dieu !",C.mint);later(journal,900)},"block",C.mint),B("Annuler",journal,"ghost block")])};
+ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>back()},ic("back")),h("h1",{},"Mon journal de prière")),
+  h("p",{class:"muted"},"Note tes sujets de prière, prie pour eux, puis garde la trace de ce que Dieu fait. Tout reste sur ton téléphone."),
+  ans.length?h("section",{class:"card jsum",style:"--c:var(--mint)"},ic("heart"),h("div",{},h("b",{},String(ans.length)),h("span",{},ans.length>1?" prières exaucées notées":" prière exaucée notée"))):null,
+  h("section",{class:"card"},h("label",{},"Nouveau sujet de prière",inp),B([ic("plus"),"Ajouter à mon journal"],()=>{const t=inp.value.trim();if(t.length<2){msg.textContent="Écris quelques mots.";inp.focus();return}J.unshift({id:"j"+Date.now(),t:t.slice(0,400),d:Date.now(),n:0});save();sfx.ok();journal()},"block",C.rose),msg),
+  h("h2",{},"Je prie pour…"),open.length?open.map(row):h("p",{class:"muted"},"Aucun sujet pour l'instant. Ajoute le premier ci-dessus."),
+  ans.length?[h("h2",{},"Dieu a répondu"),ans.map(row)]:null])}
+function journalItem(back){const J=Array.isArray(S.journal)?S.journal:[],o=J.filter(x=>!x.a).length,a=J.filter(x=>x.a).length;
+ return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();openJournal(back)}},h("span",{class:"sq",style:"background:var(--rose)"},ic("pen")),h("span",{class:"grow"},h("b",{},"Mon journal de prière"),h("small",{},J.length?[String(o),o>1?" sujets en cours":" sujet en cours"," · ",String(a),a>1?" exaucées":" exaucée"]:"Note tes prières et ce que Dieu fait")),ic("back","rot"))}
+
+/* Verset mystère du jour : le même pour tout le monde, 3 essais, à partager. */
+function mystRand(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function mystToday(){const pool=VERSES.filter(v=>!v.ex&&v.txt.split(" ").length<=40),r=mystRand(dayIndex()*31+7),v=pool[Math.floor(r()*pool.length)];
+ const others=VERSES.filter(x=>bookOf(x.ref)!==bookOf(v.ref)),opts=[v.ref];while(opts.length<6&&others.length){const x=others[Math.floor(r()*others.length)].ref;if(!opts.includes(x))opts.push(x)}
+ for(let i=opts.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}return{v,opts}}
+function mystState(){const d=day();if(!S.myst||S.myst.d!==d)S.myst={d,tries:[],ok:false};return S.myst}
+function mystDone(){const M=S.myst;return !!(M&&M.d===day()&&(M.ok||M.tries.length>=3))}
+function mystEmoji(M){return M.tries.map(t=>t===mystToday().v.ref?"🟩":"🟥").join("")+"⬜".repeat(Math.max(0,3-M.tries.length))}
+function mystery(){SESSION=false;played("myst");const {v,opts}=mystToday(),M=mystState(),fin=M.ok||M.tries.length>=3,out=h("div",{"aria-live":"polite"});
+ const clue=M.tries.length>=1&&!M.ok?h("p",{class:"chip",style:"color:var(--sky)"},ic("bulb"),testOf(v.ref)==="AT"?"Indice : Ancien Testament":"Indice : Nouveau Testament"):null;
+ const clue2=M.tries.length>=2&&!M.ok?h("p",{class:"chip",style:"color:var(--sky)"},ic("bulb"),"Indice : thème ",v.th):null;
+ const pick1=ref=>{if(mystDone())return;M.tries.push(ref);if(ref===v.ref){M.ok=true;const pts=[0,6,4,2][M.tries.length]||1;reward(pts);const mz=S.mystz||{};S.mystz={n:mz.last===day(-1)?(mz.n||0)+1:1,last:day()};sfx.win();flyDove()}else{sfx.bad&&sfx.bad();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}save();mystery()};
+ const optBtns=opts.map(o=>{const tried=M.tries.includes(o),good=fin&&o===v.ref;const b=h("button",{type:"button",class:"opt"+(tried&&o!==v.ref?" wrong":"")+(good?" right":""),disabled:fin||tried?"":null,onclick:()=>pick1(o)},h("span",{},TB(o)));return b});
+ const share=()=>{const txt="🕊️ Verset mystère du jour · "+new Date().toLocaleDateString(LOCALE,{day:"numeric",month:"long"})+"\n"+mystEmoji(M)+" "+(M.ok?"Trouvé !":"Pas trouvé cette fois")+"\nEt toi, tu le trouves ?\n"+location.href.split("#")[0];
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt,out)};
+ const mz=S.mystz&&(S.mystz.last===day()||S.mystz.last===day(-1))?S.mystz.n:0;
+ render("games",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>games()},ic("back")),h("h1",{},"Verset mystère du jour")),
+  h("p",{class:"muted"},"D'où vient ce verset ? Tu as 3 essais. Le même verset pour tout le monde aujourd'hui."),
+  h("section",{class:"hero",style:"--c:var(--sky)"},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"verse"},"« "+v.txt+" »"),fin?h("p",{style:"font-weight:900"},TB(v.ref)):h("p",{class:"kicker"},"Essai ",String(Math.min(3,M.tries.length+1)),"/3")),
+  clue,clue2,h("div",{class:"opts"},optBtns),
+  fin?h("section",{class:"card",style:"text-align:center"},h("p",{class:"myemo","aria-hidden":"true"},mystEmoji(M)),h("h2",{},M.ok?(M.tries.length===1?"Du premier coup, bravo !":"Trouvé, bravo !"):"Pas cette fois…"),mz>1?h("p",{class:"chip",style:"color:var(--coral);justify-self:center"},ic("flame"),String(mz)," jours de suite"):null,h("p",{class:"muted small"},"Un nouveau verset mystère t'attend demain."),
+   B("Défier mes amis",share,"block",C.sky),B("Lire et apprendre ce verset",()=>verse(v),"ghost block"),out):null])}
+function mystLine(){if(mystDone())return null;return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();mystery()}},h("span",{class:"sq",style:"background:var(--sky)"},ic("search")),h("span",{class:"grow"},h("b",{},"Verset mystère du jour"),h("small",{},"Trouve d'où il vient en 3 essais")),ic("back","rot"))}
+
+/* Bilan de la semaine : ce qui grandit, comparé à la semaine dernière. */
+function growth(){const d7=[...Array(7)].map((_,k)=>day(k-6)),p7=[...Array(7)].map((_,k)=>day(k-13)),L7=S.log.filter(x=>d7.includes(x.d)),Lp=S.log.filter(x=>p7.includes(x.d));
+ const vers=new Set(L7.map(x=>x.id)).size,pd=(Array.isArray(S.pdays)?S.pdays:[]).filter(x=>d7.includes(x)).length,jn=(Array.isArray(S.journal)?S.journal:[]).filter(x=>x.a&&x.a>Date.now()-7*864e5).length;
+ const cnt={};L7.forEach(x=>cnt[x.id]=(cnt[x.id]||0)+1);const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],tv=top&&all().find(v=>v.id===top),diff=L7.length-Lp.length;
+ const msg=!L7.length&&!pd?"Une nouvelle semaine commence : 3 minutes aujourd'hui suffisent pour démarrer.":!Lp.length?"Beau départ ! Reviens demain pour faire grandir ta série.":diff>0?"Tu progresses : plus d'exercices que la semaine dernière. Continue !":diff===0?"Belle régularité, comme la semaine dernière.":"Semaine plus calme. Reprends doucement, un verset à la fois.";
+ return h("section",{class:"card growth"},h("h2",{},"Ta croissance cette semaine"),
+  h("div",{class:"gstats"},[[L7.length,"exercices",C.grape,"star"],[vers,"versets travaillés",C.sky,"book"],[pd,"jours de prière",C.rose,"drop"],[jn,"prières exaucées",C.mint,"heart"]].map(([n,l,c,i])=>h("div",{class:"gst",style:"--c:"+c},ic(i),h("b",{},String(n)),h("small",{},l)))),
+  Lp.length&&diff?h("p",{class:"small",style:"margin:0;font-weight:800;color:"+(diff>0?"var(--ok)":"var(--muted)")},(diff>0?"+":"")+diff," exercices par rapport à la semaine dernière"):null,
+  tv?h("p",{class:"small",style:"margin:0"},"Ton verset de la semaine : ",h("b",{},TB(tv.ref))):null,
+  h("p",{class:"muted small",style:"margin:0"},msg))}
+function growthLine(){const wd=new Date().getDay();if(wd!==0&&wd!==1)return null;return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();me("bilan")}},h("span",{class:"sq",style:"background:var(--grape)"},ic("chart")),h("span",{class:"grow"},h("b",{},"Ton bilan de la semaine est prêt"),h("small",{},"Vois ce qui a grandi en 7 jours")),ic("back","rot"))}
 
 /* ---------- jeux ---------- */
 /* Retours des jeux : son, particules et secousse seulement, sans mot flottant par-dessus le jeu. */
 function gok(el){sfx.ok();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}burst(el,12)}
 function gbad(el,word){sfx.bad();buzz();if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}}
 const LV=[["Facile","Les grands récits",C.mint],["Moyen","Personnages et lieux",C.sky],["Difficile","Pour les connaisseurs",C.rose]];
-const GAMES=[["duel","Duel entre amis","En direct ou par lien","users",C.grape,()=>duelHome()],["mot","Le mot manquant","Des parties à l'infini","puzzle",C.mint,()=>missing()],["who","Qui suis-je ?","Devine avec le moins d'indices","who",C.grape,()=>who()],["vf","Vrai ou faux","Démêle le vrai du faux","scale",C.sky,()=>trueFalse()],["ref","Trouve la référence","À qui est ce verset ?","target",C.rose,()=>findRef()],["books","Range les livres","L'ordre de la Bible","books",C.mint,()=>bookOrder()],["sprint","Sprint 45 s","Ancien ou Nouveau ?","timer",C.coral,()=>sprint()],["memory","Memory","Par familles de versets","cards",C.sun,()=>memory()]];
+const GAMES=[["duel","Duel entre amis","En direct ou par lien","users",C.grape,()=>duelHome()],["myst","Verset mystère du jour","Un nouveau chaque jour, à partager","search",C.sky,()=>mystery()],["mot","Le mot manquant","Des parties à l'infini","puzzle",C.mint,()=>missing()],["who","Qui suis-je ?","Devine avec le moins d'indices","who",C.grape,()=>who()],["vf","Vrai ou faux","Démêle le vrai du faux","scale",C.sky,()=>trueFalse()],["ref","Trouve la référence","À qui est ce verset ?","target",C.rose,()=>findRef()],["books","Range les livres","L'ordre de la Bible","books",C.mint,()=>bookOrder()],["sprint","Sprint 45 s","Ancien ou Nouveau ?","timer",C.coral,()=>sprint()],["memory","Memory","Par familles de versets","cards",C.sun,()=>memory()]];
 /* ---------- Mots & arcade ---------- */
 let GAMESEG="classic";
 function gamesSeg(mode){return h("div",{class:"seg s3",role:"group","aria-label":"Catégorie de jeux"},[["classic","Classiques"],["mots","Mots & arcade"],["puzzles","Puzzles"]].map(([m,l])=>h("button",{type:"button","aria-pressed":String(m===mode),onclick:()=>games(m)},l)))}
@@ -1015,7 +1099,7 @@ const clock=h("span",{class:"chip",style:"color:"+c},ic("timer"),fmt(left));
 padStart();PAD.keep=true;
 render("discover",[fbar(()=>prayerGuide(),i+1,P.length,c),h("div",{class:"row",style:"justify-content:space-between;gap:8px"},h("p",{class:"kicker grow",style:"color:"+c},"Étape "+(i+1)+" sur "+P.length),musicBtn(),clock),h("h1",{},t.replace(/^\d+\.\s*/,"")),h("p",{style:"font-size:1.1rem"},x),extra,pq(ref,c),
  h("textarea",{id:"pnote",rows:"3",placeholder:"Écris ta prière si tu veux (rien n'est enregistré)"}),
- i<P.length-1?B("Étape suivante",()=>prayStep(i+1,min),"block",c):B("Amen",e=>{padStop(6);S.prayed++;S.ptime=(S.ptime||0)+min;save();sfx.win();flyDove();popWord("Amen !",C.rose);later(()=>render("discover",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Amen."),h("p",{class:"muted"},"« Priez sans cesse. » 1 Thessaloniciens 5:17"),h("span",{class:"chip",style:"color:"+C.rose},ic("drop"),S.ptime+" minutes de prière avec Verset School")),B("Retour au guide",prayerGuide,"block",C.rose),B("Accueil",home,"ghost block")],true),900)},"block",C.rose)],true);
+ i<P.length-1?B("Étape suivante",()=>prayStep(i+1,min),"block",c):B("Amen",e=>{padStop(6);S.prayed++;markPray();S.ptime=(S.ptime||0)+min;save();sfx.win();flyDove();popWord("Amen !",C.rose);later(()=>render("discover",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Amen."),h("p",{class:"muted"},"« Priez sans cesse. » 1 Thessaloniciens 5:17"),h("span",{class:"chip",style:"color:"+C.rose},ic("drop"),S.ptime+" minutes de prière avec Verset School")),B("Retour au guide",prayerGuide,"block",C.rose),B("Accueil",home,"ghost block")],true),900)},"block",C.rose)],true);
 every(()=>{if(left<=0)return;left--;clock.lastChild.textContent=fmt(left);if(left===0){tone(784,.35,"sine",0,.08);tone(1046,.5,"sine",.2,.06);clock.lastChild.textContent="Temps écoulé"}},1000)}
 const fmt=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 function declarations(){render("discover",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:prayerGuide},ic("back")),h("h1",{},"Déclarations bibliques")),
@@ -1026,6 +1110,7 @@ function pbTop(back,label){return h("div",{class:"top"},h("button",{type:"button
 function pbHome(){SESSION=false;const done=S.pbd||{},tot=PB.reduce((n,t)=>n+t.v.length,0),nd=PB.reduce((n,t)=>n+t.v.filter(v=>done[v.r]).length,0);
 render("discover",[pbTop(prayerGuide,"Guide de la prière"),
  h("section",{class:"hero",style:"--c:#B4318F"},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},"Prier avec la Bible"),h("h2",{style:"font-size:1.4rem"},"Appuie ta prière sur la Parole"),h("p",{},"Chercher Dieu, savoir qu'il entend, répondre à ses invitations, s'appuyer sur ses promesses, tenir ferme dans le combat."),bar(nd,tot,"#fff"),h("p",{class:"small"},nd+" verset"+(nd>1?"s":"")+" prié"+(nd>1?"s":"")+" sur "+tot)),
+ journalItem(pbHome),
  h("button",{type:"button",class:"item pbrule",onclick:pbRule},h("span",{class:"sq",style:"background:var(--bad)"},ic("scale")),h("span",{class:"grow"},h("small",{},done._rule?"Lu ✓":"À lire en premier"),h("b",{},PB_RULE.t),h("small",{},"Les conditions qui accompagnent les promesses")),ic("back","rot")),
  h("section",{class:"card",style:"--c:#B4318F"},h("h2",{},"Comment prier avec un verset"),h("ol",{class:"todo"},PB_METHOD.map(([t,x])=>h("li",{},h("b",{},t+". "),x)))),
  h("div",{class:"grid2"},PB.map((t,k)=>{const n=t.v.filter(v=>done[v.r]).length;const b=h("button",{type:"button",class:"tile",style:"--c:"+t.c+(k===PB.length-1&&PB.length%2?";grid-column:1/-1":"")},n?h("span",{class:"badge"},n+"/"+t.v.length):null,ic(t.i),h("span",{},h("small",{},t.v.length+" versets"),h("br"),h("b",{},t.t)));b.onclick=()=>{sfx.tap();pbTheme(k)};return b})),
@@ -1041,7 +1126,7 @@ function pbTheme(k){const t=PB[k],c=t.c,done=S.pbd||{};
 render("discover",[pbTop(pbHome,"Thème "+(k+1)+" sur "+PB.length),
  h("section",{class:"hero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),h("h1",{},t.t),h("p",{},t.intro)),
  t.id==="promesse"||t.id==="combat"?h("button",{type:"button",class:"item pbrule",onclick:pbRule},h("span",{class:"sq",style:"background:var(--bad)"},ic("scale")),h("span",{class:"grow"},h("b",{},"Pas une formule magique"),h("small",{},"Relis les conditions avant de t'appuyer sur ces versets")),ic("back","rot")):null,
- t.v.map(v=>{const mark=done[v.r]?h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié"):B([ic("drop"),"J'ai prié avec"],e=>{S.pbd=S.pbd||{};S.pbd[v.r]=1;reward(2);good(e.currentTarget);const el=e.currentTarget;later(()=>el.replaceWith(h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié")),500)},"sm",c);
+ t.v.map(v=>{const mark=done[v.r]?h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié"):B([ic("drop"),"J'ai prié avec"],e=>{S.pbd=S.pbd||{};S.pbd[v.r]=1;markPray();reward(2);good(e.currentTarget);const el=e.currentTarget;later(()=>el.replaceWith(h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié")),500)},"sm",c);
   return h("section",{class:"card pbv"},pq(v.r,c),h("p",{},h("b",{style:"color:"+c},"Pour prier : "),v.h),v.k?h("div",{class:"pbk"},h("b",{},"À garder en tête : "),v.k):null,h("div",{class:"pbp",style:"--c:"+c},h("p",{class:"kicker",style:"color:"+c},"Je peux dire"),h("p",{class:"pbpt"},"« "+v.p+" »")),h("div",{class:"row"},listen({txt:PBV[v.r],ref:v.r}),mark))}),
  k<PB.length-1?B("Thème suivant : "+PB[k+1].t,()=>pbTheme(k+1),"block",PB[k+1].c):null,
  B("Tous les thèmes",pbHome,"ghost block")])}
@@ -1168,6 +1253,7 @@ const views={
  bilan:()=>[
  h("div",{class:"grid3 stats"},[[streak(),"jours de suite",C.coral,"flame"],[m,"versets maîtrisés",C.grape,"star"],[xp(),"points · niv. "+level(),C.sun,"bolt"]].map(([n,l,c,i])=>h("div",{class:"tile",style:"--c:"+c},ic(i),h("b",{},String(n)),h("small",{},l)))),
  h("button",{type:"button",class:"link",style:"justify-self:center",onclick:explain},"À quoi servent la flamme, les points et les étoiles ?"),
+ growth(),journalItem(()=>me("bilan")),
  h("section",{class:"card"},h("h2",{},"Ta semaine"),h("div",{class:"week"},week.map(x=>h("div",{},h("b",{style:"color:var(--fg)"},String(x.n)),h("span",{},h("i",{style:"height:"+Math.max(4,x.n/max*100)+"%"+(x.d===day()?";background:"+C.coral:"")})),new Date(x.d+"T12:00").toLocaleDateString(LOCALE,{weekday:"short"}).replace(".",""))))),
  nextB?h("button",{type:"button",class:"item",onclick:()=>me("badges")},h("span",{class:"sq",style:"background:"+C.sun},ic(nextB[2])),h("span",{class:"grow"},h("b",{},"Prochain badge : "+nextB[0]),h("small",{},nextB[1])),ic("back","rot")):null,
   h("h2",{},"Défis"),challenges(),
