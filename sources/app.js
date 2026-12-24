@@ -1309,7 +1309,7 @@ window.addEventListener("offline",()=>toast("Hors connexion : tes versets, tes j
 window.addEventListener("online",()=>toast("Connexion retrouvée.",2000));
 /* Bouton retour : demander confirmation avant de quitter l'appli */
 let leaving=false;
-function askQuit(){if(document.querySelector(".quitdlg"))return;const d=h("div",{class:"quitdlg",role:"alertdialog","aria-modal":"true","aria-labelledby":"quitt",style:"position:fixed;inset:0;z-index:60;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center"},h("h2",{id:"quitt"},"Voulez-vous quitter Verset School ?"),h("p",{class:"muted small"},"Ta progression reste enregistrée sur ce téléphone."),B("Rester",()=>d.remove(),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>{const n=trapped?2:1;trapped=false;leaving=true;d.remove();history.go(-n);setTimeout(()=>{if(leaving){leaving=false;toast("Pour quitter, ferme l'appli depuis ton téléphone.")}},700)}},"Quitter")));document.body.append(d)}
+function askQuit(){if(document.querySelector(".quitdlg"))return;const d=h("div",{class:"quitdlg",role:"alertdialog","aria-modal":"true","aria-labelledby":"quitt",style:"position:fixed;inset:0;z-index:60;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center"},h("h2",{id:"quitt"},"Tu veux quitter Verset School ?"),h("p",{class:"muted small"},"Ta progression reste enregistrée sur ce téléphone."),B("Rester",()=>d.remove(),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>{const n=trapped?2:1;trapped=false;leaving=true;d.remove();history.go(-n);setTimeout(()=>{if(leaving){leaving=false;toast("Pour quitter, ferme l'appli depuis ton téléphone.")}},700)}},"Quitter")));d.addEventListener("click",e=>{if(e.target===d)d.remove()});document.body.append(d)}
 /* Chrome ignore une entrée d'historique créée sans geste de l'utilisateur, puis laisse sortir de l'appli au retour.
    L'entrée « piège » n'est donc créée que pendant un geste (toucher relâché, clic, touche), jamais dans l'événement retour. */
 let trapped=false;
@@ -1319,6 +1319,14 @@ window.addEventListener("click",armTrap);
 window.addEventListener("keydown",armTrap);
 function closeDlg(){const dlg=[...document.querySelectorAll('[aria-modal="true"]')].pop();if(!dlg)return false;if(dlg.classList.contains("quitdlg")){dlg.remove();return true}const c=dlg._close;if(typeof c==="function")c();else dlg.remove();return true}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeDlg())e.preventDefault()});
+/* Fenêtres : le focus entre dans la fenêtre, y reste avec Tab, puis revient où il était à la fermeture. */
+const FOCQ='button:not([disabled]),[href],input:not([disabled]),textarea,select,[tabindex]:not([tabindex="-1"])';
+const topDlg=()=>[...document.querySelectorAll('[aria-modal="true"]')].pop();
+window.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const d=topDlg();if(!d)return;const f=[...d.querySelectorAll(FOCQ)].filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1],cur=document.activeElement;
+ if(!d.contains(cur)){e.preventDefault();(e.shiftKey?z:a).focus()}else if(e.shiftKey&&cur===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}});
+let lastFoc=null;document.addEventListener("focusin",e=>{if(!e.target.closest||!e.target.closest('[aria-modal="true"]'))lastFoc=e.target});
+new MutationObserver(ms=>{for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1&&n.getAttribute("aria-modal")==="true"){n._back=n.contains(document.activeElement)?lastFoc:document.activeElement;requestAnimationFrame(()=>{if(n.isConnected&&!n.contains(document.activeElement)){const f=[...n.querySelectorAll(FOCQ)].find(x=>!x.classList.contains("x"))||n.querySelector(FOCQ);if(f)f.focus()}})}
+ for(const n of m.removedNodes)if(n.nodeType===1&&n._back){const b=n._back;n._back=null;setTimeout(()=>{if(!topDlg()&&b.isConnected&&!document.querySelector("main").contains(document.activeElement)&&document.activeElement===document.body)b.focus({preventScroll:true})},0)}}}).observe(document.body,{childList:true});
 /* Tablette ou ordinateur avec clavier : A-F ou 1-6 pour répondre, flèches pour le verset d'avant / d'après. */
 document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(document.querySelector('[aria-modal="true"],.sheet'))return;
  const k=e.key.toLowerCase(),n="abcdef".indexOf(k)>=0?"abcdef".indexOf(k):"123456".indexOf(k);

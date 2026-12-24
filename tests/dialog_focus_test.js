@@ -1,0 +1,9 @@
+// Fenêtres (quitter, Plus, badge) : le focus y entre, y reste avec Tab, Échap ferme, le focus revient.
+const {chromium,devices}=require('playwright');const URL=process.env.VS_URL||'http://127.0.0.1:8766/index.html';(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1024,height:768}});const pg=await c.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.addInitScript(()=>{localStorage.setItem('verset-school',JSON.stringify({seen:true,name:'M',goal:3,log:[],lv:{},due:{},sess:{a:1,b:1,c:1}}))});await pg.goto(URL);await pg.waitForTimeout(1500);await pg.evaluate(()=>document.querySelectorAll('[class*=splash]').forEach(e=>e.remove()));
+for(const [nm,open] of [['quit','askQuit()'],['plus','S.plusPop=false;plusPop()'],['badge','bQueue.push({t:"Nouveau badge",n:"Test",d:"x",i:"star"});showNextBadge()']]){await pg.evaluate(()=>{home();document.querySelector('main button').focus()});await pg.evaluate(o=>(0,eval)(o),open);await pg.waitForTimeout(nm==='plus'?2200:300);
+ const r=[];r.push(await pg.evaluate(()=>{const d=[...document.querySelectorAll('[aria-modal="true"]')].pop();return d&&d.contains(document.activeElement)}));
+ for(let i=0;i<6;i++){await pg.keyboard.press('Tab');r.push(await pg.evaluate(()=>{const d=[...document.querySelectorAll('[aria-modal="true"]')].pop();return d&&d.contains(document.activeElement)}))}
+ await pg.keyboard.press('Escape');await pg.waitForTimeout(300);const left=await pg.evaluate(()=>document.querySelectorAll('[aria-modal="true"]').length);const foc=await pg.evaluate(()=>document.activeElement.tagName+'.'+document.activeElement.className);
+ if(r.includes(false))errs.push(nm+': focus sorti de la fenêtre');if(left)errs.push(nm+': Échap ne ferme pas');if(!/logo/.test(foc))errs.push(nm+': focus non rendu ('+foc+')')}
+console.log('ERRORS',JSON.stringify(errs));await b.close()})()
