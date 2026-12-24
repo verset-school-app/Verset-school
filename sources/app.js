@@ -292,7 +292,7 @@ async function verseImage(v){const W=1080,H=1350,cv=document.createElement("canv
  try{await document.fonts.ready}catch(e){}
  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,c);g.addColorStop(1,"#10112A");x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle="rgba(255,255,255,.08)";x.beginPath();x.arc(W*.86,H*.12,260,0,7);x.fill();x.beginPath();x.arc(W*.08,H*.92,200,0,7);x.fill();
- const ws=v.txt.split(" "),txt=ws.length>1?"«\u00a0"+ws[0]+" "+ws.slice(1,-1).join(" ")+(ws.length>2?" ":"")+ws[ws.length-1]+"\u00a0»":"«\u00a0"+v.txt+"\u00a0»";let size=74,lines;const serif='"Literata", Georgia, "Times New Roman", serif';
+ const ws=v.txt.split(" "),QO={fr:"«\u00a0",en:"“",es:"«"}[LANG]||"«\u00a0",QC={fr:"\u00a0»",en:"”",es:"»"}[LANG]||"\u00a0»",txt=ws.length>1?QO+ws[0]+" "+ws.slice(1,-1).join(" ")+(ws.length>2?" ":"")+ws[ws.length-1]+QC:QO+v.txt+QC;let size=74,lines;const serif='"Literata", Georgia, "Times New Roman", serif';
  do{x.font="500 "+size+"px "+serif;lines=wrapLines(x,txt,W-180);size-=4}while(lines.length*size*1.42>H-520&&size>34);size+=4;
  x.fillStyle="#fff";x.textBaseline="top";const lh=size*1.42,top=(H-lines.length*lh)/2-60;lines.forEach((l,i)=>x.fillText(l,90,top+i*lh));
  x.font='900 46px "Nunito", Arial, sans-serif';x.fillText(TB(v.ref),90,top+lines.length*lh+50);
@@ -301,8 +301,8 @@ async function verseImage(v){const W=1080,H=1350,cv=document.createElement("canv
  return new Promise(r=>cv.toBlob(r,"image/png"))}
 async function shareVerse(v){try{const b=await verseImage(v),name=("verset-"+v.ref).replace(/[^\wÀ-ÿ-]+/g,"-")+".png",f=new File([b],name,{type:"image/png"});
  track("partage-image","Partage image");
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:v.ref,text:v.ref+" · Verset School"});return}catch(e){if(e&&e.name==="AbortError")return}}
- const u=URL.createObjectURL(b);render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>verse(v)},ic("back")),h("h1",{},"Ton image")),h("img",{src:u,alt:"Image du verset "+v.ref,style:"width:100%;border-radius:22px"}),h("a",{class:"btn block",href:u,download:name,style:"--c:"+colorOf(v)},"Enregistrer l'image"),h("p",{class:"muted small"},"Sur téléphone, tu peux aussi appuyer longuement sur l'image pour l'enregistrer."),B("Retour au verset",()=>verse(v),"ghost block")])}
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:TB(v.ref),text:TB(v.ref)+" · Verset School"});return}catch(e){if(e&&e.name==="AbortError")return}}
+ const u=URL.createObjectURL(b);render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>verse(v)},ic("back")),h("h1",{},"Ton image")),h("img",{src:u,alt:T("Image du verset ")+TB(v.ref),style:"width:100%;border-radius:22px"}),h("a",{class:"btn block",href:u,download:name,style:"--c:"+colorOf(v)},"Enregistrer l'image"),h("p",{class:"muted small"},"Sur téléphone, tu peux aussi appuyer longuement sur l'image pour l'enregistrer."),B("Retour au verset",()=>verse(v),"ghost block")])}
  catch(e){toast("L'image n'a pas pu être créée.")}}
 /* ---------- comprendre le verset dans son contexte ---------- */
 function ctxSec(t,body,cls){return h("div",{class:"cx "+(cls||"")},h("p",{class:"cxh"},t),h("p",{},body))}
