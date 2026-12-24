@@ -336,7 +336,7 @@ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
  h("button",{type:"button",class:"btn ghost sm",style:"justify-self:start",onclick:()=>shareVerse(v)},ic("ext"),"Partager en image"),
  ctxCard(v,c,lv),
  B([ic("play"),"Apprendre · "+METHODS[rec][0]],()=>METHODS[rec][4](v),"block",c),
- srClass()?h("details",{class:"more"},h("summary",{},"Réciter à voix haute"),h("p",{class:"muted small"},"Ferme les yeux ou retourne le téléphone, puis récite : l'appli te dit ce que tu as oublié."),reciteMic(v.txt,c)):null,
+ srClass()?h("details",{class:"more"},h("summary",{},"Réciter à voix haute",S.rec&&S.rec[v.id]?[" · ",T("meilleur")," ",String(S.rec[v.id])," %"]:null),h("p",{class:"muted small"},"Ferme les yeux ou retourne le téléphone, puis récite : l'appli te dit ce que tu as oublié."),reciteMic(v.txt,c,v.id)):null,
  h("details",{class:"more"},h("summary",{},"Choisir une autre méthode"),h("div",{class:"grid2 methods"},METHODS.map(([n,d,i,mc,f],k)=>{const t=h("button",{type:"button",class:"tile",style:"--c:"+mc},k===rec?h("span",{class:"badge"},"Conseillé"):null,h("span",{class:"num"},String(k+1)),h("span",{},h("b",{},n),h("br"),h("small",{},d)));t.onclick=()=>{sfx.tap();f(v)};return t}))),
  del])}
 
@@ -375,9 +375,9 @@ let k=0;every(()=>{k=Math.min(pts,k+1);sc.textContent="+"+k},50);if(goalNow)late
 const exo=(v,step,steps,title,...n)=>render("learn",[fbar(()=>verse(v),step,steps,colorOf(v)),h("p",{class:"kicker",style:"color:"+colorOf(v)},v.ref),h("h2",{class:"prompt"},title),...n],true);
 const self=(v,m)=>h("div",{class:"grid2"},B("À revoir",()=>done(v,false,m),"ghost"),B("Je le savais",()=>done(v,true,m),"",C.ok));
 function hide(v,s){const every=[0,3,2,1][s],p=h("p",{class:"verse"});v.txt.split(" ").forEach((w,k)=>{if(every&&k%every===every-1){const b=h("button",{type:"button",class:"gap","aria-label":"mot caché, toucher pour voir"},w);b.onclick=()=>{b.classList.add("seen");sfx.flip()};p.append(b," ")}else p.append(w+" ")});
-exo(v,s+1,4,["Lis-le à voix haute","Quelques mots ont disparu","La moitié a disparu","Récite tout de mémoire"][s],h("section",{class:"card"},p),h("p",{class:"muted small"},s?"Touche un mot caché pour le voir.":"Prends ton temps. Ensuite, des mots vont s'effacer."),s<3?B("Effacer plus de mots",()=>hide(v,s+1),"block",colorOf(v)):[reciteMic(v.txt,colorOf(v)),self(v,"hide")])}
+exo(v,s+1,4,["Lis-le à voix haute","Quelques mots ont disparu","La moitié a disparu","Récite tout de mémoire"][s],h("section",{class:"card"},p),h("p",{class:"muted small"},s?"Touche un mot caché pour le voir.":"Prends ton temps. Ensuite, des mots vont s'effacer."),s<3?B("Effacer plus de mots",()=>hide(v,s+1),"block",colorOf(v)):[reciteMic(v.txt,colorOf(v),v.id),self(v,"hide")])}
 function initials(v){const p=h("p",{class:"verse"});v.txt.split(" ").forEach(w=>{const b=h("button",{type:"button",class:"ini"},(w.match(/^[^\p{L}\p{N}]*[\p{L}\p{N}]/u)||[w])[0]);b.onclick=()=>{b.textContent=w;sfx.flip()};p.append(b," ")});
-exo(v,1,1,"Récite avec les initiales",h("section",{class:"card"},p),h("p",{class:"muted small"},"Bloqué ? Touche une lettre pour voir le mot."),reciteMic(v.txt,colorOf(v)),self(v,"init"))}
+exo(v,1,1,"Récite avec les initiales",h("section",{class:"card"},p),h("p",{class:"muted small"},"Bloqué ? Touche une lettre pour voir le mot."),reciteMic(v.txt,colorOf(v),v.id),self(v,"init"))}
 const clean=w=>w.replace(/[.,;:!?«»"]/g,"");
 function fill(v){const w=v.txt.split(" ");let c=w.map((_,k)=>k).filter(k=>clean(w[k]).length>3);if(!c.length)c=w.map((_,k)=>k);const holes=shuffle(c).slice(0,Math.min(4,Math.max(2,Math.round(c.length/4)))).sort((a,b)=>a-b);let pos=0,miss=0;const slot={},p=h("p",{class:"verse"});
 w.forEach((x,k)=>{if(holes.includes(k)){slot[k]=h("span",{class:"blank"}," ");p.append(slot[k]," ")}else p.append(x+" ")});
@@ -408,12 +408,12 @@ render("learn",[fbar(()=>verse(v),1,1,col),h("h1",{},"Prier ce verset"),h("secti
 /* Réciter à voix haute : la reconnaissance vocale du téléphone (gratuite, dans le navigateur) compare ce que tu dis au verset. */
 function srClass(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
 function wnorm(w){return String(w).toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
-function wordMatch(target,said){const T=String(target).split(/\s+/).filter(Boolean),tn=T.map(wnorm),sn=String(said).split(/\s+/).map(wnorm).filter(Boolean),n=tn.length,m=sn.length;
+function wordMatch(target,said){const TW=String(target).split(/\s+/).filter(Boolean),tn=TW.map(wnorm),sn=String(said).split(/\s+/).map(wnorm).filter(Boolean),n=tn.length,m=sn.length;
  const L=[];for(let i=0;i<=n;i++)L.push(new Uint16Array(m+1));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=tn[i]&&tn[i]===sn[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
  const ok=tn.map(x=>!x);let i=0,j=0;while(i<n&&j<m){if(tn[i]&&tn[i]===sn[j]){ok[i]=true;i++;j++}else if(!tn[i])i++;else if(L[i+1][j]>=L[i][j+1])i++;else j++}
- const real=tn.filter(Boolean).length;return{T,ok,score:Math.round(tn.filter((x,k)=>x&&ok[k]).length/Math.max(1,real)*100)}}
-function reciteMic(target,c){const SRC=srClass();if(!SRC)return null;let rec=null,txt="";const lab=h("span",{},"Réciter à voix haute"),out=h("div",{class:"stack",style:"gap:6px","aria-live":"polite"});
+ const real=tn.filter(Boolean).length;return{T:TW,ok,score:Math.round(tn.filter((x,k)=>x&&ok[k]).length/Math.max(1,real)*100)}}
+function reciteMic(target,c,vid){const SRC=srClass();if(!SRC)return null;let rec=null,txt="";const lab=h("span",{},"Réciter à voix haute"),out=h("div",{class:"stack",style:"gap:6px","aria-live":"polite"});
  const btn=B([ic("sound"),lab],()=>{if(rec){try{rec.stop()}catch(e){}return}
   try{rec=new SRC();REC=rec}catch(e){out.replaceChildren(h("p",{class:"muted small"},"La reconnaissance vocale n'a pas marché. Réessaie."));return}
   rec.lang={fr:"fr-FR",en:"en-US",es:"es-ES"}[LANG]||"fr-FR";rec.continuous=true;rec.interimResults=true;txt="";stopSpeech();
@@ -421,7 +421,7 @@ function reciteMic(target,c){const SRC=srClass();if(!SRC)return null;let rec=nul
   rec.onresult=e=>{let f="",tmp="";for(const r of e.results){if(r.isFinal)f+=r[0].transcript+" ";else tmp+=r[0].transcript+" "}txt=f+tmp;const p=out.firstChild;if(p)p.textContent=txt.trim()||p.textContent};
   rec.onerror=e=>{const er=e.error;out.replaceChildren(h("p",{class:"muted small"},er==="not-allowed"||er==="service-not-allowed"?"Micro refusé : autorise le micro pour Verset School dans les réglages du téléphone.":er==="no-speech"?"Je n'ai rien entendu. Réessaie un peu plus fort.":er==="network"?"La reconnaissance vocale a besoin d'internet.":"La reconnaissance vocale n'a pas marché. Réessaie."));txt=""};
   rec.onend=()=>{rec=null;REC=null;lab.textContent="Réciter à voix haute";btn.classList.remove("rec");if(!txt.trim())return;const r=wordMatch(target,txt),p=h("p",{class:"verse",style:"font-size:1.02rem"});
-   r.T.forEach((w,k)=>p.append(h("span",{class:r.ok[k]?"wok":"wmiss"},w)," "));S.recite=Math.max(S.recite||0,r.score);save();
+   r.T.forEach((w,k)=>p.append(h("span",{class:r.ok[k]?"wok":"wmiss"},w)," "));S.recite=Math.max(S.recite||0,r.score);if(vid){S.rec=S.rec&&typeof S.rec==="object"?S.rec:{};S.rec[vid]=Math.max(S.rec[vid]||0,r.score)}save();
    out.replaceChildren(h("p",{class:"rscore",style:"--c:"+(r.score>=85?"var(--ok)":r.score>=60?"var(--sunTxt)":"var(--bad)")},h("b",{},r.score+" %"),h("span",{},r.score>=95?"Parfait, tu le connais par cœur !":r.score>=85?"Très bien, presque parfait !":r.score>=60?"Bien parti ! Les mots soulignés t'ont échappé.":"Continue : relis-le, puis réessaie.")),p);
    if(r.score>=85){sfx.win();flyDove()}else sfx.flip()};
   try{rec.start()}catch(e){rec=null;lab.textContent="Réciter à voix haute";btn.classList.remove("rec")}},"block",c||C.grape);
@@ -434,7 +434,7 @@ function jPromise(x){const L=PB.filter(t=>t.id==="ecoute"||t.id==="promesse").fl
 function openJournal(back){journal.back=back||null;journal()}
 function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const J=S.journal,back=journal.back||home;
  const inp=h("textarea",{id:"jtxt",rows:"3",maxlength:"400",autocapitalize:"sentences",placeholder:"Pour qui ou pour quoi veux-tu prier ?"}),msg=h("p",{class:"muted small","aria-live":"polite"});
- const fmt=t=>new Date(t).toLocaleDateString(LOCALE,{day:"numeric",month:"long"}),open=J.filter(x=>!x.a),ans=J.filter(x=>x.a).sort((a,b)=>b.a-a.a);
+ const fmt=t=>new Date(t).toLocaleDateString(LOCALE,{day:"numeric",month:"long"}),open=J.filter(x=>!x.a).sort((a,b)=>(a.pd===day())-(b.pd===day())),ans=J.filter(x=>x.a).sort((a,b)=>b.a-a.a);
  const row=x=>{let sure=false;const del=h("button",{type:"button",class:"link"},"Effacer");del.onclick=()=>{if(!sure){sure=true;del.textContent="Toucher encore pour effacer";return}S.journal=S.journal.filter(y=>y.id!==x.id);save();journal()};
   const edit=h("button",{type:"button",class:"link"},"Modifier");edit.onclick=()=>{const ta=h("textarea",{rows:"3",maxlength:"400",autocapitalize:"sentences","aria-label":"Modifier ce sujet"});ta.value=x.t;const card=edit.closest(".jcard");card.replaceChildren(ta,h("div",{class:"row",style:"gap:8px"},B("Enregistrer",()=>{const v=ta.value.trim();if(v.length>=2){x.t=v.slice(0,400);save()}journal()},"sm",C.rose),B("Annuler",journal,"sm ghost")));ta.focus()};
   const tell=()=>{const txt="🙏 "+x.t+"\n✨ Dieu a répondu"+(x.r?" : "+x.r:" !")+"\n— Verset School";if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt,cout)},cout=h("p",{class:"small muted",style:"margin:0","aria-live":"polite"});
@@ -451,7 +451,8 @@ function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const
   ans.length?h("section",{class:"card jsum",style:"--c:var(--mint)"},ic("heart"),h("div",{},h("b",{},String(ans.length)),h("span",{},ans.length>1?" prières exaucées notées":" prière exaucée notée"))):null,
   h("section",{class:"card"},h("label",{},"Nouveau sujet de prière",inp),B([ic("plus"),"Ajouter à mon journal"],()=>{const t=inp.value.trim();if(t.length<2){msg.textContent="Écris quelques mots.";inp.focus();return}J.unshift({id:"j"+Date.now(),t:t.slice(0,400),d:Date.now(),n:0});save();sfx.ok();journal()},"block",C.rose),msg),
   h("h2",{},"Je prie pour…"),open.length?open.map(row):h("p",{class:"muted"},"Aucun sujet pour l'instant. Ajoute le premier ci-dessus."),
-  ans.length?[h("h2",{},"Dieu a répondu"),ans.map(row)]:null])}
+  ans.length?[h("h2",{},"Dieu a répondu"),ans.map(row)]:null,
+  J.length?(()=>{const o=h("p",{class:"small muted","aria-live":"polite"});return h("div",{class:"stack",style:"gap:6px;margin-top:8px"},h("button",{type:"button",class:"link",style:"justify-self:start",onclick:()=>{const L=[T("Mon journal de prière")+" — Verset School",""];if(open.length){L.push(T("Je prie pour…"));open.forEach(x=>L.push("• "+x.t))}if(ans.length){L.push("",T("Dieu a répondu"));ans.forEach(x=>L.push("✓ "+x.t+" ("+fmt(x.a)+")"+(x.r?" — "+x.r:"")))}copy(L.join("\n"),o)}},"Copier tout mon journal"),o)})():null])}
 function journalItem(back){const J=Array.isArray(S.journal)?S.journal:[],o=J.filter(x=>!x.a).length,a=J.filter(x=>x.a).length;
  return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();openJournal(back)}},h("span",{class:"sq",style:"background:var(--rose)"},ic("pen")),h("span",{class:"grow"},h("b",{},"Mon journal de prière"),h("small",{},J.length?[String(o),o>1?" sujets en cours":" sujet en cours"," · ",String(a),a>1?" exaucées":" exaucée"]:"Note tes prières et ce que Dieu fait")),ic("back","rot"))}
 
@@ -469,7 +470,7 @@ function mystEmoji(M){return M.tries.map(t=>t===mystToday().v.ref?"🟩":"🟥")
 function mystery(){SESSION=false;played("myst");const {v,opts}=mystToday(),M=mystState(),fin=M.ok||M.tries.length>=3,out=h("div",{"aria-live":"polite"});
  const clue=M.tries.length>=1&&!M.ok?h("p",{class:"chip",style:"color:var(--sky)"},ic("bulb"),testOf(v.ref)==="AT"?"Indice : Ancien Testament":"Indice : Nouveau Testament"):null;
  const clue2=M.tries.length>=2&&!M.ok?h("p",{class:"chip",style:"color:var(--sky)"},ic("bulb"),"Indice : thème ",v.th):null;
- const pick1=ref=>{if(mystDone())return;M.tries.push(ref);if(ref===v.ref){M.ok=true;const pts=[0,6,4,2][M.tries.length]||1;reward(pts);const mz=S.mystz||{};S.mystz={n:mz.last===day(-1)?(mz.n||0)+1:1,last:day()};sfx.win();flyDove()}else{sfx.bad&&sfx.bad();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}save();mystery()};
+ const pick1=ref=>{if(mystDone())return;M.tries.push(ref);if(ref===v.ref){M.ok=true;const pts=[0,6,4,2][M.tries.length]||1;reward(pts);const mz=S.mystz||{};S.mystz={n:mz.last===day(-1)?(mz.n||0)+1:1,last:day()};S.mysth=(Array.isArray(S.mysth)?S.mysth:[]).concat(day()).slice(-60);sfx.win();flyDove()}else{sfx.bad&&sfx.bad();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}save();mystery()};
  const optBtns=opts.map(o=>{const tried=M.tries.includes(o),good=fin&&o===v.ref;const b=h("button",{type:"button",class:"opt"+(tried&&o!==v.ref?" wrong":"")+(good?" right":""),disabled:fin||tried?"":null,onclick:()=>pick1(o)},h("span",{},TB(o)));return b});
  const share=()=>{const txt="🕊️ Verset mystère n°"+(dayIndex()-MYST0)+" · "+new Date().toLocaleDateString(LOCALE,{day:"numeric",month:"long"})+"\n"+mystEmoji(M)+" "+(M.ok?"Trouvé !":"Pas trouvé cette fois")+"\nEt toi, tu le trouves ?\n"+location.href.split("#")[0]+"#mystere";
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt,out)};
@@ -490,6 +491,7 @@ function growth(){const d7=[...Array(7)].map((_,k)=>day(k-6)),p7=[...Array(7)].m
  return h("section",{class:"card growth"},h("h2",{},"Ta croissance cette semaine"),
   h("div",{class:"gstats"},[[L7.length,"exercices",C.grape,"star"],[vers,"versets travaillés",C.sky,"book"],[pd,"jours de prière",C.rose,"drop"],[jn,"prières exaucées",C.mint,"heart"]].map(([n,l,c,i])=>h("div",{class:"gst",style:"--c:"+c},ic(i),h("b",{},String(n)),h("small",{},l)))),
   Lp.length&&diff?h("p",{class:"small",style:"margin:0;font-weight:800;color:"+(diff>0?"var(--ok)":"var(--muted)")},(diff>0?"+":"")+diff," exercices par rapport à la semaine dernière"):null,
+  (()=>{const m=(Array.isArray(S.mysth)?S.mysth:[]).filter(x=>d7.includes(x)).length;return !m?null:m===1?h("p",{class:"small",style:"margin:0"},"Verset mystère trouvé une fois cette semaine"):h("p",{class:"small",style:"margin:0"},"Verset mystère trouvé ",h("b",{},String(m))," fois cette semaine")})(),
   tv?h("p",{class:"small",style:"margin:0"},"Ton verset de la semaine : ",h("button",{type:"button",class:"link",style:"font-weight:800",onclick:()=>verse(tv)},TB(tv.ref))):null,
   h("p",{class:"muted small",style:"margin:0"},msg))}
 function growthLine(){const wd=new Date().getDay();if(wd!==0&&wd!==1)return null;return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();me("bilan")}},h("span",{class:"sq",style:"background:var(--grape)"},ic("chart")),h("span",{class:"grow"},h("b",{},"Ton bilan de la semaine est prêt"),h("small",{},"Vois ce qui a grandi en 7 jours")),ic("back","rot"))}
