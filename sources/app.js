@@ -241,7 +241,7 @@ function sayVerse(v,rate=1){stopSpeech();if(!voiced(v)){ttsSay(v,rate);return}co
 function listen(v,rate=1){return B([ic("sound"),rate<1?"Lentement":"Écouter"],()=>sayVerse(v,rate),"ghost sm")}
 const METHODS=[["Lire et cacher","Les mots s'effacent peu à peu","eye",C.grape,v=>hide(v,0)],["Premières lettres","Récite avec les initiales","type",C.sky,v=>initials(v)],["Compléter","Replace les mots manquants","puzzle",C.mint,v=>fill(v)],["Remettre en ordre","Reconstruis la phrase","list",C.coral,v=>order(v)],["Écrire de mémoire","Le défi ultime","pen",C.rose,v=>write(v)]];
 /* ---------- badges, niveaux et explications ---------- */
-function badges(){const m=mastered();return [["Premier pas","1 exercice","check",S.log.length>0],["En feu","3 jours de suite","flame",streak()>=3],["Fidèle","7 jours de pratique","heart",days()>=7],["Gravé","1 verset maîtrisé","pen",m>=1],["Trésor","10 versets maîtrisés","star",m>=10],["Érudit","8/10 à un quiz","bulb",Object.values(S.quiz).some(x=>x>=8)],["Cœur à cœur","Prier un verset","drop",S.prayed>0],["Curieux","10 découvertes","search",Object.keys(S.facts).length>=10],["Explorateur","Essayer 5 jeux","game",Object.keys(S.played).length>=5],["Ensemble","Rejoindre un groupe","church",!!S.group],["Priant","Lire le guide de la prière","drop",pgRead()>=GUIDE.length],["Fidèle en prière","60 min de prière guidée","timer",(S.ptime||0)>=60],["Mémoire d'or","Finir une famille au Memory","cards",Object.keys(THEMES).some(t=>famSeries(t).length&&(S.mem||{})[t]>=famSeries(t).length)]]}
+function badges(){const m=mastered();return [["Premier pas","1 exercice","check",S.log.length>0],["En feu","3 jours de suite","flame",streak()>=3],["Fidèle","7 jours de pratique","heart",days()>=7],["Gravé","1 verset maîtrisé","pen",m>=1],["Trésor","10 versets maîtrisés","star",m>=10],["Érudit","8/10 à un quiz","bulb",Object.values(S.quiz).some(x=>x>=8)],["Cœur à cœur","Prier un verset","drop",S.prayed>0],["Curieux","10 découvertes","search",Object.keys(S.facts).length>=10],["Explorateur","Essayer 5 jeux","game",Object.keys(S.played).length>=5],["Ensemble","Rejoindre un groupe","church",!!S.group],["Priant","Lire le guide de la prière","drop",pgRead()>=GUIDE.length],["Fidèle en prière","60 min de prière guidée","timer",(S.ptime||0)>=60],["Témoin","Noter une prière exaucée","heart",(Array.isArray(S.journal)?S.journal:[]).some(x=>x.a)],["Détective","Verset mystère trouvé 3 jours de suite","search",!!(S.mystz&&S.mystz.n>=3)],["Par cœur","Réciter un verset à voix haute à 95 %","sound",(S.recite||0)>=95],["Mémoire d'or","Finir une famille au Memory","cards",Object.keys(THEMES).some(t=>famSeries(t).length&&(S.mem||{})[t]>=famSeries(t).length)]]}
 let bTimer=null;const bQueue=[];
 function checkBadges(){if(typeof S==="undefined")return;let got;try{got=badges().filter(b=>b[3])}catch(e){return}
  const lv=level();
@@ -334,6 +334,7 @@ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
  h("button",{type:"button",class:"btn ghost sm",style:"justify-self:start",onclick:()=>shareVerse(v)},ic("ext"),"Partager en image"),
  ctxCard(v,c,lv),
  B([ic("play"),"Apprendre · "+METHODS[rec][0]],()=>METHODS[rec][4](v),"block",c),
+ srClass()?h("details",{class:"more"},h("summary",{},"Réciter à voix haute"),h("p",{class:"muted small"},"Ferme les yeux ou retourne le téléphone, puis récite : l'appli te dit ce que tu as oublié."),reciteMic(v.txt,c)):null,
  h("details",{class:"more"},h("summary",{},"Choisir une autre méthode"),h("div",{class:"grid2 methods"},METHODS.map(([n,d,i,mc,f],k)=>{const t=h("button",{type:"button",class:"tile",style:"--c:"+mc},k===rec?h("span",{class:"badge"},"Conseillé"):null,h("span",{class:"num"},String(k+1)),h("span",{},h("b",{},n),h("br"),h("small",{},d)));t.onclick=()=>{sfx.tap();f(v)};return t}))),
  del])}
 
@@ -460,7 +461,7 @@ function mystery(){SESSION=false;played("myst");const {v,opts}=mystToday(),M=mys
  const clue2=M.tries.length>=2&&!M.ok?h("p",{class:"chip",style:"color:var(--sky)"},ic("bulb"),"Indice : thème ",v.th):null;
  const pick1=ref=>{if(mystDone())return;M.tries.push(ref);if(ref===v.ref){M.ok=true;const pts=[0,6,4,2][M.tries.length]||1;reward(pts);const mz=S.mystz||{};S.mystz={n:mz.last===day(-1)?(mz.n||0)+1:1,last:day()};sfx.win();flyDove()}else{sfx.bad&&sfx.bad();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}save();mystery()};
  const optBtns=opts.map(o=>{const tried=M.tries.includes(o),good=fin&&o===v.ref;const b=h("button",{type:"button",class:"opt"+(tried&&o!==v.ref?" wrong":"")+(good?" right":""),disabled:fin||tried?"":null,onclick:()=>pick1(o)},h("span",{},TB(o)));return b});
- const share=()=>{const txt="🕊️ Verset mystère du jour · "+new Date().toLocaleDateString(LOCALE,{day:"numeric",month:"long"})+"\n"+mystEmoji(M)+" "+(M.ok?"Trouvé !":"Pas trouvé cette fois")+"\nEt toi, tu le trouves ?\n"+location.href.split("#")[0];
+ const share=()=>{const txt="🕊️ Verset mystère du jour · "+new Date().toLocaleDateString(LOCALE,{day:"numeric",month:"long"})+"\n"+mystEmoji(M)+" "+(M.ok?"Trouvé !":"Pas trouvé cette fois")+"\nEt toi, tu le trouves ?\n"+location.href.split("#")[0]+"#mystere";
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt,out)};
  const mz=S.mystz&&(S.mystz.last===day()||S.mystz.last===day(-1))?S.mystz.n:0;
  render("games",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>games()},ic("back")),h("h1",{},"Verset mystère du jour")),
@@ -1318,9 +1319,9 @@ function splash(){
  tm2=setTimeout(close,DUR);
 }
 /* Lien de duel, de groupe ou d'ami ouvert alors que l'appli est déjà ouverte : on l'applique. */
-window.addEventListener("hashchange",()=>{if(/^#(duel|live|groupe|ami)-/.test(location.hash))location.reload()});
+window.addEventListener("hashchange",()=>{if(/^#(duel|live|groupe|ami)-/.test(location.hash))location.reload();else if(location.hash==="#mystere")mystery()});
 const hm=(location.hash||"").match(/^#duel-([A-Z0-9]{4})-(\d{1,2})(?:-([a-z0-9]{2,3}(?:\.\d{1,2})?))?$/);
 const lm=(location.hash||"").match(/^#live-([A-Z0-9]{4})$/);
 const gm=(location.hash||"").match(/^#groupe-([A-Z0-9]{4})(?:-([A-Za-z0-9%._~'()!*-]{1,400}))?$/);
 const am=(location.hash||"").match(/^#ami-([A-Z0-9]{6})$/);
-applyLook();splash();if(ONLINE&&S.on&&S.on.code)oLiveStart();if(am&&ONLINE){if(!S.seen){S.seen=true;save()}friendsHome(am[1])}else if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else S.seen||S.log.length?home():welcome(0);
+applyLook();splash();if(ONLINE&&S.on&&S.on.code)oLiveStart();if(am&&ONLINE){if(!S.seen){S.seen=true;save()}friendsHome(am[1])}else if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else if(location.hash==="#mystere"){if(!S.seen){S.seen=true;save()}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}mystery()}else S.seen||S.log.length?home():welcome(0);
