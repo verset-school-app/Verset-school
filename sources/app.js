@@ -118,6 +118,7 @@ const TABS=[["home","Accueil","home",C.grape,()=>home()],["learn","Apprendre","b
 let tab="home";
 let REC=null;
 function render(t,nodes,focus=false){if(REC){const r=REC;REC=null;try{r.onresult=r.onend=r.onerror=null;r.abort?r.abort():r.stop()}catch(e){}}if(LP){const p=LP;LP=null;p.stop()}stopSpeech();if(PAD.keep)PAD.keep=false;else padStop();clearTimers();document.querySelectorAll(".sheet,.toast").forEach(x=>x.remove());tab=t||tab;document.body.classList.toggle("focus",focus);$app.replaceChildren(...nodes.flat(9).filter(Boolean));
+if(!$app.querySelector("h1")){const src=$app.querySelector(".vhero p:not(.verse)")||$app.querySelector(".hero .kicker")||$app.querySelector(".top .kicker")||$app.querySelector(".kicker")||$app.querySelector("h2");const tl=(src&&src.textContent.trim())||((TABS.find(x=>x[0]===tab)||[])[1])||"Verset School";$app.prepend(h("h1",{class:"sr-only"},tl))}
 $nav.replaceChildren(...TABS.map(([id,label,icn,c,f])=>{const b=h("button",{type:"button",style:"--c:"+c,"aria-current":id===tab?"page":null,onclick:()=>{sfx.tap();f()}},ic(icn),label);return b}));
 if(!reduce&&$app.animate)$app.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});window.scrollTo(0,0);
 requestAnimationFrame(()=>{const t1=$app.querySelector("h1");const x=tab!=="home"&&t1&&t1.textContent.trim();document.title=x&&x!=="Verset School"?x.slice(0,40)+" · Verset School":"Verset School"})}
