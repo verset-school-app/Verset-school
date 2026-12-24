@@ -474,7 +474,7 @@ function journalLine(){const o=(Array.isArray(S.journal)?S.journal:[]).filter(x=
  return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();openJournal(home)}},h("span",{class:"sq",style:"background:var(--rose)"},ic("pen")),h("span",{class:"grow"},h("b",{},"Prier pour mes sujets"),h("small",{},String(n),n>1?" sujets t'attendent dans ton journal":" sujet t'attend dans ton journal")),ic("back","rot"))}
 /* Verset mystère du jour : le même pour tout le monde, 3 essais, à partager. */
 function mystRand(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function mystToday(){const pool=VERSES.filter(v=>!v.ex&&v.txt.split(" ").length<=40),r=mystRand(dayIndex()*31+7),v=pool[Math.floor(r()*pool.length)];
+function mystToday(){const mx=S.kids?18:40,pool=VERSES.filter(v=>!v.ex&&(v.fw||v.txt.split(" ").length)<=mx),r=mystRand(dayIndex()*31+(S.kids?11:7)),v=pool[Math.floor(r()*pool.length)];
  const others=VERSES.filter(x=>bookOf(x.ref)!==bookOf(v.ref)),opts=[v.ref];while(opts.length<6&&others.length){const x=others[Math.floor(r()*others.length)].ref;if(!opts.includes(x))opts.push(x)}
  for(let i=opts.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}return{v,opts}}
 const MYST0=(()=>{const d=new Date(2026,11,24);return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)-1})();
@@ -494,7 +494,7 @@ function mystery(){SESSION=false;played("myst");const {v,opts}=mystToday(),M=mys
   h("section",{class:"hero",style:"--c:var(--sky)"},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"verse"},"« "+v.txt+" »"),fin?h("p",{style:"font-weight:900"},TB(v.ref)):h("p",{class:"kicker"},"Essai ",String(Math.min(3,M.tries.length+1)),"/3")),
   clue,clue2,h("div",{class:"opts"},optBtns),
   fin?h("section",{class:"card",style:"text-align:center"},h("p",{class:"myemo","aria-hidden":"true"},mystEmoji(M)),h("h2",{},M.ok?(M.tries.length===1?"Du premier coup, bravo !":"Trouvé, bravo !"):"Pas cette fois…"),mz>1?h("p",{class:"chip",style:"color:var(--coral);justify-self:center"},ic("flame"),String(mz)," jours de suite"):null,h("p",{class:"muted small"},"Un nouveau verset mystère t'attend demain.",(()=>{const t=new Date();t.setHours(24,0,0,0);const m=Math.max(1,Math.round((t-Date.now())/6e4));return m>=60?[" (",String(Math.floor(m/60))," h)"]:[" (",String(m)," min)"]})()),
-   B("Défier mes amis",share,"block",C.sky),B("Lire et apprendre ce verset",()=>verse(v),"ghost block"),out):null])}
+   B("Défier mes amis",share,"block",C.sky),B("Lire et apprendre ce verset",()=>verse(v),"ghost block"),out):null]);if(M.tries.length){const f=fin?document.querySelector("main .card h2"):document.querySelector("main .opt:not([disabled])");if(f){if(fin)f.tabIndex=-1;f.focus({preventScroll:!fin})}}}
 function mystLine(){if(mystDone())return null;return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();mystery()}},h("span",{class:"sq",style:"background:var(--sky)"},ic("search")),h("span",{class:"grow"},h("b",{},"Verset mystère du jour"),h("small",{},"Trouve d'où il vient en 3 essais")),ic("back","rot"))}
 
 /* Bilan de la semaine : ce qui grandit, comparé à la semaine dernière. */
