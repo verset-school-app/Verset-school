@@ -434,10 +434,12 @@ function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const
  const inp=h("textarea",{id:"jtxt",rows:"3",maxlength:"400",autocapitalize:"sentences",placeholder:"Pour qui ou pour quoi veux-tu prier ?"}),msg=h("p",{class:"muted small","aria-live":"polite"});
  const fmt=t=>new Date(t).toLocaleDateString(LOCALE,{day:"numeric",month:"long"}),open=J.filter(x=>!x.a),ans=J.filter(x=>x.a).sort((a,b)=>b.a-a.a);
  const row=x=>{let sure=false;const del=h("button",{type:"button",class:"link"},"Effacer");del.onclick=()=>{if(!sure){sure=true;del.textContent="Toucher encore pour effacer";return}S.journal=S.journal.filter(y=>y.id!==x.id);save();journal()};
+  const edit=h("button",{type:"button",class:"link"},"Modifier");edit.onclick=()=>{const ta=h("textarea",{rows:"3",maxlength:"400",autocapitalize:"sentences","aria-label":"Modifier ce sujet"});ta.value=x.t;const card=edit.closest(".jcard");card.replaceChildren(ta,h("div",{class:"row",style:"gap:8px"},B("Enregistrer",()=>{const v=ta.value.trim();if(v.length>=2){x.t=v.slice(0,400);save()}journal()},"sm",C.rose),B("Annuler",journal,"sm ghost")));ta.focus()};
+  const tell=()=>{const txt="🙏 "+x.t+"\n✨ Dieu a répondu"+(x.r?" : "+x.r:" !")+"\n— Verset School";if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt,cout)},cout=h("p",{class:"small muted",style:"margin:0","aria-live":"polite"});
   return h("section",{class:"card jcard"+(x.a?" ans":"")},h("p",{class:"jt"},x.t),
    h("p",{class:"muted small",style:"margin:0"},x.a?["Dieu a répondu · ",fmt(x.a)]:["Depuis le ",fmt(x.d),x.n?[" · prié ",String(x.n),x.n>1?" fois":" fois"]:null]),
    x.a&&x.r?h("p",{class:"small jr"},"« "+x.r+" »"):null,
-   x.a?h("div",{class:"row"},del):h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;align-items:center"},x.pd===day()?h("span",{class:"chip",style:"color:var(--mint)"},ic("check"),"Prié aujourd'hui"):B([ic("drop"),"J'ai prié"],()=>{x.n=(x.n||0)+1;x.l=Date.now();x.pd=day();S.prayed++;markPray();markPray();save();sfx.ok();toast("Amen. Continue de lui faire confiance.");journal()},"sm ghost"),B([ic("check"),"Dieu a répondu"],()=>answer(x),"sm",C.ok),del))};
+   x.a?h("div",{class:"row",style:"gap:12px;flex-wrap:wrap;align-items:center"},B([ic("ext"),"Partager ce témoignage"],tell,"sm ghost"),del,cout):h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;align-items:center"},x.pd===day()?h("span",{class:"chip",style:"color:var(--mint)"},ic("check"),"Prié aujourd'hui"):B([ic("drop"),"J'ai prié"],()=>{x.n=(x.n||0)+1;x.l=Date.now();x.pd=day();S.prayed++;markPray();markPray();save();sfx.ok();toast("Amen. Continue de lui faire confiance.");journal()},"sm ghost"),B([ic("check"),"Dieu a répondu"],()=>answer(x),"sm",C.ok),edit,del))};
  const answer=x=>{const t=h("textarea",{id:"jans",rows:"3",maxlength:"300",autocapitalize:"sentences",placeholder:"Comment ? (facultatif)"});
   render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:journal},ic("back")),h("h1",{},"Dieu a répondu !")),h("section",{class:"card"},h("p",{class:"jt"},x.t),h("label",{},"Raconte en quelques mots ce qu'il a fait",t)),
    B([ic("heart"),"Garder ce témoignage"],()=>{x.a=Date.now();x.r=t.value.trim().slice(0,300);save();sfx.win();flyDove();popWord("Gloire à Dieu !",C.mint);later(journal,900)},"block",C.mint),B("Annuler",journal,"ghost block")])};
@@ -1292,9 +1294,9 @@ window.addEventListener("click",armTrap);
 window.addEventListener("keydown",armTrap);
 function closeDlg(){const dlg=[...document.querySelectorAll('[aria-modal="true"]')].pop();if(!dlg)return false;if(dlg.classList.contains("quitdlg")){dlg.remove();return true}const c=dlg._close;if(typeof c==="function")c();else dlg.remove();return true}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeDlg())e.preventDefault()});
-/* Tablette ou ordinateur avec clavier : A-D ou 1-4 pour répondre, flèches pour le verset d'avant / d'après. */
+/* Tablette ou ordinateur avec clavier : A-F ou 1-6 pour répondre, flèches pour le verset d'avant / d'après. */
 document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(document.querySelector('[aria-modal="true"],.sheet'))return;
- const k=e.key.toLowerCase(),n="abcd".indexOf(k)>=0?"abcd".indexOf(k):"1234".indexOf(k);
+ const k=e.key.toLowerCase(),n="abcdef".indexOf(k)>=0?"abcdef".indexOf(k):"123456".indexOf(k);
  if(n>=0&&k.length===1){const o=[...document.querySelectorAll("main .opts .opt")][n];if(o&&!o.disabled){e.preventDefault();o.click()}return}
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const d=e.key==="ArrowRight";const b=document.querySelector("main .vnav."+(d?"next":"prev"))||[...document.querySelectorAll("main .lnav")][d?1:0];if(b){e.preventDefault();b.click()}}});
 /* Retour du téléphone : ferme d'abord une fenêtre ouverte, puis revient à l'écran précédent (comme la flèche ‹ en haut), sinon à l'accueil. */
