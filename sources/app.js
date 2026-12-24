@@ -1319,7 +1319,7 @@ window.addEventListener("pointerup",armTrap,{passive:true});
 window.addEventListener("click",armTrap);
 window.addEventListener("keydown",armTrap);
 function closeDlg(){const dlg=[...document.querySelectorAll('[aria-modal="true"]')].pop();if(!dlg)return false;if(dlg.classList.contains("quitdlg")){dlg.remove();return true}const c=dlg._close;if(typeof c==="function")c();else dlg.remove();return true}
-window.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeDlg())e.preventDefault()});
+window.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(closeDlg()){e.preventDefault();return}const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))){t.blur();return}if(document.querySelector(".sheet,.splash,[class*=splash]"))return;const bk=document.querySelector("main .top > button:first-child:not(.logo)")||document.querySelector("main .fbar > .x");if(bk){e.preventDefault();bk.click()}});
 /* Fenêtres : le focus entre dans la fenêtre, y reste avec Tab, puis revient où il était à la fermeture. */
 const FOCQ='button:not([disabled]),[href],input:not([disabled]),textarea,select,[tabindex]:not([tabindex="-1"])';
 const topDlg=()=>[...document.querySelectorAll('[aria-modal="true"]')].pop();
@@ -1336,7 +1336,7 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.meta
 /* Retour du téléphone : ferme d'abord une fenêtre ouverte, puis revient à l'écran précédent (comme la flèche ‹ en haut), sinon à l'accueil. */
 window.addEventListener("popstate",()=>{if(leaving)return;trapped=false;
  if(closeDlg())return;
- const bk=!SESSION&&document.querySelector("main .top > button:first-child:not(.logo)");if(bk){bk.click();return}
+ const bk=!SESSION&&(document.querySelector("main .top > button:first-child:not(.logo)")||document.querySelector("main .fbar > .x"));if(bk){bk.click();return}
  if(tab!=="home"||SESSION){SESSION=false;home();return}askQuit()});
 /* Écran d'accueil animé d'environ 10 s, avec un « Le savais-tu ? » ; il ne se ferme pas au toucher */
 function splash(){
