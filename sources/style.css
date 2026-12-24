@@ -499,3 +499,6 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 .gst b{font-size:1.3rem;line-height:1}.gst small{color:var(--muted);font-weight:700;line-height:1.2}
 .myemo{font-size:1.8rem;letter-spacing:4px;margin:0}
 @media (min-width:700px){.gstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.jprom{border-top:1px dashed var(--line,#0002);padding-top:6px}
+.jprom>summary{cursor:pointer;font-weight:800;font-size:.9rem;color:var(--grapeTxt);display:flex;align-items:center;gap:6px;min-height:36px}
+.jprom>summary svg{width:18px;height:18px}

@@ -429,6 +429,8 @@ function reciteMic(target,c){const SRC=srClass();if(!SRC)return null;let rec=nul
 
 /* Journal de prière : sujets, « j'ai prié », puis « Dieu a répondu ». Tout reste sur le téléphone. */
 function markPray(){S.pdays=Array.isArray(S.pdays)?S.pdays:[];if(!S.pdays.includes(day()))S.pdays.push(day());S.pdays=S.pdays.slice(-120)}
+function jPromise(x){const L=PB.filter(t=>t.id==="ecoute"||t.id==="promesse").flatMap(t=>t.v).filter(v=>PBV[v.r]);if(!L.length)return null;let hs=0;for(const ch of String(x.id))hs=hs*31+ch.charCodeAt(0)>>>0;const v=L[hs%L.length];
+ return h("details",{class:"jprom"},h("summary",{},ic("book"),"Une promesse pour prier"),h("p",{class:"verse",style:"font-size:1rem;margin:6px 0 0"},"« "+PBV[v.r]+" »"),h("p",{class:"small",style:"margin:4px 0 0;font-weight:800"},TB(v.r)),v.h?h("p",{class:"muted small",style:"margin:4px 0 0"},v.h):null)}
 function openJournal(back){journal.back=back||null;journal()}
 function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const J=S.journal,back=journal.back||home;
  const inp=h("textarea",{id:"jtxt",rows:"3",maxlength:"400",autocapitalize:"sentences",placeholder:"Pour qui ou pour quoi veux-tu prier ?"}),msg=h("p",{class:"muted small","aria-live":"polite"});
@@ -439,6 +441,7 @@ function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const
   return h("section",{class:"card jcard"+(x.a?" ans":"")},h("p",{class:"jt"},x.t),
    h("p",{class:"muted small",style:"margin:0"},x.a?["Dieu a répondu · ",fmt(x.a)]:["Depuis le ",fmt(x.d),x.n?[" · prié ",String(x.n),x.n>1?" fois":" fois"]:null]),
    x.a&&x.r?h("p",{class:"small jr"},"« "+x.r+" »"):null,
+   x.a?null:jPromise(x),
    x.a?h("div",{class:"row",style:"gap:12px;flex-wrap:wrap;align-items:center"},B([ic("ext"),"Partager ce témoignage"],tell,"sm ghost"),del,cout):h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;align-items:center"},x.pd===day()?h("span",{class:"chip",style:"color:var(--mint)"},ic("check"),"Prié aujourd'hui"):B([ic("drop"),"J'ai prié"],()=>{x.n=(x.n||0)+1;x.l=Date.now();x.pd=day();S.prayed++;markPray();markPray();save();sfx.ok();toast("Amen. Continue de lui faire confiance.");journal()},"sm ghost"),B([ic("check"),"Dieu a répondu"],()=>answer(x),"sm",C.ok),edit,del))};
  const answer=x=>{const t=h("textarea",{id:"jans",rows:"3",maxlength:"300",autocapitalize:"sentences",placeholder:"Comment ? (facultatif)"});
   render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:journal},ic("back")),h("h1",{},"Dieu a répondu !")),h("section",{class:"card"},h("p",{class:"jt"},x.t),h("label",{},"Raconte en quelques mots ce qu'il a fait",t)),
@@ -459,6 +462,7 @@ function mystRand(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=M
 function mystToday(){const pool=VERSES.filter(v=>!v.ex&&v.txt.split(" ").length<=40),r=mystRand(dayIndex()*31+7),v=pool[Math.floor(r()*pool.length)];
  const others=VERSES.filter(x=>bookOf(x.ref)!==bookOf(v.ref)),opts=[v.ref];while(opts.length<6&&others.length){const x=others[Math.floor(r()*others.length)].ref;if(!opts.includes(x))opts.push(x)}
  for(let i=opts.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}return{v,opts}}
+const MYST0=(()=>{const d=new Date(2026,11,24);return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)-1})();
 function mystState(){const d=day();if(!S.myst||S.myst.d!==d)S.myst={d,tries:[],ok:false};return S.myst}
 function mystDone(){const M=S.myst;return !!(M&&M.d===day()&&(M.ok||M.tries.length>=3))}
 function mystEmoji(M){return M.tries.map(t=>t===mystToday().v.ref?"🟩":"🟥").join("")+"⬜".repeat(Math.max(0,3-M.tries.length))}
@@ -467,7 +471,7 @@ function mystery(){SESSION=false;played("myst");const {v,opts}=mystToday(),M=mys
  const clue2=M.tries.length>=2&&!M.ok?h("p",{class:"chip",style:"color:var(--sky)"},ic("bulb"),"Indice : thème ",v.th):null;
  const pick1=ref=>{if(mystDone())return;M.tries.push(ref);if(ref===v.ref){M.ok=true;const pts=[0,6,4,2][M.tries.length]||1;reward(pts);const mz=S.mystz||{};S.mystz={n:mz.last===day(-1)?(mz.n||0)+1:1,last:day()};sfx.win();flyDove()}else{sfx.bad&&sfx.bad();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}save();mystery()};
  const optBtns=opts.map(o=>{const tried=M.tries.includes(o),good=fin&&o===v.ref;const b=h("button",{type:"button",class:"opt"+(tried&&o!==v.ref?" wrong":"")+(good?" right":""),disabled:fin||tried?"":null,onclick:()=>pick1(o)},h("span",{},TB(o)));return b});
- const share=()=>{const txt="🕊️ Verset mystère du jour · "+new Date().toLocaleDateString(LOCALE,{day:"numeric",month:"long"})+"\n"+mystEmoji(M)+" "+(M.ok?"Trouvé !":"Pas trouvé cette fois")+"\nEt toi, tu le trouves ?\n"+location.href.split("#")[0]+"#mystere";
+ const share=()=>{const txt="🕊️ Verset mystère n°"+(dayIndex()-MYST0)+" · "+new Date().toLocaleDateString(LOCALE,{day:"numeric",month:"long"})+"\n"+mystEmoji(M)+" "+(M.ok?"Trouvé !":"Pas trouvé cette fois")+"\nEt toi, tu le trouves ?\n"+location.href.split("#")[0]+"#mystere";
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt,out)};
  const mz=S.mystz&&(S.mystz.last===day()||S.mystz.last===day(-1))?S.mystz.n:0;
  render("games",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>games()},ic("back")),h("h1",{},"Verset mystère du jour")),
@@ -486,7 +490,7 @@ function growth(){const d7=[...Array(7)].map((_,k)=>day(k-6)),p7=[...Array(7)].m
  return h("section",{class:"card growth"},h("h2",{},"Ta croissance cette semaine"),
   h("div",{class:"gstats"},[[L7.length,"exercices",C.grape,"star"],[vers,"versets travaillés",C.sky,"book"],[pd,"jours de prière",C.rose,"drop"],[jn,"prières exaucées",C.mint,"heart"]].map(([n,l,c,i])=>h("div",{class:"gst",style:"--c:"+c},ic(i),h("b",{},String(n)),h("small",{},l)))),
   Lp.length&&diff?h("p",{class:"small",style:"margin:0;font-weight:800;color:"+(diff>0?"var(--ok)":"var(--muted)")},(diff>0?"+":"")+diff," exercices par rapport à la semaine dernière"):null,
-  tv?h("p",{class:"small",style:"margin:0"},"Ton verset de la semaine : ",h("b",{},TB(tv.ref))):null,
+  tv?h("p",{class:"small",style:"margin:0"},"Ton verset de la semaine : ",h("button",{type:"button",class:"link",style:"font-weight:800",onclick:()=>verse(tv)},TB(tv.ref))):null,
   h("p",{class:"muted small",style:"margin:0"},msg))}
 function growthLine(){const wd=new Date().getDay();if(wd!==0&&wd!==1)return null;return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();me("bilan")}},h("span",{class:"sq",style:"background:var(--grape)"},ic("chart")),h("span",{class:"grow"},h("b",{},"Ton bilan de la semaine est prêt"),h("small",{},"Vois ce qui a grandi en 7 jours")),ic("back","rot"))}
 
