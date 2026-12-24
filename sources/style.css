@@ -468,9 +468,9 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}}
 :root[data-theme="dark"] :is(.o,.cxmore>summary,.reflink,.fact a),:root[data-night] :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}
 /* Lisibilité (WCAG AA) : boutons colorés un peu plus profonds, texte sombre sur l'or, pastilles vertes et dorées lisibles */
-:root{--mintTxt:#0A7352;--sunTxt:#8A5A00;--coralTxt:#B83A18;--grapeTxt:var(--grape);--pinkTxt:#B4318F}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mintTxt:#3FD39B;--sunTxt:#F2B630;--coralTxt:#FF8A66;--grapeTxt:#A78BFF;--pinkTxt:#F07BC8}}
-:root[data-theme="dark"],:root[data-night]{--mintTxt:#3FD39B;--sunTxt:#F2B630;--coralTxt:#FF8A66;--grapeTxt:#A78BFF;--pinkTxt:#F07BC8}
+:root{--skyTxt:#0F5EA3;--mintTxt:#0A7352;--sunTxt:#8A5A00;--coralTxt:#B83A18;--grapeTxt:var(--grape);--pinkTxt:#B4318F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--skyTxt:#7CC2F7;--mintTxt:#3FD39B;--sunTxt:#F2B630;--coralTxt:#FF8A66;--grapeTxt:#A78BFF;--pinkTxt:#F07BC8}}
+:root[data-theme="dark"],:root[data-night]{--skyTxt:#7CC2F7;--mintTxt:#3FD39B;--sunTxt:#F2B630;--coralTxt:#FF8A66;--grapeTxt:#A78BFF;--pinkTxt:#F07BC8}
 .btn:not(.ghost):not(.white){background:color-mix(in srgb,var(--c) 80%,#000)}
 .btn:not(.ghost)[style*="--c:var(--sun)"]{background:var(--c);color:#241600}
 .free,.lbadge.free{color:var(--mintTxt)}
@@ -502,3 +502,4 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 .jprom{border-top:1px dashed var(--line,#0002);padding-top:6px}
 .jprom>summary{cursor:pointer;font-weight:800;font-size:.9rem;color:var(--grapeTxt);display:flex;align-items:center;gap:6px;min-height:36px}
 .jprom>summary svg{width:18px;height:18px}
+.chip[style*="color:var(--sky)"],.kicker[style*="color:var(--sky)"]{color:var(--skyTxt)!important}
