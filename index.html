@@ -1559,7 +1559,7 @@ function applyLook(){document.documentElement.style.fontSize={big:"112.5%",xl:"1
  S.motion&&S.motion!=="full"?r.setAttribute("data-motion",S.motion):r.removeAttribute("data-motion");
  if(!document.querySelector(".amb"))document.body.prepend(h("div",{class:"amb","aria-hidden":"true"},h("i"),h("i")));
  requestAnimationFrame(()=>{const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=getComputedStyle(r).getPropertyValue("--bg").trim()||"#6A45F5"})}
-setInterval(()=>{if(S.nightAuto)applyLook()},60000);
+setInterval(()=>{if(S.nightAuto)applyLook()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.nightAuto)applyLook()});
 function langPick(){return h("div",{class:"chips",role:"group","aria-label":"Langue · Language · Idioma"},LANGS.map(([c,n])=>{const b=h("button",{type:"button","aria-pressed":String(c===LANG),lang:c},n);b.onclick=()=>{if(c!==LANG){sfx.tap();setLang(c)}};return b}))}
 function lookCard(){const re=()=>{save();applyLook();me()};
  const modes=[["auto","phone",T("Auto")],["light","lsun",T("Clair")],["dark","moon",T("Sombre")],["night","lamp",T("Nuit")]];
@@ -1615,6 +1615,7 @@ if(!$app.querySelector("h1")){const src=$app.querySelector(".vhero p:not(.verse)
 $nav.replaceChildren(...TABS.map(([id,label,icn,c,f])=>{const b=h("button",{type:"button",style:"--c:"+c,"aria-current":id===tab?"page":null,onclick:()=>{sfx.tap();f()}},ic(icn),label);return b}));
 if(!reduce&&$app.animate)$app.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});window.scrollTo(0,0);
 requestAnimationFrame(()=>{const t1=$app.querySelector("h1");const x=tab!=="home"&&t1&&t1.textContent.trim();document.title=x&&x!=="Verset School"?x.slice(0,40)+T(" · Verset School"):"Verset School"})}
+function headB(title,c,back,...right){return h("header",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":T("Retour"),onclick:()=>{sfx.tap();back()}},ic("back")),h("h1",{class:"grow"},title),...right)}
 function head(title,c,...right){const l=h("button",{type:"button",class:"logo","aria-label":T("Accueil"),style:"color:"+c,html:dove("slow")});l.onclick=()=>{flyDove();home()};return h("header",{class:"top"},l,h("h1",{class:"grow"},title),...right)}
 const fbar=(close,a,b,c)=>h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:close},ic("x")),bar(a,b,c));
 
@@ -2056,7 +2057,7 @@ function mmGame(){SESSION=false;played("mm");
  grid.onpointerdown=e=>{const p=cellAt(e);if(!p)return;e.preventDefault();start=p;cur=p;try{grid.setPointerCapture(e.pointerId)}catch(err){}paint()};
  grid.onpointermove=e=>{if(!start)return;const p=cellAt(e);if(p){cur=p;paint()}};
  grid.onpointerup=()=>finish();grid.onpointercancel=()=>finish();
- render("games",[head(T("Mots mêlés"),C.mint),
+ render("games",[headB(T("Mots mêlés"),C.mint,games),
   h("p",{class:"muted"},T("Glisse le doigt en ligne droite sur les lettres. Un mot peut se lire à l'endroit ou à l'envers. Chaque mot trouvé affiche son verset.")),
   prog,barBox,h("h2",{},T("Mots à trouver")),words,hint,hintTxt,grid,finEl,wordsH,quotes]);
 }
@@ -2109,7 +2110,7 @@ function arcadeDove(){SESSION=false;played("colombe");
   }
   draw();
  };
- render("games",[head(T("La colombe"),C.sky),
+ render("games",[headB(T("La colombe"),C.sky,games),
   h("p",{class:"muted"},T("Touche l'écran pour faire voler la colombe. Attrape les fruits de l'Esprit dans l'ordre du verset (Galates 5:22-23). Le mot demandé est écrit au-dessus du jeu. Les autres fruits ne comptent pas, et les épines te coûtent une vie.")),
   h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sky},T("Attrape : "),targetEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),countEl)),
   h("div",{class:"row",style:"justify-content:space-between;margin:6px auto 0;max-width:520px"},h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl),h("span",{class:"chip",style:"color:"+C.sun},T("Meilleur "),bEl)),
@@ -2141,7 +2142,7 @@ function rebusGame(){SESSION=false;played("rebus");
    B(T("Valider"),check,"block",C.sun),
    B(T("Indice"),()=>{hint.textContent=T("Le mot commence par « ")+ans[0]+T(" » et compte ")+ans.length+T(" lettres.")},"ghost block"),hint);
  };
- render("games",[head(T("Rébus biblique"),C.grape),box]);
+ render("games",[headB(T("Rébus biblique"),C.grape,games),box]);
  showQ();
 }
 
@@ -2181,7 +2182,7 @@ function anagramGame(){SESSION=false;played("anagramme");
  inp.onkeydown=e=>{if(e.key==="Enter")check()};
  const start=()=>{if(running||over)return;running=true;showWord();timer=every(tick,1000)};
  area.append(h("p",{class:"muted"},T("Remets les lettres dans l'ordre pour trouver le mot biblique. Chaque bonne réponse ajoute 3 secondes, chaque erreur en retire 2. Après chaque mot, complète un petit verset pour gagner 5 secondes.")),B(T("Commencer"),start,"block",C.sun));
- render("games",[head(T("Mots brouillés"),C.sun),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,area]);
+ render("games",[headB(T("Mots brouillés"),C.sun,games),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,area]);
  paint();
 }
 
@@ -2238,7 +2239,7 @@ function mannaGame(){SESSION=false;played("manne");
   }
   draw();
  };
- render("games",[head(T("Attrape la manne"),C.coral),h("p",{class:"muted"},T("Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 60 secondes, 3 vies.")),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl),h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl)),cv,res]);
+ render("games",[headB(T("Attrape la manne"),C.coral,games),h("p",{class:"muted"},T("Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 60 secondes, 3 vies.")),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl),h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl)),cv,res]);
  draw();
  timer=gLoop(cv,step,st);
 }
@@ -2264,7 +2265,7 @@ function etoilesGame(){SESSION=false;played("etoiles");
   if(lit<0&&ms>=nextAt)light();
  };
  barBox.replaceChildren(bar(45,45,C.sun));
- render("games",[head(T("Étoiles de Bethléem"),C.grape),h("p",{class:"muted"},T("Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible.")),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
+ render("games",[headB(T("Étoiles de Bethléem"),C.grape,games),h("p",{class:"muted"},T("Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible.")),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
  timer=every(step,50);
 }
 
@@ -2368,7 +2369,7 @@ function crosswordGame(){SESSION=false;played("croise");
  const clueBtn=e=>{const b=h("button",{type:"button",class:"cwclue"},h("b",{},e.n+(e.d==="A"?" →":" ↓")),h("span",{},e.clue));
   b.onclick=()=>{select(e.r,e.c,e.d);focusCell(e.r,e.c)};clueEls.push([e,b]);return b};
  const acrossBtns=CWD.across.map(e=>clueBtn({...e,d:"A"})),downBtns=CWD.down.map(e=>clueBtn({...e,d:"D"}));
- render("games",[head(T("Mots croisés"),C.sky),
+ render("games",[headB(T("Mots croisés"),C.sky,games),
   h("p",{class:"muted"},T("Touche une case et écris la lettre. Touche une définition pour aller à ce mot. Retouche une case pour changer de sens (→ horizontal, ↓ vertical).")),
   board,
   h("div",{class:"row",style:"flex-wrap:wrap;gap:8px"},B(T("Vérifier"),verifyNow,"ghost",C.sky),B(T("Indice"),hintNow,"ghost",C.sun),B(T("Effacer les erreurs"),clearWrong,"ghost")),
@@ -2393,7 +2394,7 @@ function puzzleImage(){if(PZIMG)return PZIMG;
  x.save();x.translate(120,70);x.scale(2.4,2.4);x.fillStyle="#FFFFFF";x.fill(new Path2D(WING));x.fill(new Path2D(BODY));x.restore();
  return PZIMG=c.toDataURL("image/png")}
 function puzzleMenu(){SESSION=false;played("puzzle");
- render("games",[head(T("Puzzle biblique"),C.mint),
+ render("games",[headB(T("Puzzle biblique"),C.mint,games),
   h("p",{class:"muted"},T("Touche une pièce, puis une autre pour les échanger. Quand l'image est remise dans l'ordre, c'est gagné. Choisis ton niveau :")),
   h("div",{class:"grid2"},PZL.map(([n,k,c])=>{const t=h("button",{type:"button",class:"tile",style:"--c:"+c+";min-height:112px"},ic("puzzle"),h("span",{},h("b",{},n),h("br"),h("small",{},(k*k)+T(" pièces (")+k+" × "+k+")")));t.onclick=()=>{sfx.tap();puzzleGame(k)};return t})),
   B(T("Retour aux puzzles"),()=>games("puzzles"),"ghost block")]);
@@ -2423,7 +2424,7 @@ function puzzleGame(k){SESSION=false;played("puzzle");
   later(()=>{hdst=-1;hsrc=-1;paint()},2400)};
  for(let i=0;i<total;i++){const b=h("button",{type:"button",class:"pz","aria-label":T("Pièce, case ")+(i+1)});b.onclick=()=>tap(i);slots.push(b);board.append(b)}
  const modelBtn=B(T("Voir le modèle"),()=>{model.hidden=!model.hidden;modelBtn.textContent=model.hidden?T("Voir le modèle"):T("Cacher le modèle")},"ghost block");
- render("games",[head(T("Puzzle · ")+lvl[0],c),
+ render("games",[headB(T("Puzzle · ")+lvl[0],c,puzzleMenu),
   h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"chip",style:"color:"+c},ic("puzzle"),total+T(" pièces")),h("span",{class:"chip",style:"color:"+C.sun},T("Échanges : "),movesEl)),
   hintTxt,board,
   h("div",{class:"row",style:"flex-wrap:wrap;gap:8px"},B(T("Indice"),hint,"ghost",C.mint),modelBtn,B(T("Autre niveau"),puzzleMenu,"ghost")),
