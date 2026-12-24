@@ -19,7 +19,10 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  for(const k in D){const v=S[k],arr=Array.isArray(D[k]);if(arr?!Array.isArray(v):(!v||typeof v!=="object"||Array.isArray(v)))S[k]=D[k]}
  S.log=S.log.filter(x=>x&&typeof x==="object");S.mine=S.mine.filter(v=>v&&typeof v.ref==="string"&&typeof v.txt==="string");
  S.goal=[1,3,5].includes(+S.goal)?+S.goal:3;if(S.path&&(typeof S.path!=="object"||!PATHS[S.path.k]))S.path=null;
- for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0}
+ for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
+ S.journal=S.journal.filter(x=>x&&typeof x==="object"&&typeof x.t==="string"&&x.t.trim()).map((x,i)=>Object.assign(x,{id:typeof x.id==="string"?x.id:"j"+i+"_"+Date.now(),n:+x.n>0?Math.floor(+x.n):0,d:+x.d||Date.now()}));
+ S.pdays=S.pdays.filter(x=>typeof x==="string");if(S.mysth!=null&&!Array.isArray(S.mysth))S.mysth=[];if(S.rec!=null&&(typeof S.rec!=="object"||Array.isArray(S.rec)))S.rec={};
+ if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null}
 try{fixS()}catch(e){}
 const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast("Mémoire du téléphone pleine : tes derniers progrès ne sont pas enregistrés. Libère un peu de place.",5000)}catch(x){}},0)}}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-CA")};
@@ -169,6 +172,7 @@ render("home",[
  hero,
  reviewCard(),
  pbLine(),
+ seasonCard(),
  mystLine(),
  journalLine(),
  growthLine(),
@@ -456,6 +460,10 @@ function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const
 function journalItem(back){const J=Array.isArray(S.journal)?S.journal:[],o=J.filter(x=>!x.a).length,a=J.filter(x=>x.a).length;
  return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();openJournal(back)}},h("span",{class:"sq",style:"background:var(--rose)"},ic("pen")),h("span",{class:"grow"},h("b",{},"Mon journal de prière"),h("small",{},J.length?[String(o),o>1?" sujets en cours":" sujet en cours"," · ",String(a),a>1?" exaucées":" exaucée"]:"Note tes prières et ce que Dieu fait")),ic("back","rot"))}
 
+function seasonCard(){const d=new Date(),m=d.getMonth(),j=d.getDate();const X=m===11&&j>=24&&j<=26?["Luc 2:11","Joyeux Noël","Un Sauveur vous est né : le plus beau cadeau."]:m===0&&j<=3?["2 Corinthiens 5:17","Bonne année","Une année nouvelle, une vie nouvelle en Christ."]:null;if(!X)return null;
+ const v=all().find(x=>x.ref===X[0]);if(!v)return null;
+ return h("section",{class:"hero season",style:"--c:"+(m===11?"#B4318F":C.grape)},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},X[1],S.name?[", ",S.name]:null," !"),h("p",{class:"verse",style:"font-size:1.05rem"},"« "+v.txt+" »"),h("p",{style:"font-weight:900;margin:0"},TB(v.ref)),h("p",{class:"small",style:"margin:0;opacity:.95"},X[2]),
+  h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"},B("Lire et apprendre ce verset",()=>verse(v),"sm white"),B([ic("ext"),"Partager"],()=>shareVerse(v),"sm white")))}
 function journalLine(){const o=(Array.isArray(S.journal)?S.journal:[]).filter(x=>!x.a);if(!o.length||o.every(x=>x.pd===day()))return null;const n=o.filter(x=>x.pd!==day()).length;
  return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();openJournal(home)}},h("span",{class:"sq",style:"background:var(--rose)"},ic("pen")),h("span",{class:"grow"},h("b",{},"Prier pour mes sujets"),h("small",{},String(n),n>1?" sujets t'attendent dans ton journal":" sujet t'attend dans ton journal")),ic("back","rot"))}
 /* Verset mystère du jour : le même pour tout le monde, 3 essais, à partager. */
