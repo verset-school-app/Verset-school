@@ -67,7 +67,7 @@ function oOffer(back,title,then){const m=h("p",{class:"muted small","aria-live":
   h("section",{class:"hero",style:"--c:"+C.coral},h("div",{class:"deco",html:dove("flap")}),h("h2",{},"Retrouve tes amis sur Verset School"),h("p",{},"Un code ami pour vous ajouter, des défis, des versets à partager et le classement de ton église.")),
   h("section",{class:"card"},h("h2",{},"Ce que les autres verront"),h("ul",{class:"plain"},h("li",{},"Ton prénom, ta série de jours et tes points."),h("li",{},"Pas d'e-mail, pas de mot de passe, pas de numéro de téléphone.")),h("p",{class:"muted small"},"Tes progrès restent sur ton téléphone. Garde ton code de sauvegarde (Progrès › Réglages) : il contient aussi ton compte d'amis.")),
   nm?h("section",{class:"card"},h("h2",{},"Ton prénom"),h("p",{class:"muted small"},"C'est ainsi que tes amis te verront."),nm):null,
-  B([ic("check"),"Activer"],async()=>{if(nm){const p=cleanName(nm.value);if(!p){m.textContent="Indique ton prénom.";oops(nm,false);return}S.name=p;save()}if(!S.name){m.textContent="Indique d'abord ton prénom dans Progrès › Réglages.";return}m.textContent="Un instant…";try{await oActivate();then()}catch(e){m.textContent="Connexion impossible. Vérifie internet et réessaie."}},"block",C.coral),m])}
+  B([ic("check"),"Activer"],async()=>{if(nm){const p=cleanName(nm.value);if(!p){m.textContent="Indique ton prénom.";oops(nm,false);return}S.name=p;save()}if(!S.name){m.textContent="Indique d'abord ton prénom dans Progrès › Réglages.";return}m.textContent="Un instant…";try{await oActivate();then()}catch(e){m.textContent="Connexion impossible. Vérifie internet et réessaie."}},"block",C.coral),m]);enterFlow(document.querySelector("main"))}
 async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.on||!S.on.code)return oOffer(home,"Mes amis",()=>friendsHome(pre));
  const box=h("div",{class:"stack"},h("p",{class:"muted"},"Chargement…")),m=h("p",{class:"muted small","aria-live":"polite"});
  const inp=h("input",{id:"fcode",autocapitalize:"characters",autocorrect:"off",spellcheck:"false",enterkeyhint:"go",placeholder: "Code de ton ami, ex. K7PM2Q",maxlength:"300",autocomplete:"off",style:"text-transform:uppercase",value:pre||null}),out=h("div",{});
@@ -76,7 +76,7 @@ async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.o
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:home},ic("back")),h("h1",{},"Mes amis")),
   h("section",{class:"hero center",style:"--c:"+C.coral},h("p",{class:"kicker"},"Ton code ami"),h("p",{class:"ocode"},S.on.code),h("div",{class:"row",style:"justify-content:center"},B([ic("ext"),"Partager mon lien"],share,"white")),out),
   h("section",{class:"card"},h("h2",{},"Ajouter un ami"),inp,B("Ajouter",add,"block",C.coral),m),
-  box]);
+  box]);inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add()}};
  if(pre&&/^[A-Z0-9]{6}$/.test(pre)&&pre!==S.on.code)add();
  async function load(){try{const[fr,inb]=await Promise.all([fList("/users/"+S.on.uid+"/friends"),fList("/users/"+S.on.uid+"/inbox")]);
   const prof=await Promise.all(fr.map(f=>fGet("/users/"+f._id).catch(()=>null)));inb.sort((a,b)=>b.ts-a.ts);
