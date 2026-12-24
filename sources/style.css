@@ -505,3 +505,10 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 .chip[style*="color:var(--sky)"],.kicker[style*="color:var(--sky)"]{color:var(--skyTxt)!important}
 .tile b,.tile small{overflow-wrap:anywhere;hyphens:auto}.tile>span{min-width:0}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Zones tactiles d'au moins 44 px, sans changer l'apparence */
+.tg,.lnav,.x{position:relative}
+.tg::before,.lnav::before,.x::before{content:"";position:absolute;inset:-6px;border-radius:inherit}
+.x{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+.ini{min-height:40px;min-width:34px}
+details>summary{min-height:40px;box-sizing:border-box}
+a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
