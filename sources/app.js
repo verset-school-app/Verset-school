@@ -15,7 +15,7 @@ const dove=(cls="")=>`<svg class="dove ${cls}" viewBox="0 0 72 44" aria-hidden="
 let S={seen:false,goal:3,focus:null,sound:true,quiz:{},path:null,prayed:0,mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},bonus:0,facts:{},played:{},best:0,notes:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem("verset-school")||"{}"))}catch(e){}
 /* Données d'une ancienne version, abîmées ou restaurées : on remet d'aplomb ce qui manque, sans rien perdre de bon. */
-function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},facts:{},played:{},notes:{},journal:[],pdays:[]};
+function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},facts:{},played:{},notes:{},journal:[],pdays:[],mem:{}};
  for(const k in D){const v=S[k],arr=Array.isArray(D[k]);if(arr?!Array.isArray(v):(!v||typeof v!=="object"||Array.isArray(v)))S[k]=D[k]}
  S.log=S.log.filter(x=>x&&typeof x==="object");S.mine=S.mine.filter(v=>v&&typeof v.ref==="string"&&typeof v.txt==="string");
  S.goal=[1,3,5].includes(+S.goal)?+S.goal:3;if(S.path&&(typeof S.path!=="object"||!PATHS[S.path.k]))S.path=null;
@@ -924,18 +924,18 @@ function puzzleGame(k){SESSION=false;played("puzzle");
  const paint=()=>{slots.forEach((b,i)=>{const p=order[i],r=Math.floor(p/N),col=p%N;
   b.style.backgroundImage="url("+img+")";b.style.backgroundSize=(N*100)+"% "+(N*100)+"%";
   b.style.backgroundPosition=(col/(N-1)*100)+"% "+(r/(N-1)*100)+"%";
-  b.dataset.p=String(p);b.classList.toggle("sel",i===sel);b.classList.toggle("hsrc",i===hsrc);b.classList.toggle("hdst",i===hdst)})};
+  b.dataset.p=String(p);b.setAttribute("aria-pressed",String(i===sel));b.setAttribute("aria-label",T("Case ")+(i+1)+T(" : pièce ")+(p+1)+(p===i?T(", bien placée"):""));b.classList.toggle("sel",i===sel);b.classList.toggle("hsrc",i===hsrc);b.classList.toggle("hdst",i===hdst)})};
  const tap=i=>{if(solved)return;
   if(sel<0){sel=i;hsrc=-1;hdst=-1;paint();return}
   if(sel===i){sel=-1;paint();return}
-  [order[sel],order[i]]=[order[i],order[sel]];sel=-1;moves++;movesEl.textContent=String(moves);hsrc=-1;hdst=-1;sfx.tap();paint();
+  [order[sel],order[i]]=[order[i],order[sel]];sel=-1;moves++;movesEl.textContent=String(moves);hsrc=-1;hdst=-1;sfx.tap();paint();const ok=order.filter((v,j)=>v===j).length;hintTxt.textContent=T("Pièces bien placées : ")+ok+" / "+total;
   if(order.every((v,j)=>v===j)){solved=true;
    result("Image complète !","Tu as remis les "+total+" pièces en place en "+moves+PW(" échange",moves)+".",Math.max(5,total*2-Math.floor(moves/2)),()=>puzzleGame(k),c,quote("Jean 8:12"))}};
  const hint=()=>{if(solved)return;const i=order.findIndex((v,j)=>v!==j);if(i<0)return;
   hdst=i;hsrc=order.indexOf(i);sel=-1;paint();
   hintTxt.textContent="Indice : la pièce en vert doit aller à l'emplacement en pointillés.";
   later(()=>{hdst=-1;hsrc=-1;paint()},2400)};
- for(let i=0;i<total;i++){const b=h("button",{type:"button",class:"pz","aria-label":"Pièce, case "+(i+1)});b.onclick=()=>tap(i);slots.push(b);board.append(b)}
+ for(let i=0;i<total;i++){const b=h("button",{type:"button",class:"pz"});b.onclick=()=>tap(i);slots.push(b);board.append(b)}
  const modelBtn=B("Voir le modèle",()=>{model.hidden=!model.hidden;modelBtn.textContent=model.hidden?"Voir le modèle":"Cacher le modèle"},"ghost block");
  render("games",[headB("Puzzle · "+lvl[0],c,puzzleMenu),
   h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"chip",style:"color:"+c},ic("puzzle"),total+" pièces"),h("span",{class:"chip",style:"color:"+C.sun},"Échanges : ",movesEl)),
@@ -992,11 +992,12 @@ render("games",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
  list.map(v=>h("section",{class:"card",style:"border-left:5px solid "+c},h("p",{class:"verse",style:"font-size:1.08rem"},v.txt),h("p",{style:"font-weight:900;color:"+c},v.ref))),
  B([ic("cards"),"Jouer au Memory"],()=>memPlay(th,i),"block",c)])}
 function memPlay(th,si){const pk=famSeries(th)[si],n=pk.length,c=famColor(th),cards=shuffle(pk.flatMap(v=>[{v,t:v.ref},{v,t:v.txt.split(" ").slice(0,5).join(" ")+"…"}]));let open=[],found=0,tries=0,lock=false;const pb=bar(0,n,c);
-const grid=h("div",{class:"mem"},cards.map(cd=>{const b=h("button",{type:"button",class:"mc","aria-label":"Carte retournée"},h("span",{class:"in"},h("span",{class:"ba",html:dove(),style:"background:"+c}),h("span",{class:"fa"},cd.t)));
+const live=h("p",{class:"sr-only","aria-live":"polite"}),hid=k=>T("Carte cachée ")+(k+1);
+const grid=h("div",{class:"mem"},cards.map((cd,k)=>{const b=h("button",{type:"button",class:"mc","aria-label":hid(k)},h("span",{class:"in"},h("span",{class:"ba",html:dove(),style:"background:"+c}),h("span",{class:"fa"},cd.t)));
  b.onclick=()=>{if(lock||b.classList.contains("open")||b.classList.contains("done"))return;b.classList.add("open");b.setAttribute("aria-label",cd.t);sfx.flip();open.push([b,cd]);if(open.length<2)return;tries++;const[x,y]=open;
-  if(x[1].v===y[1].v){lock=true;later(()=>{x[0].classList.add("done");y[0].classList.add("done");burst(y[0],10);sfx.ok();open=[];lock=false;found++;pb.firstChild.style.width=found/n*100+"%";if(found===n)later(()=>memDone(th,si,tries),600)},350)}
-  else{lock=true;later(()=>{x[0].classList.remove("open");y[0].classList.remove("open");x[0].setAttribute("aria-label","Carte retournée");y[0].setAttribute("aria-label","Carte retournée");open=[];lock=false},1100)}};return b}));
-render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:()=>series(th,si)},ic("x")),pb),h("p",{class:"kicker",style:"color:"+c},th+" · série "+(si+1)),h("h1",{class:"prompt"},"Associe chaque référence au début de son verset"),grid],true)}
+  if(x[1].v===y[1].v){lock=true;live.textContent=T("Paire trouvée : ")+x[1].v.ref;later(()=>{x[0].classList.add("done");y[0].classList.add("done");burst(y[0],10);sfx.ok();open=[];lock=false;found++;pb.firstChild.style.width=found/n*100+"%";if(found===n)later(()=>memDone(th,si,tries),600)},350)}
+  else{lock=true;live.textContent=T("Pas une paire. Les cartes se retournent.");later(()=>{x[0].classList.remove("open");y[0].classList.remove("open");x[0].setAttribute("aria-label",hid(cards.indexOf(x[1])));y[0].setAttribute("aria-label",hid(cards.indexOf(y[1])));open=[];lock=false},1100)}};return b}));
+render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:()=>series(th,si)},ic("x")),pb),h("p",{class:"kicker",style:"color:"+c},th+" · série "+(si+1)),h("h1",{class:"prompt"},"Associe chaque référence au début de son verset"),live,grid],true)}
 function memDone(th,si,tries){const se=famSeries(th),first=(S.mem[th]||0)<=si;S.mem[th]=Math.max(S.mem[th]||0,si+1);const n=se[si].length,pts=Math.max(2,n*3-tries),c=famColor(th),last=si>=se.length-1;reward(pts);sfx.win();flyDove();const sc=h("p",{class:"score",style:"color:"+c},"+0");
 render("games",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap"),style:"color:"+c}),h("h1",{},last&&first?"Famille « "+th+" » terminée !":"Série "+(si+1)+" réussie !"),h("p",{class:"muted"},"En "+tries+" essais."+(first&&!last?" La série "+(si+2)+" est débloquée.":"")),sc,h("p",{class:"kicker"},"points")),
  last?B("Choisir une autre famille",memory,"block",c):B("Série suivante",()=>series(th,si+1),"block",c),B("Rejouer cette série",()=>memPlay(th,si),"ghost block"),B("Tous les jeux",games,"ghost block")],true);let k=0;every(()=>{k=Math.min(pts,k+1);sc.textContent="+"+k},60)}
