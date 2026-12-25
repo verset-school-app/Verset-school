@@ -71,3 +71,29 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - 25/12, tour 49 (v82) : thème du duel traduit dans les messages de duel partagés (avant : « Find the reference · Prière ») ; espagnol : « ¡ » d'ouverture ajouté partout où il manquait (bannière « ¡Feliz Navidad, Marie! », « ¡Bravo! », « ¡Te reto…! », « ¡Ven a enfrentarte…! », encouragement et verset envoyés, victoire en duel, famille terminée) ; contrôle de tout le contenu espagnol : plus aucun « ! » ou « ? » sans son signe d'ouverture ; test des textes partagés étendu au nom du duel. Tous les tests passent. Mis en ligne.
 - 25/12, tour 50 (v83) : guillemets : en anglais « » remplacés par “ ” (16 textes de l'interface et un indice de mots croisés), en espagnol «texte» sans espaces ; image de verset enregistrée : nom de fichier dans la langue (verse-John-3-16.png, versiculo-Juan-3-16.png) ; contrôles sans rien à corriger : écrans à 320 px de large (iPhone SE) en FR/EN/ES sans débordement, langue de la page pour les lecteurs d'écran, rappel d'agenda traduit, récitation espagnole qui accepte « a » pour « á » (Reina-Valera 1909) ; test des textes partagés étendu aux guillemets. Tous les tests passent. Mis en ligne.
 - 25/12, tour 51 (v84) : environ 1 060 touchers au hasard sur iPad (français, espagnol en mode enfant) : aucune erreur ; espagnol : phrase des badges accordée (« 3 insignias ganadas ») et sans « ¡ » orphelin (erreur introduite au tour 49) ; « ¡Bravo: amor! » dans le jeu des fruits ; zone « Copie ce texte » : la traduction automatique ne modifie plus le texte à copier (la référence française entre parenthèses n'est plus convertie en doublon). Tous les tests passent. Mis en ligne.
+
+## Phase 2 : version d'essai du 14/01/2027 (sécurité, compte, légal)
+
+### Feuille de route
+- [x] Sécurité : icônes sans injection de code (un nom de thème piégé pouvait s'exécuter)
+- [x] Sécurité : politique CSP avec empreintes des scripts internes, services autorisés listés
+- [x] Sécurité : liens externes en noopener, BibleGateway encodé (vérifié)
+- [ ] Sécurité : relire firestore.rules (champs, tailles, anti-triche classements et défis), tests de refus sur l'émulateur
+- [ ] Sécurité : code de restauration collé validé (types et tailles) avant d'être chargé
+- [ ] Sécurité : sw.js ne met en cache que l'origine
+- [ ] Compte : connexion par e-mail reliée au compte anonyme (fournisseur à activer par le propriétaire)
+- [ ] Compte : progrès sauvegardés et retrouvés sur un autre téléphone
+- [ ] Compte : recherche d'amis par pseudo
+- [ ] Compte : suppression du compte et des données depuis l'appli
+- [ ] Légal : politique de confidentialité RGPD complète (FR/EN/ES)
+- [ ] Légal : conditions d'utilisation, mentions légales, crédits et licences
+- [ ] Légal : consentement à la création de compte, accord parental pour les moins de 15 ans
+
+### Actions du propriétaire
+- Firebase › Authentication › Méthode de connexion : activer « Adresse e-mail/Mot de passe » et « Lien envoyé par e-mail »
+- Firebase › Authentication › Paramètres › Domaines autorisés : ajouter verset-school-app.github.io
+- Informations légales : adresse de Witness Factory, numéro SIREN, directeur de la publication
+- Publier les nouvelles règles Firebase quand elles seront prêtes
+
+### Journal phase 2
+- 25/12, tour P2-1 (v85) : faille corrigée : une icône au nom inconnu (thème d'un verset, code de restauration collé) était insérée telle quelle dans la page et pouvait exécuter du code ; politique de sécurité du contenu (CSP) : seuls les scripts de l'appli (par empreinte) et les services listés (Firebase, GoatCounter, PeerJS, polices Google) sont autorisés, plus d'objets ni de formulaires externes ; compteur de visites chargé en https ; nouveau test tests/security_test.js (CSP active, script injecté bloqué, nom, groupe, journal et notes piégés affichés comme du texte), qui échoue bien sur l'ancienne version.

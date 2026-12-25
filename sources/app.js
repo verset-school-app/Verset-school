@@ -87,7 +87,7 @@ function lookCard(){const re=()=>{save();applyLook();me()};
   h("p",{style:"font-weight:800"},"Taille du texte"),
   h("div",{class:"chips",role:"group","aria-label":"Taille du texte"},[["","Normale"],["big","Grande"],["xl","Très grande"]].map(([k,l])=>h("button",{type:"button","aria-pressed":String((S.fsz||"")===k),style:"--c:var(--grape)",onclick:()=>{S.fsz=k;re()}},l))),
   h("p",{class:"muted small"},"Pour lire les versets plus confortablement."))}
-const ic=(n,cls)=>h("span",{class:"ic "+(cls||""),"aria-hidden":"true",html:'<svg viewBox="0 0 24 24">'+(ICON[n]||TI[n]||n)+"</svg>"});
+const ic=(n,cls)=>h("span",{class:"ic "+(cls||""),"aria-hidden":"true",html:'<svg viewBox="0 0 24 24">'+((Object.hasOwn(ICON,n)&&ICON[n])||(Object.hasOwn(TI,n)&&TI[n])||ICON.book||"")+"</svg>"});
 function B(label,f,cls="",c){const b=h("button",{type:"button",class:"btn "+cls,style:c?"--c:"+c:null},label);b.onclick=e=>{ripple(b,e);sfx.tap();f&&f(e)};return b}
 const bar=(a,b,c,lbl)=>{const w=h("div",{class:"bar",role:"progressbar","aria-label":lbl||"Progression","aria-valuemin":"0","aria-valuemax":String(b),"aria-valuenow":String(a),style:c?"--c:"+c:null},h("i"));requestAnimationFrame(()=>requestAnimationFrame(()=>{w.firstChild.style.width=Math.min(100,b?a/b*100:0)+"%"}));return w};
 const lvDots=n=>h("span",{class:"dots",role:"img","aria-label":"Niveau de ce verset : "+n+" sur 5"},[0,1,2,3,4].map(k=>h("i",{class:k<n?"on":""})));

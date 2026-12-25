@@ -37,6 +37,16 @@ meta='''<title>Verset School</title>
 body='<main id="app" aria-live="off"></main>\n<nav id="nav" aria-label="Navigation principale"></nav>\n<script>try{var vl=localStorage.getItem("vs-lang");if(vl==="en"||vl==="es")document.write(\'<script src="lang/\'+vl+\'.js"><\\/script>\')}catch(e){}</script>\n<script>\n'+data+'\n'+app+'\n</script>\n'
 page=meta+'<style>\n'+css+'</style>\n'+body
 open('../out/lampe.html','w',encoding='utf-8').write(page)  # version sans en-tête, hors du dépôt
-head='<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#6A45F5">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Verset School">\n<link rel="manifest" href="manifest.json">\n<link rel="icon" type="image/png" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<script data-goatcounter="https://verset-school.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n<style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>\n'
-open('../out/index.html','w',encoding='utf-8').write(head+meta+'<style>\n'+css+'</style>\n</head>\n<body>\n'+body+'<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>\n</body>\n</html>\n')
+head='<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#6A45F5">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Verset School">\n<link rel="manifest" href="manifest.json">\n<link rel="icon" type="image/png" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<script data-goatcounter="https://verset-school.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n<style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>\n'
+html=head+meta+'<style>\n'+css+'</style>\n</head>\n<body>\n'+body+'<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>\n</body>\n</html>\n'
+# Politique de sécurité du contenu : seuls nos scripts (empreintes) et les services listés.
+import hashlib,base64
+def _h(x):return "'sha256-"+base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode()+"'"
+_ins=re.findall(r'<script>(.*?)</script>',html,flags=re.S)
+CSP=("default-src 'self'; script-src 'self' "+' '.join(_h(x) for x in _ins)+" 'unsafe-hashes' "+_h("this.media='all'")+" https://gc.zgo.at https://cdn.jsdelivr.net; "
+ "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; "
+ "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; "
+ "object-src 'none'; base-uri 'self'; form-action 'self'")
+html=html.replace('<meta charset="utf-8">\n','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+CSP+'">\n',1)
+open('../out/index.html','w',encoding='utf-8').write(html)
 print(len(page))
