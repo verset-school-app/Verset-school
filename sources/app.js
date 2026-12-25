@@ -554,11 +554,13 @@ function mmGame(){SESSION=false;played("mm");
  if(st.done)showDone();
  refresh();
  const hint=B("Indice",()=>{const p=P.pl.find(x=>!x.found);if(!p)return;const cell=cells[p.r][p.c];cell.classList.add("hint");later(()=>cell.classList.remove("hint"),2000);hintTxt.textContent="Indice : la case en surbrillance est la première lettre d'un mot à trouver."},"ghost block");
- let start=null,cur=null;
+ let start=null,cur=null,anchor=null;
+ const clearAnc=()=>cells.forEach(row=>row.forEach(c=>c.classList.remove("anc")));
  const pathOf=(a,b)=>{const dr=b[0]-a[0],dc=b[1]-a[1];if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc)))return null;const len=Math.max(Math.abs(dr),Math.abs(dc)),sr=Math.sign(dr),sc=Math.sign(dc),out=[];for(let k=0;k<=len;k++)out.push([a[0]+sr*k,a[1]+sc*k]);return out};
  const cellAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.dataset&&t.dataset.r!==undefined?[+t.dataset.r,+t.dataset.c]:null};
  const paint=()=>{cells.forEach(row=>row.forEach(c=>c.classList.remove("on")));if(!start)return;(pathOf(start,cur||start)||[start]).forEach(([a,b])=>cells[a][b].classList.add("on"))};
- const finish=()=>{if(!start)return;const pth=pathOf(start,cur||start)||[start];start=null;cur=null;paint();if(pth.length<2)return;
+ const finish=()=>{if(!start)return;let pth=pathOf(start,cur||start)||[start];start=null;cur=null;paint();
+  if(pth.length<2){const t=pth[0];if(anchor&&(anchor[0]!==t[0]||anchor[1]!==t[1])){const p2=pathOf(anchor,t);anchor=null;clearAnc();if(!p2){gbad(grid,false);return}pth=p2}else{clearAnc();if(anchor){anchor=null;return}anchor=t;cells[t[0]][t[1]].classList.add("anc");return}}else{anchor=null;clearAnc()}
   const s=pth.map(([a,b])=>P.g[a][b]).join(""),idx=P.pl.findIndex(p=>!p.found&&(p.word===s||p.word===[...s].reverse().join("")));
   if(idx<0){gbad(grid,false);return}
   const p=P.pl[idx];p.found=true;st.f.push(idx);markCells(p,"ok");chips[idx].textContent=p.w;quotes.prepend(quote(p.ref));wordsH.hidden=false;reward(5);gok(grid);
@@ -568,7 +570,7 @@ function mmGame(){SESSION=false;played("mm");
  grid.onpointermove=e=>{if(!start)return;const p=cellAt(e);if(p){cur=p;paint()}};
  grid.onpointerup=()=>finish();grid.onpointercancel=()=>finish();
  render("games",[headB("Mots mêlés",C.mint,games),
-  h("p",{class:"muted"},"Glisse le doigt en ligne droite sur les lettres. Un mot peut se lire à l'endroit ou à l'envers. Chaque mot trouvé affiche son verset."),
+  h("p",{class:"muted"},"Glisse le doigt en ligne droite sur les lettres, ou touche la première puis la dernière lettre. Un mot peut se lire à l'endroit ou à l'envers. Chaque mot trouvé affiche son verset."),
   prog,barBox,h("h2",{},"Mots à trouver"),words,hint,hintTxt,grid,finEl,wordsH,quotes]);
 }
 
@@ -826,6 +828,7 @@ function holeVerse(ref,n,opts){
 /* ---------- Mots croisés biblique : grille générée et vérifiée ---------- */
 const CWD=GDv("CWD",{"h": 13, "w": 13, "grid": ["###L#MAGES#J#", "###U#A####FOI", "D##M#N###B#I#", "ALLIANCE#EDEN", "N##E#E#S#R##O", "I##R###P#G##E", "E#BETHLEHEM##", "L#U####R#R###", "##I##J#A##B##", "##S##O#N#PAIX", "##S##N#C##B##", "##O#SAGESSE##", "##N##S####L##"], "num": [[0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 3, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0], [5, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0], [7, 0, 0, 0, 0, 0, 0, 8, 0, 9, 0, 0, 10], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 13, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "across": [{"n": 2, "clue": "Venus d'Orient guidés par une étoile", "ans": "MAGES", "ref": "Matthieu 2:1", "r": 0, "c": 5, "len": 5, "d": "A"}, {"n": 4, "clue": "Ferme assurance des choses qu'on espère", "ans": "FOI", "ref": "Hébreux 11:1", "r": 1, "c": 10, "len": 3, "d": "A"}, {"n": 7, "clue": "Engagement de Dieu scellé par l'arc dans les nuées", "ans": "ALLIANCE", "ref": "Genèse 9:13", "r": 3, "c": 0, "len": 8, "d": "A"}, {"n": 9, "clue": "Jardin où Dieu plaça l'homme", "ans": "EDEN", "ref": "Genèse 2:8", "r": 3, "c": 9, "len": 4, "d": "A"}, {"n": 11, "clue": "Ville où naquit Jésus", "ans": "BETHLEHEM", "ref": "Michée 5:1", "r": 6, "c": 2, "len": 9, "d": "A"}, {"n": 14, "clue": "Ce que Jésus laisse à ses disciples", "ans": "PAIX", "ref": "Jean 14:27", "r": 9, "c": 9, "len": 4, "d": "A"}, {"n": 15, "clue": "Le commencement de la ... , c'est la crainte de l'Éternel", "ans": "SAGESSE", "ref": "Proverbes 9:10", "r": 11, "c": 4, "len": 7, "d": "A"}], "down": [{"n": 1, "clue": "Jésus se présente comme la ... du monde", "ans": "LUMIERE", "ref": "Jean 8:12", "r": 0, "c": 3, "len": 7, "d": "D"}, {"n": 2, "clue": "Nourriture tombée du ciel dans le désert", "ans": "MANNE", "ref": "Exode 16:31", "r": 0, "c": 5, "len": 5, "d": "D"}, {"n": 3, "clue": "Le deuxième fruit de l'Esprit", "ans": "JOIE", "ref": "Galates 5:22-23", "r": 0, "c": 11, "len": 4, "d": "D"}, {"n": 5, "clue": "Serviteur de Dieu jeté dans la fosse aux lions", "ans": "DANIEL", "ref": "Daniel 6:16", "r": 2, "c": 0, "len": 6, "d": "D"}, {"n": 6, "clue": "« Le Seigneur est mon ... »", "ans": "BERGER", "ref": "Psaume 23:1", "r": 2, "c": 9, "len": 6, "d": "D"}, {"n": 8, "clue": "Vertu qui regarde vers l'avenir promis par Dieu", "ans": "ESPERANCE", "ref": "Romains 15:13", "r": 3, "c": 7, "len": 9, "d": "D"}, {"n": 10, "clue": "Construisit l'arche sur l'ordre de Dieu", "ans": "NOE", "ref": "Genèse 6:14", "r": 3, "c": 12, "len": 3, "d": "D"}, {"n": 11, "clue": "Il brûlait sans se consumer", "ans": "BUISSON", "ref": "Exode 3:2", "r": 6, "c": 2, "len": 7, "d": "D"}, {"n": 12, "clue": "Prophète avalé par un grand poisson", "ans": "JONAS", "ref": "Jonas 2:1", "r": 8, "c": 5, "len": 5, "d": "D"}, {"n": 13, "clue": "Tour que les hommes voulaient bâtir jusqu'au ciel", "ans": "BABEL", "ref": "Genèse 11:9", "r": 8, "c": 10, "len": 5, "d": "D"}]});
 function crosswordGame(){SESSION=false;played("croise");
+ const cwDesc=h("p",{id:"cwdesc",class:"sr-only"});
  const N=CWD.h,M=CWD.w,sol=CWD.grid,entries=[...CWD.across.map(e=>({...e,d:"A"})),...CWD.down.map(e=>({...e,d:"D"}))];
  const cells=[],clueEls=[],board=h("div",{class:"cwg",style:"grid-template-columns:repeat("+M+",1fr)"});
  let cur=null,dir="A",done=false,wasSel=false;
@@ -839,7 +842,7 @@ function crosswordGame(){SESSION=false;played("croise");
   const x=cur&&at(cur.r,cur.c);if(x)x.cell.classList.add("cur");
   clueEls.forEach(([en,el])=>el.classList.toggle("on",!!e&&en.d===e.d&&en.n===e.n));
  };
- const select=(r,c,d)=>{cur={r,c};dir=d;paintSel()};
+ const select=(r,c,d)=>{cur={r,c};dir=d;paintSel();const e=entryAt(d,r,c);cwDesc.textContent=e?e.n+(d==="A"?T(" horizontal"):T(" vertical"))+" : "+e.clue+" ("+e.len+PW(" lettre",e.len)+")":""};
  const focusCell=(r,c)=>{const x=at(r,c);if(x)x.inp.focus()};
  const step=(r,c,k)=>{const e=entryAt(dir,r,c);if(!e)return null;const i=(dir==="A"?c-e.c:r-e.r)+k;if(i<0||i>=e.len)return null;return dir==="A"?{r,c:e.c+i}:{r:e.r+i,c}};
  const complete=()=>cells.every(row=>row.every(x=>!x||x.inp.value===sol[x.r][x.c]));
@@ -864,7 +867,7 @@ function crosswordGame(){SESSION=false;played("croise");
  for(let r=0;r<N;r++){cells.push([]);for(let c=0;c<M;c++){
   if(sol[r][c]==="#"){cells[r].push(null);board.append(h("div",{class:"cwb","aria-hidden":"true"}));continue}
   const num=CWD.num[r][c];
-  const inp=h("input",{type:"text",maxlength:"1",class:"cwc",autocomplete:"off",autocapitalize:"characters",autocorrect:"off",spellcheck:"false","aria-label":"Case ligne "+(r+1)+", colonne "+(c+1)});
+  const inp=h("input",{type:"text",maxlength:"1",class:"cwc",autocomplete:"off",autocapitalize:"characters",autocorrect:"off",spellcheck:"false","aria-label":"Case ligne "+(r+1)+", colonne "+(c+1),"aria-describedby":"cwdesc"});
   const cell=h("div",{class:"cwcell"},num?h("span",{class:"cwn"},String(num)):null,inp);
   const x={r,c,cell,inp};cells[r].push(x);board.append(cell);
   inp.onpointerdown=()=>{wasSel=!!cur&&cur.r===r&&cur.c===c};
@@ -879,7 +882,7 @@ function crosswordGame(){SESSION=false;played("croise");
  const clueBtn=e=>{const b=h("button",{type:"button",class:"cwclue"},h("b",{},e.n+(e.d==="A"?" →":" ↓")),h("span",{},e.clue));
   b.onclick=()=>{select(e.r,e.c,e.d);focusCell(e.r,e.c)};clueEls.push([e,b]);return b};
  const acrossBtns=CWD.across.map(e=>clueBtn({...e,d:"A"})),downBtns=CWD.down.map(e=>clueBtn({...e,d:"D"}));
- render("games",[headB("Mots croisés",C.sky,games),
+ render("games",[headB("Mots croisés",C.sky,games),cwDesc,
   h("p",{class:"muted"},"Touche une case et écris la lettre. Touche une définition pour aller à ce mot. Retouche une case pour changer de sens (→ horizontal, ↓ vertical)."),
   board,
   h("div",{class:"row",style:"flex-wrap:wrap;gap:8px"},B("Vérifier",verifyNow,"ghost",C.sky),B("Indice",hintNow,"ghost",C.sun),B("Effacer les erreurs",clearWrong,"ghost")),
