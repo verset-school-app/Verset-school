@@ -595,7 +595,7 @@ function arcadeDove(){SESSION=false;played("colombe");
   const word=miss>=1||Math.random()<.5?t:pick(FRUITS.filter(f=>f!==t));miss=word===t?0:miss+1;
   cx.font="800 13px Nunito, system-ui, sans-serif";fr.push({x:W+28,y:top+gap/2,word,w:cx.measureText(word).width+20,got:false})};
  const catchFruit=f=>{f.got=true;const t=FRUITS[prog];
-  if(f.word===t){prog++;glow=24;miss=0;countEl.textContent=prog+" / 9";targetEl.textContent=FRUITS[prog]||"";sfx.ok();info.textContent="Bravo : "+t.toLowerCase()+" !";if(prog===9)endGame(true)}
+  if(f.word===t){prog++;glow=24;miss=0;countEl.textContent=prog+" / 9";targetEl.textContent=FRUITS[prog]||"";sfx.ok();info.textContent=(LANG==="es"?"¡":"")+T("Bravo : ")+t.toLowerCase()+(LANG==="fr"?" !":"!");if(prog===9)endGame(true)}
   else{sfx.tap();info.textContent="Ce fruit ne compte pas maintenant. On cherche « "+t.toLowerCase()+" »."}};
   const draw=()=>{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#8D6DFF");g.addColorStop(1,"#1A8FE3");cx.fillStyle=g;cx.fillRect(0,0,W,H);
   obs.forEach(o=>{cx.fillStyle="#2B1D66";cx.fillRect(o.x,0,o.w,o.top);cx.fillRect(o.x,o.top+o.gap,o.w,H-o.top-o.gap);cx.strokeStyle="#F2552C";cx.lineWidth=3;cx.strokeRect(o.x,-3,o.w,o.top+3);cx.strokeRect(o.x,o.top+o.gap,o.w,H-o.top-o.gap+3)});
@@ -1300,7 +1300,7 @@ const views={
   h("h2",{},"Défis"),challenges(),
   notesList(),
   h("section",{class:"card"},h("h2",{},"Ton avis compte"),h("p",{class:"muted small"},"Version test : dis-nous ce qui va et ce qui bloque."),B("Copier un modèle d'avis",()=>copy("Mon avis sur Verset School\nCe que j'ai aimé : \nLà où j'ai été bloqué : \nUne erreur vue dans un verset ou une question : \nJe reviendrais demain ? ",o1),"sm",C.grape),h("a",{class:"btn ghost sm",href:"mailto:witnessfactory.brand@gmail.com?subject="+encodeURIComponent("Avis sur Verset School")+"&body="+encodeURIComponent("Ce que j'ai aimé : \n\nLà où j'ai été bloqué : \n\nUne erreur vue dans un verset ou une question : \n\nJe reviendrais demain ? \n\nTéléphone utilisé : ")},"Envoyer mon avis par e-mail"),h("p",{class:"muted small"},"Adresse : witnessfactory.brand@gmail.com"),o1),],
- badges:()=>[h("p",{class:"muted small"},won?"Bravo : "+won+PW(" badge",won)+PW(" gagné",won)+". Les badges grisés restent à gagner.":"Les badges se gagnent en apprenant, en jouant et en revenant chaque jour."),
+ badges:()=>[h("p",{class:"muted small"},won?"Bravo : "+won+PW(" badge",won)+(LANG==="es"?(won>1?" ganadas":" ganada"):PW(" gagné",won))+". Les badges grisés restent à gagner.":"Les badges se gagnent en apprenant, en jouant et en revenant chaque jour."),
   h("div",{class:"badges"},BADGES.map(([n,d,i,ok])=>h("div",{class:"bdg"+(ok?" won":"")},h("span",{class:"md"},ic(i)),h("b",{},n),d)))],
  reglages:()=>[plusItem(),h("h2",{},"Langue"),h("section",{class:"card"},langPick(()=>me("reglages"))),h("h2",{},"Rappel"),remindCard(),
   h("h2",{},"Apparence"),lookCard(),

@@ -22,7 +22,7 @@ const BKRE2=BK?new RegExp("(^|[^0-9A-Za-zÀ-ÿ])("+Object.keys(BK).sort((a,b)=>b
 function TB(s){if(!BKRE2||typeof s!=="string")return s;return s.replace(BKRE2,(m,a,b,c,v,w)=>{if(!v)return a+BK[b]+" "+c;const x=xcv(b,+c,+v);let r=a+BK[b]+" "+x[0]+":"+x[1];if(w){const y=xcv(b,+c,+w);r+="-"+(y[0]===x[0]?y[1]:y[0]+":"+y[1])}return r})}
 /* Libellés venant des données (thèmes, parcours, défis, livres seuls). */
 function TL(s){if(!DLAB||typeof s!=="string")return s;return DLAB[s]||BK[s]||s}
-function trText(t){const raw=t.nodeValue;if(!raw||raw.length>600)return;const k=raw.trim();if(!k)return;
+function trText(t){const raw=t.nodeValue;if(!raw||raw.length>600||(t.parentNode&&t.parentNode.tagName==="TEXTAREA"))return;const k=raw.trim();if(!k)return;
   let v=UI[k]!==undefined?UI[k]:DLAB[k]!==undefined?DLAB[k]:BK[k];
   if(v===undefined){const m=k.match(/^(.+?)( · .*)$/);if(m&&DLAB[m[1]]!==undefined)v=DLAB[m[1]]+m[2]}
   if(v===undefined)v=TB(k);
