@@ -300,7 +300,7 @@ async function verseImage(v){const W=1080,H=1350,cv=document.createElement("canv
  x.font='800 30px "Nunito", Arial, sans-serif';x.globalAlpha=.85;x.fillText(VNAME,90,top+lines.length*lh+112);
  x.globalAlpha=.9;x.font='900 34px "Nunito", Arial, sans-serif';x.fillText("VERSET SCHOOL",90,H-110);x.globalAlpha=1;
  return new Promise(r=>cv.toBlob(r,"image/png"))}
-async function shareVerse(v){try{const b=await verseImage(v),name=("verset-"+v.ref).replace(/[^\wÀ-ÿ-]+/g,"-")+".png",f=new File([b],name,{type:"image/png"});
+async function shareVerse(v){try{const b=await verseImage(v),name=(({fr:"verset-",en:"verse-",es:"versiculo-"}[LANG]||"verset-")+TB(v.ref)).replace(/[^\wÀ-ÿ-]+/g,"-")+".png",f=new File([b],name,{type:"image/png"});
  track("partage-image","Partage image");
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:TB(v.ref),text:TB(v.ref)+" · Verset School"});return}catch(e){if(e&&e.name==="AbortError")return}}
  const u=URL.createObjectURL(b);render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>verse(v)},ic("back")),h("h1",{},"Ton image")),h("img",{src:u,alt:T("Image du verset ")+TB(v.ref),style:"width:100%;border-radius:22px"}),h("a",{class:"btn block",href:u,download:name,style:"--c:"+colorOf(v)},"Enregistrer l'image"),h("p",{class:"muted small"},"Sur téléphone, tu peux aussi appuyer longuement sur l'image pour l'enregistrer."),B("Retour au verset",()=>verse(v),"ghost block")])}
