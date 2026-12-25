@@ -1,58 +1,118 @@
 rules_version = '2';
 // Règles de sécurité Firestore de Verset School (amis, messages, classements de groupe, défis).
 // À coller dans la console Firebase : Firestore Database › Règles › Publier.
+// Version 2 (décembre 2026) : chaque document n'accepte que ses champs prévus, avec des tailles limitées ;
+// points et places d'un groupe ne changent qu'avec un défi réellement terminé dans la même écriture.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function small() { return request.resource.data.size() <= 20; }
+    function d() { return request.resource.data; }
+    function old() { return resource.data; }
+    function str(x, n) { return x is string && x.size() <= n; }
+    function int(x, lo, hi) { return x is int && x >= lo && x <= hi; }
+    function only(keys) { return d().keys().hasOnly(keys); }
+    function changed(keys) { return d().diff(old()).affectedKeys().hasOnly(keys); }
+    function id(x) { return x is string && x.matches('^[A-Za-z0-9_-]{2,40}$'); }
+    function nowMs() { return request.time.toMillis(); }
     function member(gid) { return exists(/databases/$(db)/documents/groups/$(gid)/members/$(me())); }
 
-    // Profil public : prénom, série, points
+    // Profil public : prénom, série, points (aucune donnée privée)
     match /users/{uid} {
       allow read: if signed();
-      allow write: if signed() && me() == uid && small();
-      // Liste d'amis : chacun s'ajoute dans la liste de l'autre
+      allow create, update: if signed() && me() == uid
+        && only(['name', 'streak', 'xp', 'mast', 'upd', 'code'])
+        && str(d().name, 40) && int(d().streak, 0, 100000) && int(d().xp, 0, 100000000)
+        && int(d().mast, 0, 100000) && d().upd is int
+        && (!('code' in d()) || (str(d().code, 12) && (resource == null || !('code' in old()) || d().code == old().code)));
+      allow delete: if signed() && me() == uid;
+
+      // Liste d'amis : chacun s'ajoute dans la liste de l'autre ; seul le propriétaire retire quelqu'un
       match /friends/{fid} {
         allow read: if signed() && me() == uid;
-        allow write: if signed() && (me() == uid || me() == fid);
+        allow create, update: if signed() && (me() == uid || me() == fid)
+          && only(['name', 'since']) && str(d().name, 40) && d().since is int;
+        allow delete: if signed() && me() == uid;
       }
-      // Boîte de messages : on écrit en son propre nom, seul le destinataire lit
+
+      // Boîte de messages : on écrit en son propre nom, seul le destinataire lit, marque comme lu ou efface
       match /inbox/{mid} {
-        allow read, update, delete: if signed() && me() == uid;
-        allow create: if signed() && request.resource.data.from == me() && small();
+        allow read, delete: if signed() && me() == uid;
+        allow update: if signed() && me() == uid && changed(['read']) && d().read is bool;
+        allow create: if signed() && d().from == me() && me() != uid
+          && only(['from', 'fromName', 'ts', 'read', 'type', 'cid', 'code', 'gid', 'gname', 'kind', 'lostff', 'mode', 'my', 'note', 'opp', 'ref', 'their', 'vid', 'win', 'forfeit'])
+          && d().type in ['cheer', 'fchal', 'fres', 'friend', 'gchal', 'gres', 'lcancel', 'live', 'lno', 'verse']
+          && str(d().fromName, 40) && d().read == false && d().ts is int
+          && (!('note' in d()) || str(d().note, 80)) && (!('gname' in d()) || str(d().gname, 60))
+          && (!('opp' in d()) || str(d().opp, 40)) && (!('mode' in d()) || str(d().mode, 80))
+          && (!('ref' in d()) || str(d().ref, 40));
       }
     }
 
-    // Codes amis : créés une seule fois, jamais modifiés
+    // Codes amis : créés une seule fois par leur propriétaire, jamais modifiés
     match /codes/{code} {
       allow read: if signed();
-      allow create: if signed() && request.resource.data.uid == me();
+      allow create: if signed() && id(code) && only(['uid']) && d().uid == me();
     }
 
-    // Défis entre amis
+    // Défis entre amis : créés par le lanceur ; seul l'adversaire enregistre son score, une seule fois
     match /challenges/{cid} {
-      allow read: if signed() && (resource.data.from == me() || resource.data.to == me());
-      allow create: if signed() && request.resource.data.from == me() && small();
-      allow update: if signed() && (resource.data.from == me() || resource.data.to == me());
+      allow read: if signed() && (old().from == me() || old().to == me());
+      allow create: if signed() && id(cid) && d().from == me() && d().to != me() && id(d().to)
+        && only(['kind', 'from', 'to', 'fromName', 'toName', 'cfg', 'seed', 'fs', 'ts', 'st', 'created', 'dl'])
+        && d().kind == 'friend' && d().st == 'open' && d().ts == -1 && int(d().fs, 0, 1000)
+        && str(d().fromName, 40) && str(d().toName, 40) && str(d().cfg, 20) && str(d().seed, 20)
+        && d().created is int && d().dl is int;
+      allow update: if signed() && old().to == me() && old().st == 'open'
+        && changed(['ts', 'st', 'win', 'end']) && d().st == 'done' && int(d().ts, 0, 1000)
+        && d().win == (old().fs > d().ts ? old().from : (d().ts > old().fs ? old().to : ''));
     }
 
     // Groupes d'église
     match /groups/{gid} {
       allow read: if signed();
-      allow create: if signed() && request.resource.data.owner == me();
-      allow update: if signed() && resource.data.owner == me()
-                    && request.resource.data.owner == resource.data.owner;
+      allow create: if signed() && id(gid) && d().owner == me()
+        && only(['name', 'owner', 'crown', 'created']) && str(d().name, 60) && d().crown is bool;
+      allow update: if signed() && old().owner == me() && changed(['crown']) && d().crown is bool;
+
+      function chPath(c) { return /databases/$(db)/documents/groups/$(gid)/challenges/$(c); }
+      // Points et places : seulement avec le défi lc, ouvert avant l'écriture et terminé par elle
+      function viaChallenge() {
+        return ('lc' in d()) && id(d().lc)
+          && get(chPath(d().lc)).data.st == 'open' && getAfter(chPath(d().lc)).data.st == 'done';
+      }
+      function fairPoints() {
+        return int(d().pts, 0, 100000000)
+          && d().pts >= old().get('pts', 0) && d().pts <= old().get('pts', 0) + 60;
+      }
+
       match /members/{uid} {
         allow read: if signed();
-        allow create: if signed() && me() == uid && small();
-        allow update: if signed() && member(gid) && small();
+        allow create: if signed() && me() == uid
+          && only(['name', 'rank', 'pts', 'xp', 'xp0', 'streak', 'joined', 'prot', 'cool'])
+          && str(d().name, 40) && int(d().rank, 1, 100000) && d().pts == 0 && d().prot == 0
+          && int(d().xp, 0, 100000000) && int(d().xp0, 0, 100000000) && int(d().streak, 0, 100000);
+        // Mise à jour de son propre profil dans le groupe
+        allow update: if signed() && me() == uid && changed(['name', 'xp', 'streak'])
+          && str(d().name, 40) && int(d().xp, 0, 100000000) && int(d().streak, 0, 100000);
+        // Résultat d'un défi : places (Couronne) ou points (Points), écrits par un membre dans la même écriture que le défi
+        allow update: if signed() && member(gid) && changed(['rank', 'prot', 'cool', 'pts', 'lc'])
+          && viaChallenge() && fairPoints() && int(d().get('rank', 1), 1, 100000);
         allow delete: if signed() && (me() == uid || get(/databases/$(db)/documents/groups/$(gid)).data.owner == me());
       }
+
       match /challenges/{cid} {
         allow read: if signed() && member(gid);
-        allow create: if signed() && member(gid) && request.resource.data.from == me() && small();
-        allow update: if signed() && member(gid);
+        allow create: if signed() && id(cid) && member(gid) && d().from == me() && d().to != me() && id(d().to)
+          && only(['kind', 'from', 'to', 'cfg', 'seed', 'fs', 'ts', 'st', 'gap', 'created', 'dl'])
+          && d().kind in ['crown', 'points'] && d().st == 'open' && d().ts == -1 && int(d().fs, 0, 1000)
+          && int(d().gap, 0, 100000) && str(d().cfg, 20) && str(d().seed, 20) && d().created is int && d().dl is int;
+        // Terminé par l'adversaire (son score), ou par forfait (n'importe quel membre, après le délai)
+        allow update: if signed() && member(gid) && old().st == 'open'
+          && changed(['ts', 'st', 'win', 'end']) && d().st == 'done'
+          && ((me() == old().to && int(d().ts, 0, 1000)
+               && d().win == (old().fs > d().ts ? old().from : (d().ts > old().fs ? old().to : '')))
+              || (d().ts == -1 && nowMs() > old().dl && d().win == old().from));
       }
     }
   }

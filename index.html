@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-nykS2LBx71AadxErXWs4VQLiePTZtOdTcAz5npp9KfM=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-d+EU7TSaP22uYMh384Qi0p159NASUJOST2YkgFQzbVY=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1450,6 +1450,7 @@ async function oResolve(gd,ms,c,toScore){const gp="/groups/"+S.group.code,raw=aw
  else{const add=(m,n)=>{if(m)w.push([gp+"/members/"+m._id,{pts:(m.pts||0)+n}])};
   if(ff){add(A,20);note=T("+20 points")}else if(!win){add(A,10);add(Bm,10);note=T("+10 points chacun")}
   else{const g=win===c.from?Math.min(60,20+5*(c.gap||0)):20;add(win===c.from?A:Bm,g);add(win===c.from?Bm:A,5);note="+"+g+T(" points pour le gagnant");mine=win===S.on.uid?"+"+g+T(" points !"):T("+5 points pour avoir joué")}}
+ w.forEach(x=>{if(x[0].includes("/members/"))x[1].lc=c._id});
  try{await fCommit(w,raw.updateTime)}catch(e){if(e.status===400||e.status===409)return T("Ce défi était déjà terminé.");throw e}
  const on=(m,id)=>m&&m.name||(id===c.from?c.fromName:c.toName)||T("Ami");
  try{await oSend(c.from,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:c.fs,their:ts,forfeit:ff,note,opp:on(Bm,c.to)})}catch(e){}

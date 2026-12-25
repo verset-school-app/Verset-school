@@ -37,7 +37,7 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  const order=async p=>p.$$eval('.item b',e=>e.map(x=>x.innerText).filter(x=>/^(Anne|Ben|Carl)/.test(x)));
  ok(JSON.stringify(await order(A))===JSON.stringify(['Anne (toi)','Ben','Carl']),'Couronne : ordre initial '+(await order(A)));
  // places en double (deux arrivées au même moment) : Carl a la même place que Ben
- await C.evaluate(async()=>fSet('/groups/K7PM/members/'+S.on.uid,{rank:2}));
+ await C.evaluate(async()=>{const r=await fetch(FBU.fs+'/groups/K7PM/members/'+S.on.uid+'?updateMask.fieldPaths=rank',{method:'PATCH',headers:{'Authorization':'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({fields:{rank:{integerValue:'2'}}})});if(!r.ok)throw new Error('admin '+r.status)}); // accès administrateur de l'émulateur : contourne les règles
  // C (dernier) défie A (premier) à la Couronne et gagne
  await C.evaluate(()=>{window.__score=8;groupOnline()});await wait(C,'Anne');await C.click('.item:has-text("Anne") button:has-text("Desafiar"), .item:has-text("Anne") button:has-text("Défier")');ok(await wait(C,'48'),'C lance un défi Couronne');
  await C.evaluate(()=>groupOnline());await wait(C,'Anne');const t2=await txt(C);ok(/Ben[\s\S]*(Desafiar|Défier)/.test(t2),'écran C chargé');
@@ -51,7 +51,7 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  const pts=await A.evaluate(async()=>(await fList('/groups/K7PM/members')).map(m=>m.name+':'+m.pts).sort().join(','));ok(pts==='Anne:20,Ben:5,Carl:0','points '+pts);
  // forfait : C défie B aux points, délai dépassé
  await C.evaluate(()=>{window.__score=6;groupOnline('pts')});await wait(C,'Ben');await C.click('.item:has-text("Ben") button:has-text("Desafiar"), .item:has-text("Ben") button:has-text("Défier")');await C.waitForTimeout(1500);
- await C.evaluate(async()=>{const cs=await fList('/groups/K7PM/challenges');const c=cs.find(x=>x.st==='open');await fSet('/groups/K7PM/challenges/'+c._id,{dl:Date.now()-1000})});
+ await C.evaluate(async()=>{const cs=await fList('/groups/K7PM/challenges');const c=cs.find(x=>x.st==='open');const r=await fetch(FBU.fs+'/groups/K7PM/challenges/'+c._id+'?updateMask.fieldPaths=dl',{method:'PATCH',headers:{'Authorization':'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({fields:{dl:{integerValue:String(Date.now()-1000)}}})});if(!r.ok)throw new Error('admin '+r.status)}); // délai dépassé simulé (administrateur de l'émulateur)
  await Promise.all([A.evaluate(()=>groupOnline('pts')),B.evaluate(()=>groupOnline('pts'))]);await wait(B,'Carl');await wait(A,'Carl');await B.waitForTimeout(1500);
  const pts2=await A.evaluate(async()=>(await fList('/groups/K7PM/members')).map(m=>m.name+':'+m.pts).sort().join(','));ok(pts2==='Anne:20,Ben:5,Carl:20','forfait : '+pts2);
  const ffm=await C.evaluate(async()=>(await fList('/users/'+S.on.uid+'/inbox')).filter(m=>m.type==='gres'&&m.forfeit).map(m=>m.opp));ok(ffm.length===1&&ffm[0]==='Ben','forfait : un seul message, contre '+ffm.join('|'));

@@ -190,6 +190,7 @@ async function oResolve(gd,ms,c,toScore){const gp="/groups/"+S.group.code,raw=aw
  else{const add=(m,n)=>{if(m)w.push([gp+"/members/"+m._id,{pts:(m.pts||0)+n}])};
   if(ff){add(A,20);note="+20 points"}else if(!win){add(A,10);add(Bm,10);note="+10 points chacun"}
   else{const g=win===c.from?Math.min(60,20+5*(c.gap||0)):20;add(win===c.from?A:Bm,g);add(win===c.from?Bm:A,5);note="+"+g+" points pour le gagnant";mine=win===S.on.uid?"+"+g+" points !":"+5 points pour avoir joué"}}
+ w.forEach(x=>{if(x[0].includes("/members/"))x[1].lc=c._id});
  try{await fCommit(w,raw.updateTime)}catch(e){if(e.status===400||e.status===409)return "Ce défi était déjà terminé.";throw e}
  const on=(m,id)=>m&&m.name||(id===c.from?c.fromName:c.toName)||"Ami";
  try{await oSend(c.from,{type:"gres",gid:S.group.code,gname:S.group.name,cid:c._id,win,my:c.fs,their:ts,forfeit:ff,note,opp:on(Bm,c.to)})}catch(e){}
