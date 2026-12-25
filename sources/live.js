@@ -15,7 +15,7 @@ function dModes(){return[
 const DTH=()=>Object.keys(THEMES).filter(t=>VERSES.filter(v=>v.th===t).length>=10);
 const dMode=m=>dModes().find(x=>x[0]===m)||dModes()[0];
 const dThemed=m=>m==="mot"||m==="ref";
-function dName(cfg){const md=dMode(cfg.m),t=dThemed(cfg.m)&&cfg.t>=0?DTH()[cfg.t]:null;return md[1]+(t?" · "+t:"")}
+function dName(cfg){const md=dMode(cfg.m),t=dThemed(cfg.m)&&cfg.t>=0?DTH()[cfg.t]:null;return md[1]+(t?" · "+TL(t):"")}
 function dCfgStr(cfg){return cfg.m+(dThemed(cfg.m)&&cfg.t>=0?"."+cfg.t:"")}
 function dCfgParse(s){const m=/^([a-z0-9]{2,3})(?:\.(\d{1,2}))?$/.exec(s||"");if(!m||!dModes().some(x=>x[0]===m[1]))return{m:"mix",t:-1};return{m:m[1],t:m[2]!=null&&+m[2]<DTH().length?+m[2]:-1}}
 function dSurprise(){const ms=dModes().map(x=>x[0]),m=pick(ms);return{m,t:dThemed(m)&&Math.random()<.6?Math.floor(Math.random()*DTH().length):-1}}

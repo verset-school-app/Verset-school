@@ -10,6 +10,7 @@ await pg.evaluate(()=>journal());await pg.waitForTimeout(200);
 await pg.evaluate(()=>{const b=[...document.querySelectorAll('main button.link')].find(x=>/journal|diario/i.test(x.textContent));b&&b.click()});
 await pg.evaluate(()=>{const b=[...document.querySelectorAll('main .jcard button')].find(x=>/Share|Compartir|Tell|Contar|Testim/i.test(x.textContent));b&&b.click()});
 t.push(...await pg.evaluate(()=>window.__c));
+const dn=await pg.evaluate(()=>{try{return dName({m:'ref',t:5})}catch(e){return 'ERR '+e.message}});if(/Prière|ERR/.test(dn))errs.push(L+' nom du duel : '+dn);
 if(t.length<4)errs.push(L+' textes capturés : '+t.length);
 t.forEach(x=>{if(FR.test(x))errs.push(L+' français restant : '+x.slice(0,90))});
 await c.close()}
