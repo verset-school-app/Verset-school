@@ -23,7 +23,7 @@ def tw(s,sem):
     out=[];p=0
     for a,b,v in _scan(s)[1]:
         if v in sem: continue
-        out.append(s[p:a]);out.append('T('+s[a:b]+')');p=b
+        out.append(s[p:a]);out.append((' ' if a and (s[a-1].isalnum() or s[a-1] in '_$') else '')+'T('+s[a:b]+')');p=b
     out.append(s[p:]);return ''.join(out)
 _src={f:open(f,encoding='utf-8').read() for f in ['app.js','live.js','online.js']}
 SEM=set().union(*[_scan(x)[0] for x in _src.values()])
