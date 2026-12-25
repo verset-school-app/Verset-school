@@ -136,7 +136,7 @@ const w=h("div",{class:"sheet "+(ok?"ok":"bad"),role:"dialog","aria-label":ok?"B
  !ok&&answer?h("p",{},"Bonne réponse : ",h("b",{},answer)):null,
  expl?h("p",{},expl):null,
  ref?quote(ref):null,
- btn,h("button",{type:"button",class:"link",style:"padding:2px",onclick:()=>copy("Erreur possible dans Verset School\nQuestion ou écran : "+(title||"quiz")+"\nRéférence : "+(ref||"")+"\nRéponse donnée par l'appli : "+(answer||"")+"\nCe qui me semble faux : ",rep)},"Signaler une erreur"),rep));
+ btn,h("button",{type:"button",class:"link",style:"padding:2px",onclick:()=>copy("Erreur possible dans Verset School\nQuestion ou écran : "+((((document.querySelector("main .prompt")||document.querySelector("main h1")||{}).textContent)||"quiz").trim().slice(0,200))+"\nRéférence : "+(ref?TB(ref)+(LANG!=="fr"&&TB(ref)!==ref?" ("+ref+")":""):"")+"\nRéponse donnée par l'appli : "+(answer||"")+"\nCe qui me semble faux : ",rep)},"Signaler une erreur"),rep));
 document.body.append(w);const sp=h("div",{style:"height:"+(w.offsetHeight+12)+"px"});$app.append(sp);later(()=>{btn.focus({preventScroll:true});sp.scrollIntoView({block:"end",behavior:reduce?"auto":"smooth"})},60)}
 
 function quote(ref){const t=REFTXT[ref]||((all().find(v=>v.ref===ref)||{}).txt);return h("div",{class:"quote"},t?h("p",{class:"verse",style:"font-size:1rem"},"« "+(t.length>340?t.slice(0,337)+"…":t)+" »"):null,h("p",{class:"refl"},t?null:"À vérifier dans ta Bible : ",h("a",{href:bgUrl(ref),target:"_blank",rel:"noopener"},ref+" · Segond 1910",ic("ext"))))}
