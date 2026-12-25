@@ -1,5 +1,5 @@
 // Verset School : s'ouvre vite, même avec un réseau faible, fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v85";
+const CACHE = "verset-school-v86";
 const AUDIO = "vs-audio-1"; // voix des versets : gardée d'une version à l'autre
 const BIBLE = "vs-bible-1"; // livres de la Bible lus dans l'ordre : gardés d'une version à l'autre
 // Voix refaites (texte corrigé) : l'ancienne copie gardée sur le téléphone est effacée, la nouvelle se télécharge à la prochaine écoute.
@@ -39,7 +39,8 @@ const part = async (req, res) => {
   if (start >= size) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
   return new Response(buf.slice(start, end + 1), { status: 206, headers: { "Content-Type": res.headers.get("Content-Type") || "audio/mpeg", "Content-Range": "bytes " + start + "-" + end + "/" + size, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes" } });
 };
-const keep = (req, res) => (res.ok && new URL(req.url).origin === location.origin) || (req.url.includes("fonts.g") && (res.ok || res.type === "opaque"));
+const FONTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
+const keep = (req, res) => (res.ok && new URL(req.url).origin === location.origin) || (FONTS.has(new URL(req.url).hostname) && (res.ok || res.type === "opaque"));
 const refresh = req => fetch(req).then(res => {
   if (keep(req, res)) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
   return res;
@@ -48,7 +49,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin && !req.url.includes("fonts.g")) return; // compteur de visites, PeerJS : pas de cache
+  if (url.origin !== location.origin && !FONTS.has(url.hostname)) return; // compteur de visites, PeerJS : pas de cache
   if (url.origin === location.origin && url.pathname.includes("/audio/")) {
     // Voix : depuis le téléphone si déjà écoutée, sinon téléchargée en entier une fois puis gardée.
     // Safari (iPhone) lit les sons par morceaux : on renvoie le morceau demandé (réponse 206).

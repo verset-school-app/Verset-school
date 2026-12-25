@@ -14,4 +14,14 @@ await pg.goto(URL+'#groupe-ZZ99-'+encodeURIComponent(P));await pg.waitForTimeout
 const r=await pg.evaluate(()=>{const s=ic('<img src=x onerror="window.__xss=1">');document.body.append(s);return [window.__xss||0,document.querySelectorAll('img[src="x"]').length]});
 await pg.waitForTimeout(300);const x=await pg.evaluate(()=>window.__xss||0);
 if(x||r[1])errs.push('texte piégé interprété comme du code : '+JSON.stringify([x,r]));
+// Code de restauration : la clé de connexion en ligne n'est jamais copiée, et un code collé ne remplace ni l'identité ni le prototype.
+const bk=await pg.evaluate(async()=>{S.on={uid:'U1',rt:'SECRET-TOKEN',code:'K7PM2Q'};save();let got='';window.copy=t=>{got=t};me('reglages');await new Promise(r=>setTimeout(r,300));const btn=[...document.querySelectorAll('main button')].find(x=>/Copier mon code/.test(x.textContent));btn&&btn.click();
+ const inp=[...document.querySelectorAll('main textarea, main input')].find(x=>x.closest('section')&&x.closest('section').contains(btn));
+ const evil='{"log":[],"mine":[],"name":"Pirate","on":{"uid":"ATTACKER","rt":"EVIL"},"__proto__":{"polluted":1}}';
+ if(inp){inp.value=evil;const rb=[...document.querySelectorAll('main button')].find(x=>/^Restaurer$/.test(x.textContent.trim()));rb&&rb.click()}
+ await new Promise(r=>setTimeout(r,300));return [got.includes('SECRET-TOKEN'),!!btn,!!inp,S.on&&S.on.uid,S.name,({}).polluted,S.polluted]});
+if(bk[0])errs.push('la clé de connexion est copiée dans le code de restauration');
+if(!bk[1]||!bk[2])errs.push('écran de restauration introuvable : '+JSON.stringify(bk));
+else{if(bk[3]!=='U1')errs.push('un code collé a remplacé l identité en ligne : '+bk[3]);if(bk[4]!=='Pirate')errs.push('la restauration ne marche plus : '+bk[4]);if(bk[5]||bk[6])errs.push('pollution du prototype')}
+const sw=require('fs').readFileSync(require('path').join(__dirname,'..','sw.js'),'utf8');if(/includes\("fonts\.g"\)/.test(sw))errs.push('sw.js : filtre des polices trop large');
 console.log('ERRORS',JSON.stringify(errs));await b.close()})()

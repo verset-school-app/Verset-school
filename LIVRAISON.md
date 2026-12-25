@@ -78,9 +78,9 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 - [x] Sécurité : icônes sans injection de code (un nom de thème piégé pouvait s'exécuter)
 - [x] Sécurité : politique CSP avec empreintes des scripts internes, services autorisés listés
 - [x] Sécurité : liens externes en noopener, BibleGateway encodé (vérifié)
-- [ ] Sécurité : relire firestore.rules (champs, tailles, anti-triche classements et défis), tests de refus sur l'émulateur
-- [ ] Sécurité : code de restauration collé validé (types et tailles) avant d'être chargé
-- [ ] Sécurité : sw.js ne met en cache que l'origine
+- [ ] Sécurité : relire firestore.rules (champs, tailles, anti-triche classements et défis), tests de refus sur l'émulateur. Points relevés au tour P2-2 : défis modifiables sur tous leurs champs par les deux joueurs (from/to compris) ; fiche d'un membre de groupe modifiable par n'importe quel membre (points, place) ; codes amis sans contrôle de contenu ; messages sans contrôle de type ; ajout dans la liste d'amis d'un autre sans son accord ; longueur des prénoms non limitée
+- [x] Sécurité : code de restauration collé validé (types et tailles) avant d'être chargé
+- [x] Sécurité : sw.js ne met en cache que l'origine (et les deux serveurs de polices Google)
 - [ ] Compte : connexion par e-mail reliée au compte anonyme (fournisseur à activer par le propriétaire)
 - [ ] Compte : progrès sauvegardés et retrouvés sur un autre téléphone
 - [ ] Compte : recherche d'amis par pseudo
@@ -97,3 +97,4 @@ Accès GitHub refusé (403) depuis le 22/12 : les commits restent dans la sessio
 
 ### Journal phase 2
 - 25/12, tour P2-1 (v85) : faille corrigée : une icône au nom inconnu (thème d'un verset, code de restauration collé) était insérée telle quelle dans la page et pouvait exécuter du code ; politique de sécurité du contenu (CSP) : seuls les scripts de l'appli (par empreinte) et les services listés (Firebase, GoatCounter, PeerJS, polices Google) sont autorisés, plus d'objets ni de formulaires externes ; compteur de visites chargé en https ; nouveau test tests/security_test.js (CSP active, script injecté bloqué, nom, groupe, journal et notes piégés affichés comme du texte), qui échoue bien sur l'ancienne version.
+- 25/12, tour P2-2 (v86) : faille corrigée : « Copier mon code » copiait aussi la clé de connexion en ligne (envoyer son code donnait accès à son compte d'amis) ; elle n'est plus copiée ; « Restaurer » ne reprend plus l'identité en ligne d'un code collé, ignore les clés spéciales (__proto__, constructor), limite la taille du code et du prénom ; cache hors connexion : seuls l'appli et les deux vrais serveurs de polices Google (avant : toute adresse contenant « fonts.g ») ; relecture de firestore.rules : 6 points à durcir notés dans la feuille de route ; test de sécurité étendu.
