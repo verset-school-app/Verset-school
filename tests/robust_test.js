@@ -7,8 +7,8 @@ const cases={json_casse:'{oops',nul:'null',tableau:'[]',nombre:'42',
 for(const [k,v] of Object.entries(cases)){const p=await b.newPage({viewport:{width:390,height:800}});p.on('pageerror',e=>E.push(k+' : '+e.message.slice(0,100)));
  await p.addInitScript(v=>{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('verset-school',v)}},v);
  await p.goto(URL);await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelectorAll('[class*=splash]').forEach(e=>e.remove()));
- const fns=k==='types_faux'?await p.evaluate(()=>Object.getOwnPropertyNames(window).filter(f=>{try{return typeof window[f]==='function'&&window[f].length===0&&/^[a-z][A-Za-z]{2,}$/.test(f)&&window[f].toString().includes('render(')&&!/^(oActivate|oAccount|live|duel|oLive|oSync|oBackup|install|share|copy|save|load|boot|start|splash|tick|step|clear|reset|wipe|track)/.test(f)}catch(e){return false}})):['home','learn','games','discover','me'];
- for(const f of fns){try{await p.evaluate(f+'()')}catch(e){E.push(k+' '+f+' : '+e.message.slice(0,90))}await p.waitForTimeout(200)}
+ const fns=k==='types_faux'?await p.evaluate(()=>Object.getOwnPropertyNames(window).filter(f=>{try{return typeof window[f]==='function'&&window[f].length===0&&/^[a-z][A-Za-z]{2,}$/.test(f)&&window[f].toString().includes('render(')&&!/^(oActivate|oAccount|live|duel|oLive|oSync|oBackup|install|share|copy|save|load|boot|start|splash|tick|step|clear|reset|wipe|track)/.test(f)}catch(e){return false}}).concat(["me('bilan')","me('badges')","me('reglages')"])):['home','learn','games','discover','me'];
+ for(const f of fns){try{await p.evaluate(/\)$/.test(f)?f:f+'()')}catch(e){E.push(k+' '+f+' : '+e.message.slice(0,90))}await p.waitForTimeout(200)}
  if(k==='types_faux'){const n=await p.evaluate(()=>S.name.length);if(n>40)E.push('prénom non limité : '+n)}
  if(!await p.evaluate(()=>!!document.querySelector('main h1')))E.push(k+' : écran vide');await p.close()}
 console.log('ERRORS',JSON.stringify(E));await b.close()})()

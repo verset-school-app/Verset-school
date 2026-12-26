@@ -543,3 +543,4 @@ main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 /* en-têtes sur petit écran : titre qui rapetisse au lieu de passer sous les boutons */
 .top h1{min-width:0;font-size:clamp(1.2rem,6.4vw,1.55rem);overflow-wrap:break-word}.top>.btn,.top>.chip{flex:none}
 @media (max-width:359px){.top .btn .lbl{display:none}.top .btn.sm{padding-inline:12px}}
+@media (max-width:359px){.grid2.acts{grid-template-columns:1fr;gap:8px}}

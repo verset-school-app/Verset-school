@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-QdMLmS94rE8PUAiqE+51V8OayRv7urMDa9WmZxrwW+U=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-tqeKLcJ+46IxCrfZZ4owshadyJOTg2JBSvXeAks4wRw=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -562,6 +562,7 @@ main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 /* en-têtes sur petit écran : titre qui rapetisse au lieu de passer sous les boutons */
 .top h1{min-width:0;font-size:clamp(1.2rem,6.4vw,1.55rem);overflow-wrap:break-word}.top>.btn,.top>.chip{flex:none}
 @media (max-width:359px){.top .btn .lbl{display:none}.top .btn.sm{padding-inline:12px}}
+@media (max-width:359px){.grid2.acts{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
 <body>
@@ -2647,7 +2648,7 @@ function challenges(){const st=c=>{const x=S.ch[c.id];if(!x)return 1;const u=new
  return h("div",{class:"stack"},list.map(c=>{const s=S.ch[c.id],until=s?(()=>{const d=new Date(s.d+"T12:00");d.setDate(d.getDate()+c.len);return d.toLocaleDateString("fr-CA")})():null,live=s&&day()<until,ev=s?S.log.filter(x=>x.t>=s.t&&x.d<until):[],n=Math.min(c.goal,c.f(ev)),win=n>=c.goal,out=h("p",{class:"muted small","aria-live":"polite"});
 const text=T("Je te lance le défi « ")+TL(c.n)+T(" » sur Verset School : ")+TL(c.d).toLowerCase()+T(". Tu relèves ? ")+location.href;
 return h("section",{class:"card",style:"--c:"+c.c},h("div",{class:"row"},h("span",{class:"sq",style:"background:"+c.c},ic(win?"check":"bolt")),h("div",{class:"grow"},h("h2",{},c.n),h("p",{class:"muted small"},c.d))),s?bar(n,c.goal,c.c):null,s?h("p",{class:"small",style:"font-weight:800"},win?T("Défi réussi !"):n+T(" sur ")+c.goal+(live?"":T(" · temps écoulé"))):null,
- h("div",{class:"grid2"},!live||win?B(s?T("Recommencer"):T("Relever"),()=>{S.ch[c.id]={d:day(),t:Date.now()};save();gok(null);me()},"sm",c.c):B(T("S'entraîner"),()=>verse(nextVerse()),"sm",c.c),B([ic("users"),T("Défier un ami")],()=>copy(text,out),"ghost sm")),out)}),CHALL.length>1?h("button",{type:"button",class:"link",style:"justify-self:center",onclick:()=>{CH_ALL=!CH_ALL;me()}},CH_ALL?T("Afficher un seul défi"):T("Voir tous les défis (")+CHALL.length+")"):null)}
+ h("div",{class:"grid2 acts"},!live||win?B(s?T("Recommencer"):T("Relever"),()=>{S.ch[c.id]={d:day(),t:Date.now()};save();gok(null);me()},"sm",c.c):B(T("S'entraîner"),()=>verse(nextVerse()),"sm",c.c),B([ic("users"),T("Défier un ami")],()=>copy(text,out),"ghost sm")),out)}),CHALL.length>1?h("button",{type:"button",class:"link",style:"justify-self:center",onclick:()=>{CH_ALL=!CH_ALL;me()}},CH_ALL?T("Afficher un seul défi"):T("Voir tous les défis (")+CHALL.length+")"):null)}
 
 
 /* ---------- groupe d'église (sans serveur) ---------- */
