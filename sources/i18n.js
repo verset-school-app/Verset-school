@@ -1,12 +1,12 @@
 /* Langues : français (texte d'origine), anglais, espagnol.
-   I18N est injecté par build.py depuis lang.json. Les chaînes de app.js et live.js
+   I18N vient de lang/<langue>.js (LUI), construit depuis lang.json : le français n'en a pas besoin. Les chaînes de app.js et live.js
    sont entourées de T() au moment de la construction. */
 const LANGS=[["fr","Français"],["en","English"],["es","Español"]];
 let LANG=(()=>{try{const l=localStorage.getItem("vs-lang");return l==="en"||l==="es"?l:"fr"}catch(e){return "fr"}})();
 const VNAME={fr:"Louis Segond 1910",en:"King James Version",es:"Reina-Valera 1909"}[LANG];
 const BGVER={fr:"LSG",en:"KJV",es:"RVA"}[LANG];
 const LOCALE={fr:"fr-FR",en:"en-GB",es:"es-ES"}[LANG];
-const UI=LANG==="fr"?null:I18N.ui[LANG],DLAB=LANG==="fr"?null:I18N.labels[LANG],BK=LANG==="fr"?null:I18N.books[LANG];
+const UI=LANG==="fr"?null:I18N.ui[LANG]||null,DLAB=LANG==="fr"?null:I18N.labels[LANG]||null,BK=LANG==="fr"?null:I18N.books[LANG]||null;
 function T(s){if(!UI||typeof s!=="string")return s;const t=UI[s];return t===undefined?s:t}
 /* La langue choisie est téléchargée avant de recharger : elle reste ensuite disponible hors connexion. */
 function setLang(l){try{localStorage.setItem("vs-lang",l)}catch(e){}const go=()=>location.reload();if(l==="fr")go();else fetch("lang/"+l+".js").then(go,go)}

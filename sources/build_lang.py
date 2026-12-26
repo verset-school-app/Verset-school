@@ -105,6 +105,7 @@ const o={};for(const x of [c.REFTXT,c.REFTXT2,c.PTXT,c.PBV])for(const k in x)o[k
     G=json.load(open(os.path.join(H,'i18n','games.json'),encoding='utf-8'))
     os.makedirs(os.path.join(R,'lang'),exist_ok=True)
     global RULES
+    LJ=json.load(open(os.path.join(H,'lang.json'),encoding='utf-8'))  # textes de l'interface : seulement dans le fichier de la langue choisie
     for l in ('en','es'):
         RULES=rules(l)
         ct=json.load(open(os.path.join(H,'i18n',f'content.{l}.json'),encoding='utf-8'))
@@ -116,7 +117,7 @@ const o={};for(const x of [c.REFTXT,c.REFTXT2,c.PTXT,c.PBV])for(const k in x)o[k
         g=dict(G[l]);cw,np,nw=crossword(g.pop('CW'),7)
         if np!=nw:raise SystemExit(f'{l}: crossword {np}/{nw}')
         g['CWD']=cw
-        js='/* Verset School : contenus en '+l+'. Fichier construit par sources/build_lang.py. */\nvar CTD='+json.dumps(ct,ensure_ascii=False,separators=(',',':'))+',QTD='+json.dumps(qt,ensure_ascii=False,separators=(',',':'))+',GD='+json.dumps(g,ensure_ascii=False,separators=(',',':'))+',VX='+json.dumps(RULES,ensure_ascii=False,separators=(',',':'))+';\n'
+        js='/* Verset School : contenus en '+l+'. Fichier construit par sources/build_lang.py. */\nvar CTD='+json.dumps(ct,ensure_ascii=False,separators=(',',':'))+',QTD='+json.dumps(qt,ensure_ascii=False,separators=(',',':'))+',GD='+json.dumps(g,ensure_ascii=False,separators=(',',':'))+',VX='+json.dumps(RULES,ensure_ascii=False,separators=(',',':'))+',LUI='+json.dumps({k:{l:LJ[k][l]} for k in ('ui','books','labels')},ensure_ascii=False,separators=(',',':'))+';\n'
         open(os.path.join(R,'lang',l+'.js'),'w',encoding='utf-8').write(js)
         print(l,'contenus',len(ct),'citations',len(qt),'manquantes',miss,'grille',cw['h'],'x',cw['w'])
 if __name__=='__main__':main()
