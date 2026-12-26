@@ -10,9 +10,9 @@ const FBU={auth:(FBX?FBX.emu+"/":"https://")+"identitytoolkit.googleapis.com",st
 const ODAY=864e5,OCODE=[..."ABCDEFGHJKMNPQRSTUVWXYZ23456789"];
 const oId=n=>Array.from({length:n},()=>OCODE[Math.floor(Math.random()*OCODE.length)]).join("");
 let OT={t:null,exp:0};
-async function oSignUp(){const r=await fetch(FBU.auth+"/v1/accounts:signUp?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})});if(!r.ok)throw new Error("signup "+r.status);const j=await r.json();OT={t:j.idToken,exp:Date.now()+(+j.expiresIn)*1000};return{uid:j.localId,rt:j.refreshToken}}
+async function oSignUp(){const r=await tfetch(FBU.auth+"/v1/accounts:signUp?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})});if(!r.ok)throw new Error("signup "+r.status);const j=await r.json();OT={t:j.idToken,exp:Date.now()+(+j.expiresIn)*1000};return{uid:j.localId,rt:j.refreshToken}}
 async function oToken(){if(OT.t&&Date.now()<OT.exp-6e4)return OT.t;if(!S.on||!S.on.rt)throw new Error("noauth");
- const r=await fetch(FBU.sts+"/v1/token?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(S.on.rt)});
+ const r=await tfetch(FBU.sts+"/v1/token?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(S.on.rt)});
  if(!r.ok)throw new Error("token "+r.status);const j=await r.json();OT={t:j.id_token,exp:Date.now()+(+j.expires_in)*1000};if(j.refresh_token&&j.refresh_token!==S.on.rt){S.on.rt=j.refresh_token;save()}return OT.t}
 /* Firestore : conversion des valeurs */
 const fEnc=v=>v==null?{nullValue:null}:typeof v==="boolean"?{booleanValue:v}:typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==="string"?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(fEnc)}}:{mapValue:{fields:fFields(v)}};
@@ -20,6 +20,8 @@ const fFields=o=>{const f={};for(const k in o)if(o[k]!==undefined)f[k]=fEnc(o[k]
 const fDec=x=>"stringValue" in x?x.stringValue:"integerValue" in x?+x.integerValue:"doubleValue" in x?x.doubleValue:"booleanValue" in x?x.booleanValue:"arrayValue" in x?(x.arrayValue.values||[]).map(fDec):"mapValue" in x?fObj(x.mapValue.fields||{}):"timestampValue" in x?Date.parse(x.timestampValue):null;
 const fObj=f=>{const o={};for(const k in f)o[k]=fDec(f[k]);return o};
 const fDoc=d=>d&&d.name?Object.assign(fObj(d.fields||{}),{_id:d.name.split("/").pop()}):null;
+/* requête réseau avec limite de temps (15 s) : jamais d'attente sans fin sur un réseau bloqué */
+async function tfetch(u,o,ms=15000){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms);try{return await fetch(u,Object.assign({},o,{signal:ac.signal}))}catch(e){if(e&&e.name==="AbortError"){const x=new Error("timeout");x.status=0;throw x}throw e}finally{clearTimeout(to)}}
 async function fReq(method,path,body){if(navigator.onLine===false){const e=new Error("offline");e.status=0;throw e}const t=await oToken(),ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);let r;try{r=await fetch(FBU.fs+path,{method,signal:ac.signal,headers:{"Authorization": "Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})}finally{clearTimeout(to)}
  if(r.status===404&&method==="GET")return null;if(!r.ok){const e=new Error("fs "+r.status);e.status=r.status;throw e}const x=await r.text();return x?JSON.parse(x):null}
 const fGet=async p=>fDoc(await fReq("GET",p));
@@ -242,7 +244,7 @@ function oLiveStart(){if(OLIVE.iv||!ONLINE)return;OLIVE.iv=setInterval(oLivePoll
 /* ---------- Compte e-mail : relie le compte anonyme (amis, groupes gardés), sauvegarde des progrès, suppression ----------
    Écran caché tant que le fournisseur « E-mail / Mot de passe » n'est pas activé dans Firebase ou que les règles v2 ne sont pas publiées. */
 let OEM=null;
-async function oAuth(path,body){const r=await fetch(FBU.auth+"/v1/accounts:"+path+"?key="+FBC.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+async function oAuth(path,body){const r=await tfetch(FBU.auth+"/v1/accounts:"+path+"?key="+FBC.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
  if(!r.ok){const e=new Error((j.error&&j.error.message)||"auth "+r.status);e.status=r.status;throw e}return j}
 const oAuthOff=m=>/PASSWORD_LOGIN_DISABLED|OPERATION_NOT_ALLOWED|ADMIN_ONLY_OPERATION/.test(m||"");
 async function oEmailOn(){if(OEM!==null)return OEM;if(navigator.onLine===false)return false;

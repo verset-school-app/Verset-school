@@ -24,7 +24,8 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
  S.journal=S.journal.filter(x=>x&&typeof x==="object"&&typeof x.t==="string"&&x.t.trim()).map((x,i)=>Object.assign(x,{id:typeof x.id==="string"?x.id:"j"+i+"_"+Date.now(),n:+x.n>0?Math.floor(+x.n):0,d:+x.d||Date.now()}));
  S.pdays=S.pdays.filter(x=>typeof x==="string");if(S.mysth!=null&&!Array.isArray(S.mysth))S.mysth=[];if(S.rec!=null&&(typeof S.rec!=="object"||Array.isArray(S.rec)))S.rec={};
- if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null}
+ if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null;
+ if(S.name!=null)S.name=typeof S.name==="string"?S.name.slice(0,40):"";if(S.fsent!=null&&(typeof S.fsent!=="object"||Array.isArray(S.fsent)))S.fsent={}}
 try{fixS()}catch(e){}
 const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast("Mémoire du téléphone pleine : tes derniers progrès ne sont pas enregistrés. Libère un peu de place.",5000)}catch(x){}},0)}}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-CA")};

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-VOkuAto/afYjiKGt0BWR0p+4kH4JPeHhvK2l79axc+U=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-d18Q0YIzaAEh8Fbl/UsjlMz+dw6WRN2NVcUYrQfgOOo=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1293,9 +1293,9 @@ const FBU={auth:(FBX?FBX.emu+"/":"https://")+"identitytoolkit.googleapis.com",st
 const ODAY=864e5,OCODE=[..."ABCDEFGHJKMNPQRSTUVWXYZ23456789"];
 const oId=n=>Array.from({length:n},()=>OCODE[Math.floor(Math.random()*OCODE.length)]).join("");
 let OT={t:null,exp:0};
-async function oSignUp(){const r=await fetch(FBU.auth+"/v1/accounts:signUp?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})});if(!r.ok)throw new Error("signup "+r.status);const j=await r.json();OT={t:j.idToken,exp:Date.now()+(+j.expiresIn)*1000};return{uid:j.localId,rt:j.refreshToken}}
+async function oSignUp(){const r=await tfetch(FBU.auth+"/v1/accounts:signUp?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})});if(!r.ok)throw new Error("signup "+r.status);const j=await r.json();OT={t:j.idToken,exp:Date.now()+(+j.expiresIn)*1000};return{uid:j.localId,rt:j.refreshToken}}
 async function oToken(){if(OT.t&&Date.now()<OT.exp-6e4)return OT.t;if(!S.on||!S.on.rt)throw new Error("noauth");
- const r=await fetch(FBU.sts+"/v1/token?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(S.on.rt)});
+ const r=await tfetch(FBU.sts+"/v1/token?key="+FBC.apiKey,{method: "POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(S.on.rt)});
  if(!r.ok)throw new Error("token "+r.status);const j=await r.json();OT={t:j.id_token,exp:Date.now()+(+j.expires_in)*1000};if(j.refresh_token&&j.refresh_token!==S.on.rt){S.on.rt=j.refresh_token;save()}return OT.t}
 /* Firestore : conversion des valeurs */
 const fEnc=v=>v==null?{nullValue:null}:typeof v==="boolean"?{booleanValue:v}:typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==="string"?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(fEnc)}}:{mapValue:{fields:fFields(v)}};
@@ -1303,6 +1303,8 @@ const fFields=o=>{const f={};for(const k in o)if(o[k]!==undefined)f[k]=fEnc(o[k]
 const fDec=x=>"stringValue" in x?x.stringValue:"integerValue" in x?+x.integerValue:"doubleValue" in x?x.doubleValue:"booleanValue" in x?x.booleanValue:"arrayValue" in x?(x.arrayValue.values||[]).map(fDec):"mapValue" in x?fObj(x.mapValue.fields||{}):"timestampValue" in x?Date.parse(x.timestampValue):null;
 const fObj=f=>{const o={};for(const k in f)o[k]=fDec(f[k]);return o};
 const fDoc=d=>d&&d.name?Object.assign(fObj(d.fields||{}),{_id:d.name.split("/").pop()}):null;
+/* requête réseau avec limite de temps (15 s) : jamais d'attente sans fin sur un réseau bloqué */
+async function tfetch(u,o,ms=15000){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms);try{return await fetch(u,Object.assign({},o,{signal:ac.signal}))}catch(e){if(e&&e.name==="AbortError"){const x=new Error("timeout");x.status=0;throw x}throw e}finally{clearTimeout(to)}}
 async function fReq(method,path,body){if(navigator.onLine===false){const e=new Error("offline");e.status=0;throw e}const t=await oToken(),ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);let r;try{r=await fetch(FBU.fs+path,{method,signal:ac.signal,headers:{"Authorization": "Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})}finally{clearTimeout(to)}
  if(r.status===404&&method==="GET")return null;if(!r.ok){const e=new Error("fs "+r.status);e.status=r.status;throw e}const x=await r.text();return x?JSON.parse(x):null}
 const fGet=async p=>fDoc(await fReq("GET",p));
@@ -1525,7 +1527,7 @@ function oLiveStart(){if(OLIVE.iv||!ONLINE)return;OLIVE.iv=setInterval(oLivePoll
 /* ---------- Compte e-mail : relie le compte anonyme (amis, groupes gardés), sauvegarde des progrès, suppression ----------
    Écran caché tant que le fournisseur « E-mail / Mot de passe » n'est pas activé dans Firebase ou que les règles v2 ne sont pas publiées. */
 let OEM=null;
-async function oAuth(path,body){const r=await fetch(FBU.auth+"/v1/accounts:"+path+"?key="+FBC.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+async function oAuth(path,body){const r=await tfetch(FBU.auth+"/v1/accounts:"+path+"?key="+FBC.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
  if(!r.ok){const e=new Error((j.error&&j.error.message)||"auth "+r.status);e.status=r.status;throw e}return j}
 const oAuthOff=m=>/PASSWORD_LOGIN_DISABLED|OPERATION_NOT_ALLOWED|ADMIN_ONLY_OPERATION/.test(m||"");
 async function oEmailOn(){if(OEM!==null)return OEM;if(navigator.onLine===false)return false;
@@ -1627,7 +1629,8 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
  S.journal=S.journal.filter(x=>x&&typeof x==="object"&&typeof x.t==="string"&&x.t.trim()).map((x,i)=>Object.assign(x,{id:typeof x.id==="string"?x.id:"j"+i+"_"+Date.now(),n:+x.n>0?Math.floor(+x.n):0,d:+x.d||Date.now()}));
  S.pdays=S.pdays.filter(x=>typeof x==="string");if(S.mysth!=null&&!Array.isArray(S.mysth))S.mysth=[];if(S.rec!=null&&(typeof S.rec!=="object"||Array.isArray(S.rec)))S.rec={};
- if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null}
+ if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null;
+ if(S.name!=null)S.name=typeof S.name==="string"?S.name.slice(0,40):"";if(S.fsent!=null&&(typeof S.fsent!=="object"||Array.isArray(S.fsent)))S.fsent={}}
 try{fixS()}catch(e){}
 const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast(T("Mémoire du téléphone pleine : tes derniers progrès ne sont pas enregistrés. Libère un peu de place."),5000)}catch(x){}},0)}}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-CA")};
