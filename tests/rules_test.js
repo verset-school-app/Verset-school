@@ -21,6 +21,16 @@ async function commit(tok,writes){const r=await fetch(FS+':commit',{method:'POST
  expect('code ami : au nom d\'un autre',await put(B.t,'/codes/D'+R,{uid:A.uid},true),false);
  expect('code ami : champ en trop',await put(B.t,'/codes/E'+R,{uid:B.uid,x:1},true),false);
  expect('code ami : modifié',await put(B.t,'/codes/C'+R,{uid:B.uid}),false);
+ // sauvegarde privée et suppressions
+ const del=async(tok,path)=>(await fetch(FS+path,{method:'DELETE',headers:{'Authorization':'Bearer '+tok}})).status;
+ expect('sauvegarde normale',await put(A.t,'/users/'+A.uid+'/private/backup',{data:'{"log":[]}',upd:now}),true);
+ expect('sauvegarde : écrite par un autre',await put(B.t,'/users/'+A.uid+'/private/backup',{data:'{}',upd:now}),false);
+ expect('sauvegarde : autre document privé',await put(A.t,'/users/'+A.uid+'/private/secret',{data:'x',upd:now}),false);
+ expect('sauvegarde : champ en trop',await put(A.t,'/users/'+A.uid+'/private/backup',{data:'{}',upd:now,admin:true}),false);
+ expect('code ami : supprimé par un autre',await del(B.t,'/codes/C'+R),false);
+ expect('lien d\'ami : créé',await put(B.t,'/users/'+A.uid+'/friends/'+B.uid,{name:'Ben',since:now}),true);
+ expect('lien d\'ami : retiré par l\'ami',await del(B.t,'/users/'+A.uid+'/friends/'+B.uid),true);
+ expect('lien d\'ami : retiré par un tiers',await del(C.t,'/users/'+A.uid+'/friends/'+B.uid),false);
  // messages
  expect('message normal',await put(B.t,'/users/'+A.uid+'/inbox/m'+R,{from:B.uid,fromName:'Ben',ts:now,read:false,type:'cheer'},true),true);
  expect('message : faux expéditeur',await put(B.t,'/users/'+A.uid+'/inbox/n'+R,{from:C.uid,fromName:'Carl',ts:now,read:false,type:'cheer'},true),false);

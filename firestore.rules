@@ -27,19 +27,26 @@ service cloud.firestore {
         && (!('code' in d()) || (str(d().code, 12) && (resource == null || !('code' in old()) || d().code == old().code)));
       allow delete: if signed() && me() == uid;
 
-      // Liste d'amis : chacun s'ajoute dans la liste de l'autre ; seul le propriétaire retire quelqu'un
+      // Liste d'amis : chacun s'ajoute dans la liste de l'autre ; chacun des deux peut retirer le lien
       match /friends/{fid} {
         allow read: if signed() && me() == uid;
         allow create, update: if signed() && (me() == uid || me() == fid)
           && only(['name', 'since']) && str(d().name, 40) && d().since is int;
-        allow delete: if signed() && me() == uid;
+        allow delete: if signed() && (me() == uid || me() == fid);
+      }
+
+      // Sauvegarde des progrès du compte : lue et écrite par son seul propriétaire
+      match /private/{doc} {
+        allow read, delete: if signed() && me() == uid;
+        allow create, update: if signed() && me() == uid && doc == 'backup'
+          && only(['data', 'upd']) && str(d().data, 900000) && d().upd is int;
       }
 
       // Boîte de messages : on écrit en son propre nom, seul le destinataire lit, marque comme lu ou efface
       match /inbox/{mid} {
         allow read, delete: if signed() && me() == uid;
         allow update: if signed() && me() == uid && changed(['read']) && d().read is bool;
-        allow create: if signed() && d().from == me() && me() != uid
+        allow create: if signed() && d().from == me()
           && only(['from', 'fromName', 'ts', 'read', 'type', 'cid', 'code', 'gid', 'gname', 'kind', 'lostff', 'mode', 'my', 'note', 'opp', 'ref', 'their', 'vid', 'win', 'forfeit'])
           && d().type in ['cheer', 'fchal', 'fres', 'friend', 'gchal', 'gres', 'lcancel', 'live', 'lno', 'verse']
           && str(d().fromName, 40) && d().read == false && d().ts is int
@@ -53,6 +60,7 @@ service cloud.firestore {
     match /codes/{code} {
       allow read: if signed();
       allow create: if signed() && id(code) && only(['uid']) && d().uid == me();
+      allow delete: if signed() && old().uid == me();
     }
 
     // Défis entre amis : créés par le lanceur ; seul l'adversaire enregistre son score, une seule fois

@@ -35,11 +35,11 @@ const fCommit=(ws,ut)=>fReq("POST",":commit",{writes:ws.map(([p,o],i)=>Object.as
 /* ---------- profil ---------- */
 const oMe=()=>({name:S.name||"Ami",streak:streak(),xp:xp(),mast:mastered(),upd:Date.now()});
 const oLink=()=>location.href.split("#")[0]+"#ami-"+S.on.code;
-async function oActivate(){if(S.on&&S.on.code)return;const a=await oSignUp();S.on={uid:a.uid,rt:a.rt,code:null};save();
+async function oActivate(){if(S.on&&S.on.code)return;const a=S.on&&S.on.uid&&S.on.rt?{uid:S.on.uid,rt:S.on.rt}:await oSignUp();S.on=Object.assign({},S.on,{uid:a.uid,rt:a.rt,code:null});save();
  for(let k=0;k<8&&!S.on.code;k++){const c=oId(6);try{await fCreate("/codes/"+c,{uid:a.uid});S.on.code=c}catch(e){if(e.status!==400&&e.status!==409&&e.status!==403)throw e}}
  if(!S.on.code)throw new Error("code");await fSet("/users/"+a.uid,Object.assign(oMe(),{code:S.on.code}));save();track("amis-active","Amis : activé");oLiveStart()}
 /* mise à jour discrète du profil (série, points), au plus toutes les 10 minutes */
-async function oSync(force){if(!ONLINE||!S.on||!S.on.code)return;if(!force&&Date.now()-(S.on.sy||0)<6e5)return;S.on.sy=Date.now();save();
+async function oSync(force){if(!ONLINE||!S.on||!S.on.code)return;if(!force&&Date.now()-(S.on.sy||0)<6e5)return;S.on.sy=Date.now();save();if(S.on.em)oBackupSave().catch(()=>{});
  try{await fSet("/users/"+S.on.uid,oMe());if(S.group&&S.on.g===S.group.code)await fSet("/groups/"+S.group.code+"/members/"+S.on.uid,{name:S.group.me||S.name||"Ami",xp:xp(),streak:streak()})}catch(e){}}
 const oSend=(to,o)=>fAdd("/users/"+to+"/inbox",Object.assign({from:S.on.uid,fromName:S.name||"Ami",ts:Date.now(),read:false},o));
 /* Code collé avec le message de partage ou le lien : on retrouve les 6 caractères du code. */
@@ -231,3 +231,60 @@ async function oLivePoll(){if(!ONLINE||!S.on||!S.on.code||document.hidden||OLIVE
  try{const l=(await oQuery("live")).sort((a,b)=>b.ts-a.ts),now=Date.now();for(const m of l){if(now-m.ts>120000||OLIVE.seen[m._id]){oMark(m._id);continue}OLIVE.seen[m._id]=1;oLiveAsk(m);break}}catch(e){}
  OLIVE.busy=false}
 function oLiveStart(){if(OLIVE.iv||!ONLINE)return;OLIVE.iv=setInterval(oLivePoll,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(oLivePoll,800)});setTimeout(oLivePoll,2500)}
+
+/* ---------- Compte e-mail : relie le compte anonyme (amis, groupes gardés), sauvegarde des progrès, suppression ----------
+   Écran caché tant que le fournisseur « E-mail / Mot de passe » n'est pas activé dans Firebase ou que les règles v2 ne sont pas publiées. */
+let OEM=null;
+async function oAuth(path,body){const r=await fetch(FBU.auth+"/v1/accounts:"+path+"?key="+FBC.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error((j.error&&j.error.message)||"auth "+r.status);e.status=r.status;throw e}return j}
+const oAuthOff=m=>/PASSWORD_LOGIN_DISABLED|OPERATION_NOT_ALLOWED|ADMIN_ONLY_OPERATION/.test(m||"");
+async function oEmailOn(){if(OEM!==null)return OEM;if(navigator.onLine===false)return false;
+ try{await oAuth("signInWithPassword",{email:"verif-"+oId(8).toLowerCase()+"@example.invalid",password:"x"+oId(10),returnSecureToken:true});OEM=true}
+ catch(e){if(!e.status)return false;OEM=!oAuthOff(e.message)}return OEM}
+const oAuthMsg=m=>/EMAIL_EXISTS/.test(m)?"Cette adresse a déjà un compte : connecte-toi.":/INVALID_EMAIL|MISSING_EMAIL/.test(m)?"Adresse e-mail invalide.":/WEAK_PASSWORD/.test(m)?"Mot de passe trop court : 8 caractères au moins.":/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?"Adresse ou mot de passe incorrect.":/TOO_MANY_ATTEMPTS/.test(m)?"Trop d'essais. Réessaie dans quelques minutes.":/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED|USER_NOT_FOUND|noauth/.test(m)?"Reconnecte-toi, puis recommence.":/closed/.test(m)||oAuthOff(m)?"Les comptes ne sont pas encore ouverts.":"Connexion impossible. Vérifie internet et réessaie.";
+const oSetTok=j=>{OT={t:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000}};
+const oBkPath=()=>"/users/"+S.on.uid+"/private/backup";
+async function oBackupSave(){if(!S.on||!S.on.em)return;const data=JSON.stringify(S,(k,v)=>k==="on"&&v&&typeof v==="object"?undefined:v);if(data.length>900000)throw new Error("big");
+ await fSet(oBkPath(),{data,upd:Date.now()});S.on.bk=Date.now();save()}
+async function oAccountCreate(email,pw){if(!S.on||!S.on.code)await oActivate();
+ try{await fGet(oBkPath())}catch(e){if(e.status===403)throw new Error("closed");throw e}
+ const j=await oAuth("update",{idToken:await oToken(),email,password:pw,returnSecureToken:true});oSetTok(j);S.on.rt=j.refreshToken;S.on.em=email;save();
+ await oBackupSave();track("compte-cree","Compte : créé")}
+async function oAccountLogin(email,pw){const j=await oAuth("signInWithPassword",{email,password:pw,returnSecureToken:true}),prev=S.on;
+ oSetTok(j);S.on={uid:j.localId,rt:j.refreshToken,code:null,em:email};let b,u;
+ try{[b,u]=await Promise.all([fGet(oBkPath()),fGet("/users/"+j.localId)])}catch(e){S.on=prev;OT={t:null,exp:0};save();throw e}
+ let d=null;try{d=b&&b.data?JSON.parse(b.data):null}catch(e){}
+ if(d&&typeof d==="object"&&!Array.isArray(d)&&Array.isArray(d.log)&&Array.isArray(d.mine)){S=Object.assign(S,cleanBackup(d));fixS()}
+ S.on={uid:j.localId,rt:j.refreshToken,code:u&&u.code||null,em:email,bk:b&&b.upd||0};save();applyLook();track("compte-connexion","Compte : connexion");return!!d}
+function oAccountOut(){S.on=null;OT={t:null,exp:0};save()}
+/* RGPD : efface le profil, les amis (des deux côtés), les messages, la place dans le groupe, la sauvegarde, le code, puis le compte */
+async function oAccountDelete(){const u=S.on.uid,del=p=>fDel(p).catch(()=>{}),ls=p=>fList(p).catch(()=>[]);
+ for(const f of await ls("/users/"+u+"/friends")){await del("/users/"+f._id+"/friends/"+u);await del("/users/"+u+"/friends/"+f._id)}
+ for(const m of await ls("/users/"+u+"/inbox"))await del("/users/"+u+"/inbox/"+m._id);
+ if(S.group&&S.group.code)await del("/groups/"+S.group.code+"/members/"+u);
+ await del("/users/"+u+"/private/backup");if(S.on.code)await del("/codes/"+S.on.code);await del("/users/"+u);
+ await oAuth("delete",{idToken:await oToken()});track("compte-supprime","Compte : supprimé");oAccountOut()}
+const oMail=s=>/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(s);
+function accountCard(){if(!ONLINE)return null;const box=h("div",{class:"stack"},h("p",{class:"muted small"},"Vérification…")),sec=h("section",{class:"card",id:"compte"},h("h2",{},"Mon compte"),box);
+ const out=h("p",{class:"muted small","aria-live":"polite"}),show=nodes=>{box.replaceChildren(...nodes.filter(Boolean),out)};
+ const sure=(e,label,msg)=>{const b=e&&e.currentTarget;if(b&&!b.dataset.sure){b.dataset.sure="1";b.textContent=T(label);out.textContent=T(msg);return false}return true};
+ const delBtn=()=>S.on?B(S.on.em?"Supprimer mon compte":"Supprimer mes données en ligne",async e=>{if(!sure(e,"Toucher encore pour tout supprimer","Ton profil, tes amis, tes messages, ta place dans le groupe et la sauvegarde en ligne seront effacés. Ta progression reste sur ce téléphone."))return;
+   out.textContent=T("Suppression…");try{await oAccountDelete();toast("Données en ligne supprimées.",2400);me("reglages")}catch(x){out.textContent=T(oAuthMsg(x.message))}},"ghost sm"):null;
+ (async()=>{let on=false;try{on=await oEmailOn()}catch(e){}
+  if(S.on&&S.on.em){show([h("p",{},T("Connecté : "),h("b",{},S.on.em)),h("p",{class:"muted small"},S.on.bk?T("Progrès sauvegardés le ")+new Date(S.on.bk).toLocaleString(LANG==="fr"?"fr-FR":LANG==="es"?"es-ES":"en-GB",{dateStyle:"short",timeStyle:"short"}):"Pas encore de sauvegarde."),
+   B("Sauvegarder maintenant",async()=>{out.textContent=T("Sauvegarde…");try{await oBackupSave();accountCard.refresh()}catch(x){out.textContent=T(oAuthMsg(x.message))}},"ghost sm"),
+   B("Se déconnecter",e=>{if(!sure(e,"Toucher encore pour me déconnecter","Ta progression reste sur ce téléphone. Tu la retrouveras en te reconnectant."))return;oAccountOut();toast("Déconnecté.");me("reglages")},"ghost sm"),delBtn()]);return}
+  if(!on){show([h("p",{class:"muted small"},"Bientôt : un compte pour retrouver tes progrès, tes amis et tes groupes sur un autre téléphone. Tout marche déjà sans compte."),delBtn()]);return}
+  const em=h("input",{type:"email",inputmode:"email",autocomplete:"email",autocapitalize:"off",spellcheck:"false",maxlength:"200",placeholder:"Adresse e-mail","aria-label":"Adresse e-mail"}),
+   pw=h("input",{type:"password",autocomplete:"current-password",minlength:"8",maxlength:"100",placeholder:"Mot de passe (8 caractères au moins)","aria-label":"Mot de passe"}),
+   ok=h("input",{type:"checkbox",id:"cgu"}),
+   chk=()=>{const e=em.value.trim().toLowerCase(),p=pw.value;if(!oMail(e)){out.textContent=T("Adresse e-mail invalide.");oops(em,false);return null}if(p.length<8){out.textContent=T("Mot de passe trop court : 8 caractères au moins.");oops(pw,false);return null}return[e,p]};
+  show([h("p",{class:"muted small"},"Crée un compte pour retrouver tes progrès, tes amis et tes groupes sur un autre téléphone. Sans compte, tout marche aussi."),em,pw,
+   h("label",{class:"small",style:"display:flex;gap:8px;align-items:flex-start"},ok,h("span",{},T("J'accepte la "),h("a",{href:"confidentialite.html",target:"_blank",rel:"noopener"},"politique de confidentialité"),T(". Moins de 15 ans : avec l'accord d'un parent."))),
+   B("Créer mon compte",async()=>{const v=chk();if(!v)return;if(!ok.checked){out.textContent=T("Coche la case pour accepter la politique de confidentialité.");oops(ok,false);return}
+    out.textContent=T("Création…");try{pw.setAttribute("autocomplete","new-password");await oAccountCreate(v[0],v[1]);toast("Compte créé. Tes progrès sont sauvegardés.",2600);me("reglages")}catch(x){out.textContent=T(oAuthMsg(x.message))}}),
+   B("J'ai déjà un compte",async e=>{const v=chk();if(!v)return;if(S.log.length&&!sure(e,"Toucher encore pour me connecter","La progression du compte remplacera celle de ce téléphone."))return;
+    out.textContent=T("Connexion…");try{const got=await oAccountLogin(v[0],v[1]);toast(got?"Progrès retrouvés.":"Connecté.",2400);me("reglages")}catch(x){out.textContent=T(oAuthMsg(x.message))}},"ghost sm"),
+   h("button",{type:"button",class:"link",style:"justify-self:start;padding-left:0",onclick:async()=>{const e=em.value.trim().toLowerCase();if(!oMail(e)){out.textContent=T("Écris ton adresse e-mail, puis touche encore « Mot de passe oublié ».");oops(em,false);return}
+    try{await oAuth("sendOobCode",{requestType:"PASSWORD_RESET",email:e})}catch(x){if(!/EMAIL_NOT_FOUND/.test(x.message)){out.textContent=T(oAuthMsg(x.message));return}}out.textContent=T("Si un compte existe pour cette adresse, un e-mail pour changer le mot de passe vient d'être envoyé.")}},"Mot de passe oublié"),delBtn()])})();
+ accountCard.refresh=()=>{const n=accountCard();if(n&&sec.isConnected)sec.replaceWith(n)};return sec}
