@@ -19,7 +19,7 @@ const errs=[],ok=(c,m)=>{if(!c)errs.push(m)};
  const anon=await A.evaluate(async()=>{await oActivate();return [S.on.uid,S.on.code]});
  await A.evaluate(()=>{S.notes={x:'Ma note'};S.journal=[{t:'Prière test',d:Date.now()}];save();me('reglages')});
  ok(await waitCard(A,'Créer mon compte'),'formulaire de compte visible : '+await card(A));
- await fill(A,EM,PW);await btn(A,'Créer mon compte');ok(await waitCard(A,'Coche la case'),'consentement exigé');
+ await fill(A,EM,PW);await btn(A,'Créer mon compte');ok(await waitCard(A,'Coche la case'),'consentement exigé');ok(await A.evaluate(()=>[...document.querySelectorAll('#compte a')].map(a=>a.getAttribute('href')).join(' '))==='conditions.html?lang=fr confidentialite.html?lang=fr','liens du consentement');
  await fill(A,'pas-une-adresse',PW);await A.check('#cgu');await btn(A,'Créer mon compte');ok(await waitCard(A,'Adresse e-mail invalide'),'adresse vérifiée');
  await fill(A,EM,'court');await btn(A,'Créer mon compte');ok(await waitCard(A,'trop court'),'mot de passe vérifié');
  await fill(A,EM,PW);await btn(A,'Créer mon compte');ok(await waitCard(A,'Connecté'),'compte créé : '+await card(A));

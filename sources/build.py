@@ -1,5 +1,6 @@
 import json,re,subprocess,os
 subprocess.run(['python3','build_lang.py'],check=True)
+subprocess.run(['python3','legal.py'],check=True)  # pages légales FR/EN/ES à la racine
 LANGJ=json.load(open('lang.json',encoding='utf-8'))
 KEYS=set(LANGJ['ui']['en'])
 def _ev(raw):

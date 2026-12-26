@@ -1,10 +1,10 @@
 // Verset School : s'ouvre vite, même avec un réseau faible, fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v89";
+const CACHE = "verset-school-v90";
 const AUDIO = "vs-audio-1"; // voix des versets : gardée d'une version à l'autre
 const BIBLE = "vs-bible-1"; // livres de la Bible lus dans l'ordre : gardés d'une version à l'autre
 // Voix refaites (texte corrigé) : l'ancienne copie gardée sur le téléphone est effacée, la nouvelle se télécharge à la prochaine écoute.
 const REVOICED = ["romains-12-18", "1-jean-4-7", "jean-20-29", "matthieu-6-34", "ephesiens-3-20", "hebreux-6-19", "2-corinthiens-4-17", "marc-9-23", "1-corinthiens-15-55"].map(n => "/audio/" + n + ".mp3");
-const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./confidentialite.html"];
+const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./confidentialite.html", "./conditions.html", "./mentions.html", "./credits.html"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
     await c.addAll(FILES);
