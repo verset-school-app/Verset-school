@@ -417,7 +417,7 @@ exo(v,1,1,"Écris-le de mémoire",t,h("p",{class:"muted small"},"Les accents et 
 function prayer(v){const[a,b,c]=PRAY[v.th]||PRAY["Mes versets"],col=colorOf(v);
 render("learn",[fbar(()=>verse(v),1,1,col),h("h1",{},"Prier ce verset"),h("section",{class:"hero",style:"--c:"+col},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref)),listen(v),
  [["Remercie",a],["Parle à Dieu",b],["Confie-lui",c]].map(([t,x],k)=>h("section",{class:"card stepcard",style:"--c:"+col},h("span",{class:"num"},String(k+1)),h("div",{},h("h2",{},t),h("p",{class:"muted"},x)))),
- h("textarea",{id:"note",rows:"3",placeholder:"Ta prière avec tes mots (facultatif, rien n'est enregistré)"}),
+ h("textarea",{id:"note","aria-label":"Ma prière",rows:"3",placeholder:"Ta prière avec tes mots (facultatif, rien n'est enregistré)"}),
  h("button",{type:"button",class:"link",onclick:()=>openJournal(()=>prayer(v))},"Ajouter un sujet à mon journal de prière"),h("button",{type:"button",class:"link",onclick:prayerGuide},"Apprendre à prier : le guide complet"),
  B("Amen",e=>{S.prayed++;markPray();save();sfx.win();flyDove();popWord("Amen !",col);later(()=>render("learn",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Amen."),h("p",{class:"verse"},"« "+v.txt+" »"),h("p",{class:"muted"},"Garde ce verset avec toi aujourd'hui.")),B("Continuer",()=>S.path?pathScreen(S.path.k):home(),"block",col),B("Revoir le verset",()=>verse(v),"ghost block")],true),900)},"block",col)],true)}
 
@@ -1147,7 +1147,7 @@ const learned=all().filter(v=>S.lv[v.id]>0),extra=i===3?(()=>{const v=VERSES[day
 const clock=h("span",{class:"chip",style:"color:"+c},ic("timer"),fmt(left));
 padStart();PAD.keep=true;
 render("discover",[fbar(()=>prayerGuide(),i+1,P.length,c),h("div",{class:"row",style:"justify-content:space-between;gap:8px"},h("p",{class:"kicker grow",style:"color:"+c},"Étape "+(i+1)+" sur "+P.length),musicBtn(),clock),h("h1",{},t.replace(/^\d+\.\s*/,"")),h("p",{style:"font-size:1.1rem"},x),extra,pq(ref,c),
- h("textarea",{id:"pnote",rows:"3",placeholder:"Écris ta prière si tu veux (rien n'est enregistré)"}),
+ h("textarea",{id:"pnote","aria-label":"Ma prière",rows:"3",placeholder:"Écris ta prière si tu veux (rien n'est enregistré)"}),
  i<P.length-1?B("Étape suivante",()=>prayStep(i+1,min),"block",c):B("Amen",e=>{padStop(6);S.prayed++;markPray();S.ptime=(S.ptime||0)+min;save();sfx.win();flyDove();popWord("Amen !",C.rose);later(()=>render("discover",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Amen."),h("p",{class:"muted"},"« Priez sans cesse. » 1 Thessaloniciens 5:17"),h("span",{class:"chip",style:"color:"+C.rose},ic("drop"),S.ptime+" minutes de prière avec Verset School")),B("Retour au guide",prayerGuide,"block",C.rose),B("Accueil",home,"ghost block")],true),900)},"block",C.rose)],true);
 every(()=>{if(left<=0)return;left--;clock.lastChild.textContent=fmt(left);if(left===0){tone(784,.35,"sine",0,.08);tone(1046,.5,"sine",.2,.06);clock.lastChild.textContent="Temps écoulé"}},1000)}
 const fmt=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
