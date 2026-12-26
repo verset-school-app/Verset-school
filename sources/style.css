@@ -519,3 +519,5 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 #cgu{width:24px;height:24px;flex:0 0 24px;margin:2px 0 0;accent-color:var(--accent,#6A45F5)}
 #compte label{min-height:44px;cursor:pointer}
 #compte .link,#pseudo .link{min-height:44px}
+/* petits écrans : les choix des réglages (langue, taille du texte…) passent à la ligne au lieu d'être cachés hors de l'écran */
+@media (max-width:380px){.card .chips{flex-wrap:wrap;overflow-x:visible}}
