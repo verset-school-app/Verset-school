@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-jb0DPCbQQlwwx5XS+xETdswVtHQ//Pqll526MPO3VhI=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-DGNguAH3fgyNwf1krvvwfAdM3SGdPkcAkIMRJ+kUgxg=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -563,6 +563,9 @@ main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 .top h1{min-width:0;font-size:clamp(1.2rem,6.4vw,1.55rem);overflow-wrap:break-word}.top>.btn,.top>.chip{flex:none}
 @media (max-width:359px){.top .btn .lbl{display:none}.top .btn.sm{padding-inline:12px}}
 @media (max-width:359px){.grid2.acts{grid-template-columns:1fr;gap:8px}}
+/* journal : deux actions principales côte à côte, puis Modifier / Effacer discrets */
+.jacts{display:grid;gap:6px}.jbtn{gap:8px}.jbtn>*{justify-content:center;min-width:0}.jbtn .chip{min-height:44px}.jlinks{gap:18px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:339px){.jbtn{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2079,7 +2082,7 @@ function journal(){SESSION=false;if(!Array.isArray(S.journal))S.journal=[];const
    h("p",{class:"muted small",style:"margin:0"},x.a?[T("Dieu a répondu · "),fmt(x.a)]:[T("Depuis le "),fmt(x.d),x.n?(x.n===1?T(" · prié une fois"):[T(" · prié "),String(x.n),T(" fois")]):null]),
    x.a&&x.r?h("p",{class:"small jr"},T("« ")+x.r+T(" »")):null,
    x.a?null:jPromise(x),
-   x.a?h("div",{class:"row",style:"gap:12px;flex-wrap:wrap;align-items:center"},B([ic("ext"),T("Partager ce témoignage")],tell,"sm ghost"),del,cout):h("div",{class:"row",style:"gap:8px;flex-wrap:wrap;align-items:center"},x.pd===day()?h("span",{class:"chip",style:"color:var(--mint)"},ic("check"),T("Prié aujourd'hui")):B([ic("drop"),T("J'ai prié")],()=>{x.n=(x.n||0)+1;x.l=Date.now();x.pd=day();S.prayed++;markPray();markPray();save();sfx.ok();toast(T("Amen. Continue de lui faire confiance."));journal()},"sm ghost"),B([ic("check"),T("Dieu a répondu")],()=>answer(x),"sm","#12A150"),edit,del))};
+   x.a?h("div",{class:"row",style:"gap:12px;flex-wrap:wrap;align-items:center"},B([ic("ext"),T("Partager ce témoignage")],tell,"sm ghost"),del,cout):h("div",{class:"jacts"},h("div",{class:"grid2 jbtn"},x.pd===day()?h("span",{class:"chip",style:"color:var(--mint)"},ic("check"),T("Prié aujourd'hui")):B([ic("drop"),T("J'ai prié")],()=>{x.n=(x.n||0)+1;x.l=Date.now();x.pd=day();S.prayed++;markPray();markPray();save();sfx.ok();toast(T("Amen. Continue de lui faire confiance."));journal()},"sm ghost"),B([ic("check"),T("Dieu a répondu")],()=>answer(x),"sm","#12A150")),h("div",{class:"row jlinks"},edit,del)))};
  const answer=x=>{const t=h("textarea",{id:"jans",rows:"3",maxlength:"300",autocapitalize:"sentences",placeholder:T("Comment ? (facultatif)")});
   render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":T("Retour"),onclick:journal},ic("back")),h("h1",{},T("Dieu a répondu !"))),h("section",{class:"card"},h("p",{class:"jt"},x.t),h("label",{},T("Raconte en quelques mots ce qu'il a fait"),t)),
    B([ic("heart"),T("Garder ce témoignage")],()=>{x.a=Date.now();x.r=t.value.trim().slice(0,300);save();sfx.win();flyDove();popWord(T("Gloire à Dieu !"),C.mint);later(journal,900)},"block","#12A150"),B(T("Annuler"),journal,"ghost block")])};

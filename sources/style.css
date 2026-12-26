@@ -544,3 +544,6 @@ main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 .top h1{min-width:0;font-size:clamp(1.2rem,6.4vw,1.55rem);overflow-wrap:break-word}.top>.btn,.top>.chip{flex:none}
 @media (max-width:359px){.top .btn .lbl{display:none}.top .btn.sm{padding-inline:12px}}
 @media (max-width:359px){.grid2.acts{grid-template-columns:1fr;gap:8px}}
+/* journal : deux actions principales côte à côte, puis Modifier / Effacer discrets */
+.jacts{display:grid;gap:6px}.jbtn{gap:8px}.jbtn>*{justify-content:center;min-width:0}.jbtn .chip{min-height:44px}.jlinks{gap:18px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:339px){.jbtn{grid-template-columns:1fr}}
