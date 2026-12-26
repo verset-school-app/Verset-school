@@ -33,7 +33,7 @@ css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-
 meta='''<title>Verset School</title>
 <meta name="claude:search" content="Application pour apprendre par cœur des versets courts de la Bible (Louis Segond 1910), avec une colombe animée. Plus de 300 versets en 14 thèmes, chacun avec son contexte, son sens, des repères juifs et une question pour méditer. Cinq méthodes, Memory par familles de versets, quiz à trois niveaux avec explications, mini-jeux, plans de 7 jours, Le savais-tu sur les mots hébreux et grecs, badges et progression.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Literata:opsz,wght@7..72,500&display=swap" media="print" onload="this.media='all'">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin><style>FONTCSS</style>
 '''
 body='<main id="app" aria-live="off"></main>\n<nav id="nav" aria-label="Navigation principale"></nav>\n<script>try{var vl=localStorage.getItem("vs-lang");if(vl==="en"||vl==="es")document.write(\'<script src="lang/\'+vl+\'.js"><\\/script>\')}catch(e){}</script>\n<script>\n'+data+'\n'+app+'\n</script>\n'
 page=meta+'<style>\n'+css+'</style>\n'+body
@@ -44,10 +44,11 @@ html=head+meta+'<style>\n'+css+'</style>\n</head>\n<body>\n'+body+'<script>if("s
 import hashlib,base64
 def _h(x):return "'sha256-"+base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode()+"'"
 _ins=re.findall(r'<script>(.*?)</script>',html,flags=re.S)
-CSP=("default-src 'self'; script-src 'self' "+' '.join(_h(x) for x in _ins)+" 'unsafe-hashes' "+_h("this.media='all'")+" https://gc.zgo.at https://cdn.jsdelivr.net; "
- "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; "
+CSP=("default-src 'self'; script-src 'self' "+' '.join(_h(x) for x in _ins)+" https://gc.zgo.at https://cdn.jsdelivr.net; "
+ "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; "
  "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; "
  "object-src 'none'; base-uri 'self'; form-action 'self'")
+html=html.replace('FONTCSS',open('fonts.css',encoding='utf-8').read().replace('\n',''))
 html=html.replace('<meta charset="utf-8">\n','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+CSP+'">\n',1)
 open('../out/index.html','w',encoding='utf-8').write(html)
 print(len(page))

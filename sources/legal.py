@@ -32,7 +32,7 @@ C['confidentialite']={
    L('<b>Google Firebase</b> (Google Ireland Ltd, Google LLC) : connexion et base de données, hébergée en Europe (région eur3). Google peut traiter certaines données aux États-Unis, dans le cadre du Data Privacy Framework UE-États-Unis et des clauses contractuelles types.',
      '<b>GoatCounter</b> : statistiques de visite sans cookie et sans suivi d\'un site à l\'autre (page vue, type de navigateur, taille d\'écran, pays approximatif, quelques actions anonymes comme « révision »). Selon son éditeur, l\'adresse IP n\'est pas conservée.',
      '<b>PeerJS</b> (serveur public 0.peerjs.com) : met deux téléphones en relation pour un duel en direct. La partie passe ensuite directement d\'un téléphone à l\'autre ; chacun voit l\'adresse internet de l\'autre, comme lors d\'un appel vidéo.',
-     '<b>GitHub Pages</b> (hébergeur), <b>jsDelivr</b> (bibliothèque PeerJS) et <b>Google Fonts</b> (polices) : ces services reçoivent ton adresse IP quand l\'appli se charge, comme pour tout site internet.'),
+     '<b>GitHub Pages</b> (hébergeur) et <b>jsDelivr</b> (bibliothèque PeerJS) : ces services reçoivent ton adresse IP quand l\'appli se charge, comme pour tout site internet.'),
    'Certains boutons ouvrent d\'autres services (BibleGateway, ton agenda) : leurs propres règles s\'appliquent.')
  +S('Durée de conservation',
    L('Sur ton téléphone : jusqu\'à ce que tu les effaces.','En ligne : tant que tu utilises les fonctions en ligne, jusqu\'à ce que tu les supprimes. L\'appli ne garde que tes 40 derniers messages ; les invitations aux duels en direct expirent après 2 minutes.','Compte : jusqu\'à sa suppression par toi, ou sur demande par e-mail.'))
@@ -57,7 +57,7 @@ C['confidentialite']={
    L('<b>Google Firebase</b> (Google Ireland Ltd, Google LLC): sign-in and database, hosted in Europe (eur3 region). Google may process some data in the United States, under the EU-US Data Privacy Framework and standard contractual clauses.',
      '<b>GoatCounter</b>: visit statistics without cookies and without tracking across sites (page viewed, browser type, screen size, approximate country, a few anonymous actions such as "review"). According to its publisher, the IP address is not stored.',
      '<b>PeerJS</b> (public server 0.peerjs.com): connects two phones for a live duel. The game then goes directly from one phone to the other; each sees the other\'s internet address, as in a video call.',
-     '<b>GitHub Pages</b> (host), <b>jsDelivr</b> (PeerJS library) and <b>Google Fonts</b> (fonts): these services receive your IP address when the app loads, as with any website.'),
+     '<b>GitHub Pages</b> (host) and <b>jsDelivr</b> (PeerJS library): these services receive your IP address when the app loads, as with any website.'),
    'Some buttons open other services (BibleGateway, your calendar): their own rules apply.')
  +S('How long we keep it',
    L('On your phone: until you erase it.','Online: as long as you use the online features, until you delete them. The app keeps only your last 40 messages; live duel invitations expire after 2 minutes.','Account: until you delete it, or on request by email.'))
@@ -82,7 +82,7 @@ C['confidentialite']={
    L('<b>Google Firebase</b> (Google Ireland Ltd, Google LLC): inicio de sesión y base de datos, alojada en Europa (región eur3). Google puede tratar algunos datos en Estados Unidos, en el marco del Data Privacy Framework UE-EE. UU. y de las cláusulas contractuales tipo.',
      '<b>GoatCounter</b>: estadísticas de visitas sin cookies y sin seguimiento entre sitios (página vista, tipo de navegador, tamaño de pantalla, país aproximado, algunas acciones anónimas como «repaso»). Según su editor, la dirección IP no se conserva.',
      '<b>PeerJS</b> (servidor público 0.peerjs.com): conecta dos teléfonos para un duelo en directo. Después, la partida pasa directamente de un teléfono a otro; cada uno ve la dirección de internet del otro, como en una videollamada.',
-     '<b>GitHub Pages</b> (alojamiento), <b>jsDelivr</b> (biblioteca PeerJS) y <b>Google Fonts</b> (fuentes): estos servicios reciben tu dirección IP cuando se carga la aplicación, como en cualquier sitio web.'),
+     '<b>GitHub Pages</b> (alojamiento) y <b>jsDelivr</b> (biblioteca PeerJS): estos servicios reciben tu dirección IP cuando se carga la aplicación, como en cualquier sitio web.'),
    'Algunos botones abren otros servicios (BibleGateway, tu calendario): se aplican sus propias normas.')
  +S('Tiempo de conservación',
    L('En tu teléfono: hasta que la borres.','En línea: mientras uses las funciones en línea, hasta que las elimines. La aplicación solo guarda tus 40 últimos mensajes; las invitaciones a duelos en directo caducan a los 2 minutos.','Cuenta: hasta que la elimines, o a petición por correo.'))
@@ -148,19 +148,19 @@ C['credits']={
 'fr':('Crédits et licences',
  S('Textes bibliques',L('<b>Louis Segond 1910</b> (français) : domaine public. Chaque verset est vérifié sur la source publique '+UBS+'.','<b>King James Version</b> (anglais) : domaine public (au Royaume-Uni, droits de la Couronne).','<b>Reina-Valera 1909</b> (espagnol) : domaine public.'))
  +S('Voix et musique',L('Lecture des versets : voix « Étienne », générée avec ElevenLabs et utilisée sous la licence de l\'abonnement de l\'éditeur.','Musique du temps de prière : instrumental original créé avec ElevenLabs Music.','Si un fichier manque, la voix du téléphone prend le relais.'))
- +S('Polices',L('<b>Nunito</b> (Vernon Adams, Jacques Le Bailly) : '+OFL+'.','<b>Literata</b> (TypeTogether) : '+OFL+'.'))
+ +S('Polices',L('<b>Nunito</b> (Vernon Adams, Jacques Le Bailly) : '+OFL+'.','<b>Literata</b> (TypeTogether) : '+OFL+'.','Les fichiers des polices sont hébergés sur le site, avec leur licence (dossier fonts).'))
  +S('Logiciels et services',L('<b>PeerJS</b> : licence MIT.','<b>Google Firebase</b>, <b>GoatCounter</b>, <b>GitHub Pages</b> : services utilisés selon leurs conditions.'))
  +S('Application','Code, design, jeux, icônes et textes : Witness Factory. Notes de contexte à faire relire par un pasteur avant une diffusion large.')),
 'en':('Credits and licences',
  S('Bible texts',L('<b>Louis Segond 1910</b> (French): public domain. Every verse is checked against the public source '+UBS+'.','<b>King James Version</b> (English): public domain (Crown rights in the United Kingdom).','<b>Reina-Valera 1909</b> (Spanish): public domain.'))
  +S('Voice and music',L('Verse reading: the "Étienne" voice, generated with ElevenLabs and used under the publisher\'s subscription licence.','Prayer time music: original instrumental made with ElevenLabs Music.','If a file is missing, the phone\'s own voice takes over.'))
- +S('Fonts',L('<b>Nunito</b> (Vernon Adams, Jacques Le Bailly): '+OFL+'.','<b>Literata</b> (TypeTogether): '+OFL+'.'))
+ +S('Fonts',L('<b>Nunito</b> (Vernon Adams, Jacques Le Bailly): '+OFL+'.','<b>Literata</b> (TypeTogether): '+OFL+'.','The font files are hosted on the site, with their licence (fonts folder).'))
  +S('Software and services',L('<b>PeerJS</b>: MIT licence.','<b>Google Firebase</b>, <b>GoatCounter</b>, <b>GitHub Pages</b>: services used under their terms.'))
  +S('App','Code, design, games, icons and texts: Witness Factory.')),
 'es':('Créditos y licencias',
  S('Textos bíblicos',L('<b>Louis Segond 1910</b> (francés): dominio público. Cada versículo se verifica en la fuente pública '+UBS+'.','<b>King James Version</b> (inglés): dominio público (derechos de la Corona en el Reino Unido).','<b>Reina-Valera 1909</b> (español): dominio público.'))
  +S('Voz y música',L('Lectura de los versículos: la voz «Étienne», generada con ElevenLabs y utilizada con la licencia de la suscripción del editor.','Música del tiempo de oración: instrumental original creado con ElevenLabs Music.','Si falta un archivo, la voz del teléfono toma el relevo.'))
- +S('Fuentes',L('<b>Nunito</b> (Vernon Adams, Jacques Le Bailly): '+OFL+'.','<b>Literata</b> (TypeTogether): '+OFL+'.'))
+ +S('Fuentes',L('<b>Nunito</b> (Vernon Adams, Jacques Le Bailly): '+OFL+'.','<b>Literata</b> (TypeTogether): '+OFL+'.','Los archivos de las fuentes se alojan en el sitio, con su licencia (carpeta fonts).'))
  +S('Programas y servicios',L('<b>PeerJS</b>: licencia MIT.','<b>Google Firebase</b>, <b>GoatCounter</b>, <b>GitHub Pages</b>: servicios utilizados según sus condiciones.'))
  +S('Aplicación','Código, diseño, juegos, iconos y textos: Witness Factory.')),
 }

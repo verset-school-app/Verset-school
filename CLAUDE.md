@@ -9,6 +9,7 @@ Le propriétaire travaille depuis un téléphone Android : réponds en français
 - `sources/` : le code à modifier (`app.js`, `style.css`, `data.js`, `data2.js`, `refs.js`, `context.js`, `prayer.js`, `pbible.js`, `live.js`, `online.js`) et `build.py`.
 - `sw.js` : cache hors connexion. **Augmente le numéro `verset-school-vN` à chaque changement de `index.html`.**
 - `manifest.json`, icônes, captures.
+- `fonts/` : polices Nunito et Literata (woff2, latin) hébergées sur le site, avec leurs licences OFL ; leur CSS est dans `sources/fonts.css`, insérée par `build.py`. Test : `tests/fonts_test.js`.
 - Pages légales `confidentialite.html`, `conditions.html`, `mentions.html`, `credits.html` (FR/EN/ES) : **générées** par `sources/legal.py` (lancé par `build.py`) ; à modifier là. Éditeur : Witness Factory, witnessfactory.brand@gmail.com. Test : `tests/legal_test.js`.
 - `tests/` : tests Playwright.
 
