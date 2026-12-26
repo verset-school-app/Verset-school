@@ -29,6 +29,7 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  await B.evaluate(()=>friendsHome());ok(await wait(B,'Anne accepted'),'B apprend que A a accepté');
  // C demande A, A refuse
  await C.fill('#fcode',codeA);await C.click('button:has-text("Añadir"), button:has-text("Ajouter")');await C.waitForTimeout(800);
+ await C.evaluate(()=>friendsHome());ok(await wait(C,'Solicitud enviada'),'C voit sa demande en attente');
  await A.evaluate(()=>friendsHome());ok(await wait(A,'Carl veut devenir ton ami'),'demande de C reçue');await A.click('.item:has-text("Carl") button:has-text("Refuser")');await A.waitForTimeout(800);
  ok(await C.evaluate(async()=>(await fList('/users/'+S.on.uid+'/friends')).length===0),'refus : C et A ne sont pas amis');
  // défi entre amis : B lance (7), A répond (9)
@@ -88,4 +89,9 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  await B.evaluate(()=>home());await B.waitForSelector('.livepop',{timeout:12000});await A.click('button:has-text("Annuler")');
  ok(await B.waitForSelector('.livepop',{state:'detached',timeout:12000}).then(()=>true,()=>false),'annulation : la fenêtre de B se ferme');
  const left=await B.evaluate(async()=>(await oQuery('live')).length);ok(left===0,'invitations marquées lues : '+left);
+ // A retire Ben de ses amis (double appui) : le lien disparaît des deux côtés
+ await A.evaluate(()=>friendsHome());await wait(A,'Ben');const rm='button[aria-label="Retirer Ben de mes amis"]';await A.click(rm);const toastHas=(pg,t)=>pg.waitForFunction(t=>[...document.querySelectorAll('.toast')].some(x=>x.innerText.includes(t)),t,{timeout:6000}).then(()=>true,()=>false);
+ ok(await toastHas(A,'Touche encore'),'retrait : confirmation demandée');await A.click(rm);
+ ok(await toastHas(A,'ne fait plus partie de tes amis'),'ami retiré');await A.waitForTimeout(500);
+ ok(await B.evaluate(async()=>(await fList('/users/'+S.on.uid+'/friends')).length===0),'retrait des deux côtés');
  await b.close();console.log(errs.length?'ERREURS '+errs.length:'ERRORS []');process.exit(errs.length?1:0)})();
