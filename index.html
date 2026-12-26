@@ -543,6 +543,11 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 .orow .grow{min-width:0}.orow .grow b{overflow-wrap:anywhere}.oacts{display:flex;gap:6px;flex:none}
 @media (max-width:440px){.orow{flex-wrap:wrap}.oacts{flex:1 1 100%;justify-content:flex-end}}
 #fcode::placeholder{text-transform:none}
+/* lisibilité (WCAG AA) : tuiles un peu plus foncées sous le texte blanc ; texte foncé sur le jaune */
+.tile{background:color-mix(in srgb,var(--c) 80%,#000)}
+.tile[style*="--c:var(--sun)"]{background:var(--c);color:#241600}
+.tile[style*="--c:var(--sun)"]::after{background:rgba(255,255,255,.22)}
+.tile b{hyphens:manual;overflow-wrap:break-word}
 </style>
 </head>
 <body>
