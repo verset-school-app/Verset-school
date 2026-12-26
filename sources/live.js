@@ -86,7 +86,7 @@ function liveFail(msg){const cfg=LIVE&&LIVE.cfg||{m:"mix",t:-1},inv=LIVE&&LIVE.i
 function liveErr(e){const t=e&&e.type;if(LIVE&&LIVE.conn&&LIVE.conn.open&&t!=="peer-unavailable")return;
  if(t==="peer-unavailable")return liveFail("Ce code n'existe pas ou ton ami a fermé l'écran du duel. Demande-lui un nouveau code.");
  if(t==="unavailable-id"&&LIVE&&LIVE.host&&!LIVE.conn){const c=LIVE.cfg;liveStop();return liveHost(c)}
- liveFail(navigator.onLine===false?"Tu n'es pas connecté à Internet.":"Le réseau bloque la connexion directe entre vos deux téléphones. Essayez en Wi-Fi, ou faites un duel par lien.")}
+ liveFail(navigator.onLine===false?"Pas de connexion Internet pour l'instant.":"Le réseau bloque la connexion directe entre vos deux téléphones. Essayez en Wi-Fi, ou faites un duel par lien.")}
 function liveWire(conn){LIVE.conn=conn;
  conn.on("data",m=>liveOn(m));
  conn.on("open",()=>{const q=(LIVE&&LIVE.q)||[];if(LIVE)LIVE.q=[];q.forEach(m=>{try{conn.send(m)}catch(e){}})});
