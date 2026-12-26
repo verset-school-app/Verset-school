@@ -28,7 +28,11 @@ async function commit(tok,writes){const r=await fetch(FS+':commit',{method:'POST
  expect('sauvegarde : autre document privé',await put(A.t,'/users/'+A.uid+'/private/secret',{data:'x',upd:now}),false);
  expect('sauvegarde : champ en trop',await put(A.t,'/users/'+A.uid+'/private/backup',{data:'{}',upd:now,admin:true}),false);
  expect('code ami : supprimé par un autre',await del(B.t,'/codes/C'+R),false);
- expect('lien d\'ami : créé',await put(B.t,'/users/'+A.uid+'/friends/'+B.uid,{name:'Ben',since:now}),true);
+ expect('lien d\'ami : sans demande',await put(B.t,'/users/'+A.uid+'/friends/'+B.uid,{name:'Ben',since:now}),false);
+ expect('demande d\'ami : fausse adresse',await put(A.t,'/users/'+B.uid+'/inbox/freq-'+C.uid,{from:A.uid,fromName:'Anne',ts:now,read:false,type:'freq'},true),false);
+ expect('demande d\'ami : normale',await put(A.t,'/users/'+B.uid+'/inbox/freq-'+A.uid,{from:A.uid,fromName:'Anne',ts:now,read:false,type:'freq'},true),true);
+ expect('lien d\'ami : par un tiers sans demande',await put(C.t,'/users/'+A.uid+'/friends/'+C.uid,{name:'Carl',since:now}),false);
+ expect('lien d\'ami : créé après la demande',await put(B.t,'/users/'+A.uid+'/friends/'+B.uid,{name:'Ben',since:now}),true);
  expect('lien d\'ami : retiré par l\'ami',await del(B.t,'/users/'+A.uid+'/friends/'+B.uid),true);
  expect('lien d\'ami : retiré par un tiers',await del(C.t,'/users/'+A.uid+'/friends/'+B.uid),false);
  // messages

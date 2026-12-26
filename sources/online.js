@@ -48,10 +48,15 @@ function pickCode(x,n,tags){x=String(x||"").toUpperCase();const flat=x.replace(/
  const m=x.match(new RegExp("(?:CODE|CÓDIGO|CODIGO)[^A-Z0-9]{0,20}([A-Z0-9]{"+n+"})(?![A-Z0-9])"))||x.match(new RegExp("(?:^|[^A-Z0-9])([A-Z0-9]*\\d[A-Z0-9]*)(?![A-Z0-9])"));return m&&m[1].length===n?m[1]:flat}
 const oPickCode=x=>pickCode(x,6,["AMI"]);
 async function oAddFriend(code){code=oPickCode(code);if(!/^[A-Z0-9]{6}$/.test(code))throw new Error("format");if(code===S.on.code)throw new Error("self");
- const c=await fGet("/codes/"+code);if(!c||!c.uid)throw new Error("nf");const p=await fGet("/users/"+c.uid),now=Date.now();
- if(await fGet("/users/"+S.on.uid+"/friends/"+c.uid))return p&&p.name||"Ami";
- await fSet("/users/"+S.on.uid+"/friends/"+c.uid,{name:p&&p.name||"Ami",since:now});await fSet("/users/"+c.uid+"/friends/"+S.on.uid,{name:S.name||"Ami",since:now});
- await oSend(c.uid,{type:"friend"});track("ami-ajoute","Amis : ami ajouté");return p&&p.name||"Ami"}
+ const c=await fGet("/codes/"+code);if(!c||!c.uid)throw new Error("nf");const p=await fGet("/users/"+c.uid),nm=p&&p.name||"Ami";
+ if(await fGet("/users/"+S.on.uid+"/friends/"+c.uid))return{n:nm,st:"already"};
+ const back=await fGet("/users/"+S.on.uid+"/inbox/freq-"+c.uid).catch(()=>null);
+ if(back&&back.from===c.uid){await oFriendLink(c.uid,nm);return{n:nm,st:"friends"}}
+ try{await fCreate("/users/"+c.uid+"/inbox/freq-"+S.on.uid,{from:S.on.uid,fromName:S.name||"Ami",ts:Date.now(),read:false,type:"freq"})}catch(e){if(e.status!==400&&e.status!==403&&e.status!==409)throw e}
+ track("ami-demande","Amis : demande envoyée");return{n:nm,st:"sent"}}
+/* demande acceptée : chacun entre dans la liste de l'autre (les règles exigent la demande freq-<uid> dans ma boîte) */
+async function oFriendLink(uid,name){const now=Date.now();await fSet("/users/"+S.on.uid+"/friends/"+uid,{name:name||"Ami",since:now});await fSet("/users/"+uid+"/friends/"+S.on.uid,{name:S.name||"Ami",since:now});
+ try{await oSend(uid,{type:"friend"})}catch(e){}fDel("/users/"+S.on.uid+"/inbox/freq-"+uid).catch(()=>{});track("ami-ajoute","Amis : ami ajouté")}
 /* messages non lus, pour l'accueil (au plus une requête par minute) */
 const OIN={n:0,ts:0};
 async function oUnread(){if(!ONLINE||!S.on||!S.on.code)return 0;if(Date.now()-OIN.ts<6e4)return OIN.n;OIN.ts=Date.now();try{const l=await fList("/users/"+S.on.uid+"/inbox");OIN.n=l.filter(m=>!m.read).length}catch(e){}return OIN.n}
@@ -71,7 +76,7 @@ function oOffer(back,title,then){const m=h("p",{class:"muted small","aria-live":
 async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.on||!S.on.code)return oOffer(home,"Mes amis",()=>friendsHome(pre));
  const box=h("div",{class:"stack"},h("p",{class:"muted"},"Chargement…")),m=h("p",{class:"muted small","aria-live":"polite"});
  const inp=h("input",{id:"fcode",autocapitalize:"characters",autocorrect:"off",spellcheck:"false",enterkeyhint:"go",placeholder: "Code ou pseudo de ton ami",maxlength:"300",autocomplete:"off",style:"text-transform:uppercase",value:pre||null}),out=h("div",{});
- const add=async()=>{m.textContent="Un instant…";try{const v=inp.value.trim();let n;if(/^@/.test(v)||!/^[A-Za-z0-9]{6}$/.test(oPickCode(v)||"")&&oPsOk(oPsKey(v)))n=await oAddFriend(await oFindPseudo(v));else try{n=await oAddFriend(v)}catch(x){if(x.message==="nf"&&oPsOk(oPsKey(v)))n=await oAddFriend(await oFindPseudo(v));else throw x}inp.value="";m.textContent=n+" est maintenant ton ami.";good(m);load()}catch(e){m.textContent=e.message==="self"?"C'est ton propre code.":e.message==="format"?"Le code fait 6 caractères.":e.message==="nf"?"Aucun ami avec ce code ou ce pseudo.": "Connexion impossible. Vérifie internet et réessaie."}};
+ const add=async()=>{m.textContent="Un instant…";try{const v=inp.value.trim();let r;if(/^@/.test(v)||!/^[A-Za-z0-9]{6}$/.test(oPickCode(v)||"")&&oPsOk(oPsKey(v)))r=await oAddFriend(await oFindPseudo(v));else try{r=await oAddFriend(v)}catch(x){if(x.message==="nf"&&oPsOk(oPsKey(v)))r=await oAddFriend(await oFindPseudo(v));else throw x}inp.value="";m.textContent=r.st==="sent"?T("Demande d'ami envoyée à ")+r.n+T(". Vous serez amis dès qu'elle sera acceptée."):r.n+T(r.st==="already"?" est déjà ton ami.":" est maintenant ton ami.");good(m);load()}catch(e){m.textContent=e.message==="self"?"C'est ton propre code.":e.message==="format"?"Le code fait 6 caractères.":e.message==="nf"?"Aucun ami avec ce code ou ce pseudo.": "Connexion impossible. Vérifie internet et réessaie."}};
  const share=async()=>{const t="Ajoute-moi comme ami sur Verset School, mon code : "+S.on.code+". "+oLink();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}copy(t,out)};
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:home},ic("back")),h("h1",{},"Mes amis")),
   h("section",{class:"hero center",style:"--c:"+C.coral},h("p",{class:"kicker"},"Ton code ami"),h("p",{class:"ocode"},S.on.code),h("div",{class:"row",style:"justify-content:center"},B([ic("ext"),"Partager mon lien"],share,"white")),out),
@@ -98,7 +103,8 @@ function oPickVerse(to,name){const mine=all().filter(v=>(S.lv[v.id]||0)>0),list=
   h("p",{class:"muted"},mine.length?"Les versets que tu apprends. Touche celui à envoyer à "+name+".": "Touche le verset à envoyer à "+name+"."),
   h("div",{class:"stack"},list.map(v=>h("button",{type:"button",class:"item",onclick:async()=>{sfx.tap();try{await oSend(to,{type:"verse",vid:v.id,ref:v.ref});toast("Verset envoyé à "+name+" !",2200);friendsHome()}catch(e){toast("Connexion impossible. Vérifie internet et réessaie.")}}},h("span",{class:"sq",style:"background:"+colorOf(v)},ic("book")),h("span",{class:"grow"},h("b",{},v.ref),h("small",{},v.txt)))))])}
 function oMsg(x){const n=x.fromName||"Ami",st=x.read?"":"border-color:"+C.coral,row=(i,c,t,sub,act)=>h("div",{class:"item",style:st},h("span",{class:"sq",style:"background:"+c},ic(i)),h("span",{class:"grow"},h("b",{},t),sub?h("small",{style:"white-space:normal"},sub):null),act||null);
- if(x.type==="friend")return row("users",C.grape,n+" t'a ajouté comme ami.","Vous pouvez maintenant vous défier et partager des versets.");
+ if(x.type==="friend")return row("users",C.grape,n+T(" a accepté : vous êtes amis."),"Vous pouvez maintenant vous défier et partager des versets.");
+ if(x.type==="freq")return row("users",C.grape,n+T(" veut devenir ton ami."),"Accepte pour vous défier et partager des versets.",h("div",{class:"row",style:"gap:6px;flex-wrap:wrap"},B("Accepter",async()=>{try{await oFriendLink(x.from,x.fromName);toast(n+T(" est maintenant ton ami."),2200);friendsHome()}catch(e){toast("Connexion impossible. Vérifie internet et réessaie.")}},"sm",C.grape),B("Refuser",async()=>{try{await fDel("/users/"+S.on.uid+"/inbox/"+x._id)}catch(e){}toast("Demande refusée.");friendsHome()},"ghost sm")));
  if(x.type==="cheer")return row("heart",C.rose,n+" t'encourage !","Continue, la Parole porte du fruit dans ta vie.");
  if(x.type==="verse"){const v=oVerseById(x.vid);return row("book",v?colorOf(v):C.sky,n+" t'envoie un verset : "+(v?v.ref:x.ref||""),v?v.txt:"",v?B("Ouvrir",()=>verse(v),"sm",C.sky):null)}
  if(x.type==="fchal")return row("game",C.coral,n+" te lance un défi !","Son score reste caché jusqu'à ce que tu joues.",B("Relever",()=>oFriendAccept(x.cid),"sm",C.coral));

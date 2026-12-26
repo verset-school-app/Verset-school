@@ -19,8 +19,8 @@ const errs=[],ok=(c,m)=>{if(!c)errs.push(m)};
  ok(await A.evaluate(()=>S.on.ps)===PS,'pseudo enregistré');
  await C.evaluate(()=>friendsHome());await wait(C,'Choisir ce pseudo');await C.fill('#psin',PS);await C.click('#pseudo button');ok(await wait(C,'déjà pris'),'doublon refusé');
  // B (anglais) trouve A par son pseudo
- await Bp.evaluate(()=>friendsHome());await wait(Bp,'Add a friend');await Bp.fill('#fcode','@'+PS);await Bp.click('button:has-text("Add")');ok(await wait(Bp,'Marie'),'ami trouvé par pseudo : '+(await main(Bp)).slice(0,300));
- ok(await Bp.evaluate(async()=>!!(await fList('/users/'+S.on.uid+'/friends')).length),'ami ajouté');
+ await Bp.evaluate(()=>friendsHome());await wait(Bp,'Add a friend');await Bp.fill('#fcode','@'+PS);await Bp.click('button:has-text("Add")');ok(await wait(Bp,'Friend request sent to Marie'),'ami trouvé par pseudo : '+(await main(Bp)).slice(0,300));
+ ok(await A.evaluate(async()=>(await fList('/users/'+S.on.uid+'/inbox')).some(m=>m.type==='freq'&&m.fromName==='Ben')),'demande d ami reçue par Marie');
  await Bp.fill('#fcode','personne_'+R);await Bp.click('button:has-text("Add")');ok(await wait(Bp,'No friend with this code or username'),'pseudo inconnu');
  // changement : l'ancien pseudo est libéré
  await A.fill('#psin','marie2_'+R);await A.click('#pseudo button');await wait(A,'@marie2_'+R);await A.waitForTimeout(800);

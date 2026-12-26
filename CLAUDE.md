@@ -49,6 +49,7 @@ Commit puis push sur `main` quand le propriétaire dit « mets en ligne ». GitH
 - Duel en direct entre amis, sans lien : l'invitation (`type:"live"`, code PeerJS) arrive dans la boîte de l'ami ; l'appli la cherche toutes les 6 s (requête `runQuery`, appli visible et hors partie) et affiche « Rejoindre / Pas maintenant ». Le jeu lui-même passe toujours par PeerJS (`live.js`). Invitation valable 2 min.
 - 48 h pour répondre, sinon forfait (résolu par le premier membre qui ouvre le classement).
 - Compte e-mail (`accountCard()` dans Réglages) : relie le compte anonyme par `accounts:update`, sauvegarde dans `users/{uid}/private/backup`. Caché si le fournisseur E-mail/Mot de passe est coupé dans Firebase. Test : `tests/account_test.js`.
+- Amis : demande d'ami (`oAddFriend` envoie `inbox/freq-<mon uid>` chez l'autre ; `oFriendLink` crée les deux liens à l'acceptation, autorisé par les règles seulement si la demande existe).
 - Pseudo (`oPseudoCard()` dans Mes amis) : `/pseudos/{pseudo}` = `{uid}`, lu un par un, jamais listé. Caché tant que les règles v2 ne sont pas publiées. Test : `tests/pseudo_test.js`.
 - `tests/rules_test.js` : tricheries refusées par firestore.rules (mêmes émulateurs). Les règles ne sont en ligne qu'une fois collées par le propriétaire dans la console.
 - Test : `tests/online_test.js` (trois joueurs, contre les émulateurs Firebase `auth` et `firestore` du projet `demo-vs`, avec `firestore.rules`). Sur 127.0.0.1, l'appli utilise les émulateurs si `localStorage["vs-fb-test"]` les indique.

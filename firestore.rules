@@ -28,11 +28,14 @@ service cloud.firestore {
         && (!('code' in d()) || (str(d().code, 12) && (resource == null || !('code' in old()) || d().code == old().code)));
       allow delete: if signed() && me() == uid;
 
-      // Liste d'amis : chacun s'ajoute dans la liste de l'autre ; chacun des deux peut retirer le lien
+      // Liste d'amis : liens créés quand une demande d'ami est acceptée ; chacun des deux peut retirer le lien
       match /friends/{fid} {
         allow read: if signed() && me() == uid;
-        allow create, update: if signed() && (me() == uid || me() == fid)
-          && only(['name', 'since']) && str(d().name, 40) && d().since is int;
+        // dans la liste d'un autre : seulement s'il m'a envoyé une demande d'ami (message freq-<son uid> dans ma boîte)
+        allow create, update: if signed() && only(['name', 'since']) && str(d().name, 40) && d().since is int
+          && (me() == uid || (me() == fid
+              && exists(/databases/$(db)/documents/users/$(fid)/inbox/$('freq-' + uid))
+              && get(/databases/$(db)/documents/users/$(fid)/inbox/$('freq-' + uid)).data.from == uid));
         allow delete: if signed() && (me() == uid || me() == fid);
       }
 
@@ -49,7 +52,8 @@ service cloud.firestore {
         allow update: if signed() && me() == uid && changed(['read']) && d().read is bool;
         allow create: if signed() && d().from == me()
           && only(['from', 'fromName', 'ts', 'read', 'type', 'cid', 'code', 'gid', 'gname', 'kind', 'lostff', 'mode', 'my', 'note', 'opp', 'ref', 'their', 'vid', 'win', 'forfeit'])
-          && d().type in ['cheer', 'fchal', 'fres', 'friend', 'gchal', 'gres', 'lcancel', 'live', 'lno', 'verse']
+          && d().type in ['cheer', 'fchal', 'fres', 'freq', 'friend', 'gchal', 'gres', 'lcancel', 'live', 'lno', 'verse']
+          && (d().type != 'freq' || mid == 'freq-' + me())
           && str(d().fromName, 40) && d().read == false && d().ts is int
           && (!('note' in d()) || str(d().note, 80)) && (!('gname' in d()) || str(d().gname, 60))
           && (!('opp' in d()) || str(d().opp, 40)) && (!('mode' in d()) || str(d().mode, 80))

@@ -21,9 +21,16 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  for(const p of [A,B,C]){await p.evaluate(()=>friendsHome());await p.click('button:has-text("Activer"), button:has-text("Turn on"), button:has-text("Activar")');}
  ok(await wait(A,'Ton code ami'),'A activé');ok(await wait(B,'Your friend code'),'B activé (anglais)');ok(await wait(C,'Tu código de amigo'),'C activé (espagnol)');
  const codeA=await A.$eval('.ocode',e=>e.innerText);ok(/^[A-Z0-9]{6}$/.test(codeA),'code ami '+codeA);
- await B.fill('#fcode',codeA);await B.click('button:has-text("Add")');ok(await wait(B,'Anne is now your friend'),'B ajoute A');
+ await B.fill('#fcode',codeA);await B.click('button:has-text("Add")');ok(await wait(B,'Friend request sent to Anne'),'B envoie une demande à A');
+ ok(await B.evaluate(async()=>(await fList('/users/'+S.on.uid+'/friends')).length===0),'pas encore amis avant acceptation');
  await A.evaluate(()=>{OIN.ts=0;home()});ok(await wait(A,'1 nouveau message'),'accueil A : 1 nouveau message');
- await A.evaluate(()=>friendsHome());ok(await wait(A,'Ben t\'a ajouté comme ami'),'message ami reçu');ok(await wait(A,'Série'),'profil de Ben visible');
+ await A.evaluate(()=>friendsHome());ok(await wait(A,'Ben veut devenir ton ami'),'demande reçue');await A.click('button:has-text("Accepter")');
+ await A.waitForTimeout(800);await A.evaluate(()=>friendsHome());ok(await wait(A,'Série'),'profil de Ben visible');
+ await B.evaluate(()=>friendsHome());ok(await wait(B,'Anne accepted'),'B apprend que A a accepté');
+ // C demande A, A refuse
+ await C.fill('#fcode',codeA);await C.click('button:has-text("Añadir"), button:has-text("Ajouter")');await C.waitForTimeout(800);
+ await A.evaluate(()=>friendsHome());ok(await wait(A,'Carl veut devenir ton ami'),'demande de C reçue');await A.click('.item:has-text("Carl") button:has-text("Refuser")');await A.waitForTimeout(800);
+ ok(await C.evaluate(async()=>(await fList('/users/'+S.on.uid+'/friends')).length===0),'refus : C et A ne sont pas amis');
  // défi entre amis : B lance (7), A répond (9)
  await B.evaluate(()=>{window.__score=7;friendsHome()});await wait(B,'Anne');await B.click('button[aria-label^="Challenge"]');ok(await wait(B,'Challenge sent to Anne'),'B envoie un défi');
  await A.evaluate(()=>{window.__score=9;friendsHome()});ok(await wait(A,'Ben te lance un défi'),'A reçoit le défi');await A.click('button:has-text("Relever")');ok(await wait(A,'Tu gagnes le défi'),'A gagne');
