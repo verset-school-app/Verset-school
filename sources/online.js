@@ -70,13 +70,13 @@ function oOffer(back,title,then){const m=h("p",{class:"muted small","aria-live":
   B([ic("check"),"Activer"],async()=>{if(nm){const p=cleanName(nm.value);if(!p){m.textContent="Indique ton prénom.";oops(nm,false);return}S.name=p;save()}if(!S.name){m.textContent="Indique d'abord ton prénom dans Progrès › Réglages.";return}m.textContent="Un instant…";try{await oActivate();then()}catch(e){m.textContent="Connexion impossible. Vérifie internet et réessaie."}},"block",C.coral),m]);enterFlow(document.querySelector("main"))}
 async function friendsHome(pre){if(!ONLINE)return oSoon(home,"Mes amis");if(!S.on||!S.on.code)return oOffer(home,"Mes amis",()=>friendsHome(pre));
  const box=h("div",{class:"stack"},h("p",{class:"muted"},"Chargement…")),m=h("p",{class:"muted small","aria-live":"polite"});
- const inp=h("input",{id:"fcode",autocapitalize:"characters",autocorrect:"off",spellcheck:"false",enterkeyhint:"go",placeholder: "Code de ton ami, ex. K7PM2Q",maxlength:"300",autocomplete:"off",style:"text-transform:uppercase",value:pre||null}),out=h("div",{});
- const add=async()=>{m.textContent="Un instant…";try{const n=await oAddFriend(inp.value);inp.value="";m.textContent=n+" est maintenant ton ami.";good(m);load()}catch(e){m.textContent=e.message==="self"?"C'est ton propre code.":e.message==="format"?"Le code fait 6 caractères.":e.message==="nf"?"Aucun ami avec ce code.": "Connexion impossible. Vérifie internet et réessaie."}};
+ const inp=h("input",{id:"fcode",autocapitalize:"characters",autocorrect:"off",spellcheck:"false",enterkeyhint:"go",placeholder: "Code ou pseudo de ton ami",maxlength:"300",autocomplete:"off",style:"text-transform:uppercase",value:pre||null}),out=h("div",{});
+ const add=async()=>{m.textContent="Un instant…";try{const v=inp.value.trim();let n;if(/^@/.test(v)||!/^[A-Za-z0-9]{6}$/.test(oPickCode(v)||"")&&oPsOk(oPsKey(v)))n=await oAddFriend(await oFindPseudo(v));else try{n=await oAddFriend(v)}catch(x){if(x.message==="nf"&&oPsOk(oPsKey(v)))n=await oAddFriend(await oFindPseudo(v));else throw x}inp.value="";m.textContent=n+" est maintenant ton ami.";good(m);load()}catch(e){m.textContent=e.message==="self"?"C'est ton propre code.":e.message==="format"?"Le code fait 6 caractères.":e.message==="nf"?"Aucun ami avec ce code ou ce pseudo.": "Connexion impossible. Vérifie internet et réessaie."}};
  const share=async()=>{const t="Ajoute-moi comme ami sur Verset School, mon code : "+S.on.code+". "+oLink();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}copy(t,out)};
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": "Retour",onclick:home},ic("back")),h("h1",{},"Mes amis")),
   h("section",{class:"hero center",style:"--c:"+C.coral},h("p",{class:"kicker"},"Ton code ami"),h("p",{class:"ocode"},S.on.code),h("div",{class:"row",style:"justify-content:center"},B([ic("ext"),"Partager mon lien"],share,"white")),out),
   h("section",{class:"card"},h("h2",{},"Ajouter un ami"),inp,B("Ajouter",add,"block",C.coral),m),
-  box]);inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add()}};
+  oPseudoCard(),box]);inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add()}};
  if(pre&&/^[A-Z0-9]{6}$/.test(pre)&&pre!==S.on.code)add();
  async function load(){try{const[fr,inb]=await Promise.all([fList("/users/"+S.on.uid+"/friends"),fList("/users/"+S.on.uid+"/inbox")]);
   const prof=await Promise.all(fr.map(f=>fGet("/users/"+f._id).catch(()=>null)));inb.sort((a,b)=>b.ts-a.ts);
@@ -262,7 +262,7 @@ async function oAccountDelete(){const u=S.on.uid,del=p=>fDel(p).catch(()=>{}),ls
  for(const f of await ls("/users/"+u+"/friends")){await del("/users/"+f._id+"/friends/"+u);await del("/users/"+u+"/friends/"+f._id)}
  for(const m of await ls("/users/"+u+"/inbox"))await del("/users/"+u+"/inbox/"+m._id);
  if(S.group&&S.group.code)await del("/groups/"+S.group.code+"/members/"+u);
- await del("/users/"+u+"/private/backup");if(S.on.code)await del("/codes/"+S.on.code);await del("/users/"+u);
+ await del("/users/"+u+"/private/backup");if(S.on.ps)await del("/pseudos/"+S.on.ps);if(S.on.code)await del("/codes/"+S.on.code);await del("/users/"+u);
  await oAuth("delete",{idToken:await oToken()});track("compte-supprime","Compte : supprimé");oAccountOut()}
 const oMail=s=>/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(s);
 function accountCard(){if(!ONLINE)return null;const box=h("div",{class:"stack"},h("p",{class:"muted small"},"Vérification…")),sec=h("section",{class:"card",id:"compte"},h("h2",{},"Mon compte"),box);
@@ -288,3 +288,25 @@ function accountCard(){if(!ONLINE)return null;const box=h("div",{class:"stack"},
    h("button",{type:"button",class:"link",style:"justify-self:start;padding-left:0",onclick:async()=>{const e=em.value.trim().toLowerCase();if(!oMail(e)){out.textContent=T("Écris ton adresse e-mail, puis touche encore « Mot de passe oublié ».");oops(em,false);return}
     try{await oAuth("sendOobCode",{requestType:"PASSWORD_RESET",email:e})}catch(x){if(!/EMAIL_NOT_FOUND/.test(x.message)){out.textContent=T(oAuthMsg(x.message));return}}out.textContent=T("Si un compte existe pour cette adresse, un e-mail pour changer le mot de passe vient d'être envoyé.")}},"Mot de passe oublié"),delBtn()])})();
  accountCard.refresh=()=>{const n=accountCard();if(n&&sec.isConnected)sec.replaceWith(n)};return sec}
+
+/* ---------- Pseudo : unique, cherché seulement en entier (pas de liste), aucun e-mail visible ----------
+   /pseudos/{pseudo} = {uid}. Caché (« Bientôt ») tant que les règles v2 ne sont pas publiées (lecture refusée). */
+const OPS_NO=["admin","administrateur","moderateur","support","verset","versetschool","verset-school","witness","witnessfactory","officiel","jesus","dieu","christ"];
+const oPsKey=x=>String(x||"").trim().replace(/^@/,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g,"_");
+const oPsOk=k=>/^[a-z][a-z0-9._-]{2,19}$/.test(k)&&!OPS_NO.includes(k.replace(/[._-]/g,""));
+let OPSON=null;
+async function oPseudoOn(){if(OPSON!==null)return OPSON;try{await fGet("/pseudos/zz-verif");OPSON=true}catch(e){if(e.status===403)OPSON=false;else return false}return OPSON}
+async function oSetPseudo(raw){const k=oPsKey(raw);if(!oPsOk(k))throw new Error("psformat");if(S.on.ps===k)return k;
+ let cur;try{cur=await fGet("/pseudos/"+k)}catch(e){if(e.status===403)throw new Error("closed");throw e}
+ if(cur&&cur.uid!==S.on.uid)throw new Error("taken");
+ if(!cur)try{await fCreate("/pseudos/"+k,{uid:S.on.uid})}catch(e){if(e.status===400||e.status===403||e.status===409)throw new Error("taken");throw e}
+ await fSet("/users/"+S.on.uid,{ps:k});const old=S.on.ps;S.on.ps=k;save();if(old&&old!==k)fDel("/pseudos/"+old).catch(()=>{});track("pseudo","Amis : pseudo choisi");return k}
+async function oFindPseudo(raw){const k=oPsKey(raw);if(!oPsOk(k))throw new Error("nf");let p;try{p=await fGet("/pseudos/"+k)}catch(e){if(e.status===403||e.status===404)throw new Error("nf");throw e}
+ if(!p||!p.uid)throw new Error("nf");if(p.uid===S.on.uid)throw new Error("self");const u=await fGet("/users/"+p.uid);if(!u||!u.code)throw new Error("nf");return u.code}
+const oPsMsg=m=>m==="psformat"?"Pseudo : 3 à 20 lettres ou chiffres, sans espace, en commençant par une lettre.":m==="taken"?"Ce pseudo est déjà pris. Essaie une variante.":m==="closed"?"Les pseudos ne sont pas encore ouverts.":"Connexion impossible. Vérifie internet et réessaie.";
+function oPseudoCard(){const box=h("div",{class:"stack"},h("p",{class:"muted small"},"Vérification…")),sec=h("section",{class:"card",id:"pseudo"},h("h2",{},"Mon pseudo"),box);
+ (async()=>{if(!await oPseudoOn()){box.replaceChildren(h("p",{class:"muted small"},"Bientôt : choisis un pseudo pour que tes amis te trouvent sans code."));return}
+  const m=h("p",{class:"muted small","aria-live":"polite"}),inp=h("input",{id:"psin",autocapitalize:"off",autocorrect:"off",spellcheck:"false",autocomplete:"off",enterkeyhint:"done",maxlength:"21",placeholder:"ex. marie_92","aria-label":"Mon pseudo",value:S.on.ps||null});
+  const go=async()=>{m.textContent=T("Un instant…");try{const k=await oSetPseudo(inp.value);inp.value=k;m.textContent=T("Ton pseudo : @")+k+T(". Tes amis peuvent te trouver avec.");good(m)}catch(e){m.textContent=T(oPsMsg(e.message));oops(inp,false)}};
+  inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();go()}};
+  box.replaceChildren(h("p",{class:"muted small"},S.on.ps?T("Tes amis te trouvent avec @")+S.on.ps+T(". Ton e-mail n'est jamais montré."):T("Choisis un pseudo : tes amis pourront te trouver sans ton code. Ton e-mail n'est jamais montré.")),inp,B(S.on.ps?"Changer de pseudo":"Choisir ce pseudo",go,"ghost sm"),m)})();return sec}

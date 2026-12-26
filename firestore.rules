@@ -21,9 +21,10 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signed();
       allow create, update: if signed() && me() == uid
-        && only(['name', 'streak', 'xp', 'mast', 'upd', 'code'])
+        && only(['name', 'streak', 'xp', 'mast', 'upd', 'code', 'ps'])
         && str(d().name, 40) && int(d().streak, 0, 100000) && int(d().xp, 0, 100000000)
         && int(d().mast, 0, 100000) && d().upd is int
+        && (!('ps' in d()) || get(/databases/$(db)/documents/pseudos/$(d().ps)).data.uid == me())
         && (!('code' in d()) || (str(d().code, 12) && (resource == null || !('code' in old()) || d().code == old().code)));
       allow delete: if signed() && me() == uid;
 
@@ -54,6 +55,13 @@ service cloud.firestore {
           && (!('opp' in d()) || str(d().opp, 40)) && (!('mode' in d()) || str(d().mode, 80))
           && (!('ref' in d()) || str(d().ref, 40));
       }
+    }
+
+    // Pseudos : réservés par leur propriétaire, lus un par un (aucune liste), libérés par lui seul
+    match /pseudos/{p} {
+      allow get: if signed();
+      allow create: if signed() && p.matches('^[a-z][a-z0-9._-]{2,19}$') && only(['uid']) && d().uid == me();
+      allow delete: if signed() && old().uid == me();
     }
 
     // Codes amis : créés une seule fois par leur propriétaire, jamais modifiés
