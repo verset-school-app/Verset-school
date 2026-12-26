@@ -28,6 +28,8 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  if(S.name!=null)S.name=typeof S.name==="string"?S.name.slice(0,40):"";if(S.fsent!=null&&(typeof S.fsent!=="object"||Array.isArray(S.fsent)))S.fsent={}}
 try{fixS()}catch(e){}
 const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast("Mémoire du téléphone pleine : tes derniers progrès ne sont pas enregistrés. Libère un peu de place.",5000)}catch(x){}},0)}}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
+/* l'appli passe en arrière-plan ou se ferme : on enregistre une dernière fois (notes en cours de frappe) */
+const flushSave=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S))}catch(e){}};addEventListener("pagehide",flushSave);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushSave()});
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-CA")};
 const dayIndex=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const all=()=>[...VERSES,...S.mine];
@@ -316,8 +318,10 @@ async function shareVerse(v){try{const b=await verseImage(v),name=(({fr:"verset-
 /* ---------- comprendre le verset dans son contexte ---------- */
 function ctxSec(t,body,cls){return h("div",{class:"cx "+(cls||"")},h("p",{class:"cxh"},t),h("p",{},body))}
 function noteBox(v){S.notes=S.notes||{};const st=h("small",{class:"muted","aria-live":"polite"});let tm=null;
-const t=h("textarea",{id:"note-"+String(v.id).replace(/[^\w]/g,"_"),rows:"3",placeholder:S.kids?"Une question pour tes parents ou ton moniteur…":"Une question à poser à ton pasteur, une découverte, une prière…"});t.value=S.notes[v.id]||"";
-t.oninput=()=>{clearTimeout(tm);st.textContent="";tm=setTimeout(()=>{const x=t.value.trim();if(x)S.notes[v.id]=x;else delete S.notes[v.id];save();st.textContent="Enregistré"},500)};
+const t=h("textarea",{id:"note-"+String(v.id).replace(/[^\w]/g,"_"),rows:"3",maxlength:"2000",placeholder:S.kids?"Une question pour tes parents ou ton moniteur…":"Une question à poser à ton pasteur, une découverte, une prière…"});t.value=S.notes[v.id]||"";
+/* la note passe tout de suite dans S (gardée même si on quitte l'écran) ; l'écriture sur le téléphone est groupée, et forcée en quittant le champ ou l'appli */
+const put=()=>{const x=t.value.trim().slice(0,2000);if(x)S.notes[v.id]=x;else delete S.notes[v.id]};
+t.oninput=()=>{put();clearTimeout(tm);st.textContent="";tm=setTimeout(()=>{save();st.textContent="Enregistré"},500)};t.onblur=()=>{if(tm){clearTimeout(tm);tm=null;put();save();st.textContent="Enregistré"}};
 return h("label",{class:"cxnote"},h("span",{class:"cxh"},"Mes notes et questions"),t,st)}
 function ctxCard(v,c,lv){const x=v.cx;
 if(S.kids&&x){const k=KIDS[v.ref];return h("section",{class:"card ctx",style:"--c:"+c},h("p",{class:"kicker"},"Pour bien comprendre"),h("p",{},k?k.t:x.c),k?null:h("p",{},x.s),ctxSec("À quoi réfléchir",k?k.q:x.q,"med"),h("p",{class:"muted small"},"Lis l'histoire autour de ce verset avec tes parents ou ton moniteur, et pose-leur tes questions."),noteBox(v))}
