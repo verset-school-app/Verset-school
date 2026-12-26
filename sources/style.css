@@ -532,3 +532,7 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 :root{--tk:58%}:root[data-theme=dark]{--tk:55%}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tk:55%}}
 .cwclue b{color:color-mix(in srgb,var(--sky) var(--tk,70%),var(--fg))}
 :root{--sun-t:#7A5200}:root[data-theme=dark]{--sun-t:#FFC94D}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sun-t:#FFC94D}}
+/* zones à toucher de 44 px au moins */
+.seg button{min-height:44px}
+button.chip{position:relative}button.chip::before{content:"";position:absolute;inset:-5px -2px;border-radius:inherit}
+main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}

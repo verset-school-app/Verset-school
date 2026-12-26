@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-/QdFVSQtVvTXDCFQ9b4vaXbKS808EFmWTfK4rvkEwqA=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-Mcs6PdhquJS7B6G9ZiHcvHFOwkE2qDbZAMIo64nOQ38=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -551,6 +551,10 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 :root{--tk:58%}:root[data-theme=dark]{--tk:55%}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tk:55%}}
 .cwclue b{color:color-mix(in srgb,var(--sky) var(--tk,70%),var(--fg))}
 :root{--sun-t:#7A5200}:root[data-theme=dark]{--sun-t:#FFC94D}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sun-t:#FFC94D}}
+/* zones à toucher de 44 px au moins */
+.seg button{min-height:44px}
+button.chip{position:relative}button.chip::before{content:"";position:absolute;inset:-5px -2px;border-radius:inherit}
+main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 </style>
 </head>
 <body>
@@ -1728,7 +1732,9 @@ function render(t,nodes,focus=false){if(REC){const r=REC;REC=null;try{r.onresult
 if(!$app.querySelector("h1")){const src=$app.querySelector(".vhero p:not(.verse)")||$app.querySelector(".hero .kicker")||$app.querySelector(".top .kicker")||$app.querySelector(".kicker")||$app.querySelector("h2");const tl=(src&&src.textContent.trim())||((TABS.find(x=>x[0]===tab)||[])[1])||"Verset School";$app.prepend(h("h1",{class:"sr-only"},tl))}
 $nav.replaceChildren(...TABS.map(([id,label,icn,c,f])=>{const b=h("button",{type:"button",style:"--c:"+c,"aria-current":id===tab?"page":null,onclick:()=>{sfx.tap();f()}},ic(icn),label);return b}));
 if(!reduce&&$app.animate)$app.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});window.scrollTo(0,0);
-requestAnimationFrame(()=>{const t1=$app.querySelector("h1");const x=tab!=="home"&&t1&&t1.textContent.trim();document.title=x&&x!=="Verset School"?x.slice(0,40)+T(" · Verset School"):"Verset School"})}
+requestAnimationFrame(()=>{const t1=$app.querySelector("h1");const x=tab!=="home"&&t1&&t1.textContent.trim();document.title=x&&x!=="Verset School"?x.slice(0,40)+T(" · Verset School"):"Verset School";
+ /* lecteurs d'écran : nouvel écran (titre différent) → le focus va sur son titre, sauf si un champ l'a déjà pris */
+ const ti=t1&&t1.textContent.trim();if(t1&&ti!==render.last&&render.last!==undefined&&!$app.contains(document.activeElement)&&!document.querySelector(".sheet,.livepop,dialog[open]")){t1.tabIndex=-1;try{t1.focus({preventScroll:true})}catch(e){}}render.last=ti})}
 function headB(title,c,back,...right){return h("header",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":T("Retour"),onclick:()=>{sfx.tap();back()}},ic("back")),h("h1",{class:"grow"},title),...right)}
 function head(title,c,...right){const l=h("button",{type:"button",class:"logo","aria-label":T("Accueil"),style:"color:"+c,html:dove("slow")});l.onclick=()=>{flyDove();home()};return h("header",{class:"top"},l,h("h1",{class:"grow"},title),...right)}
 const fbar=(close,a,b,c)=>h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:close},ic("x")),bar(a,b,c));
