@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-QlLeSFfxTE/HvAn3J3PtUljeeEwiqx9YTWOGYbTCKpk=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-/QdFVSQtVvTXDCFQ9b4vaXbKS808EFmWTfK4rvkEwqA=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -484,8 +484,8 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 /* mode sombre : textes colorés (mots hébreux et grecs, liens, « Comprendre en profondeur ») éclaircis pour bien se lire */
 /* liens colorés : un peu plus foncés sur fond clair (éclaircis en sombre juste en dessous) */
 :is(.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 80%,#000)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}}
-:root[data-theme="dark"] :is(.o,.cxmore>summary,.reflink,.fact a),:root[data-night] :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 66%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 56%,#fff)}}
+:root[data-theme="dark"] :is(.o,.cxmore>summary,.reflink,.fact a),:root[data-night] :is(.o,.cxmore>summary,.reflink,.fact a){color:color-mix(in srgb,var(--c,var(--sky)) 56%,#fff)}
 /* Lisibilité (WCAG AA) : boutons colorés un peu plus profonds, texte sombre sur l'or, pastilles vertes et dorées lisibles */
 :root{--skyTxt:#0F5EA3;--mintTxt:#0A7352;--sunTxt:#8A5A00;--coralTxt:#B83A18;--grapeTxt:var(--grape);--pinkTxt:#B4318F}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--skyTxt:#7CC2F7;--mintTxt:#3FD39B;--sunTxt:#F2B630;--coralTxt:#FF8A66;--grapeTxt:#A78BFF;--pinkTxt:#F07BC8}}
@@ -544,10 +544,13 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 @media (max-width:440px){.orow{flex-wrap:wrap}.oacts{flex:1 1 100%;justify-content:flex-end}}
 #fcode::placeholder{text-transform:none}
 /* lisibilité (WCAG AA) : tuiles un peu plus foncées sous le texte blanc ; texte foncé sur le jaune */
-.tile{background:color-mix(in srgb,var(--c) 80%,#000)}
+.tile{background:color-mix(in srgb,var(--c) 66%,#000)}
 .tile[style*="--c:var(--sun)"]{background:var(--c);color:#241600}
 .tile[style*="--c:var(--sun)"]::after{background:rgba(255,255,255,.22)}
 .tile b{hyphens:manual;overflow-wrap:break-word}
+:root{--tk:58%}:root[data-theme=dark]{--tk:55%}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tk:55%}}
+.cwclue b{color:color-mix(in srgb,var(--sky) var(--tk,70%),var(--fg))}
+:root{--sun-t:#7A5200}:root[data-theme=dark]{--sun-t:#FFC94D}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sun-t:#FFC94D}}
 </style>
 </head>
 <body>
@@ -1656,7 +1659,10 @@ function gotPath(id){return S.path&&S.log.some(x=>x.id===id&&x.t>=S.path.t)}
 function nextVerse(){const a=all().filter(v=>typeof kidsOK!=="function"||kidsOK(v));const p=S.path&&PATHS[S.path.k].ids.find(id=>!gotPath(id));return dueList()[0]||(p&&a.find(v=>v.id===p))||a.find(v=>v.th===S.focus&&!S.lv[v.id])||a.find(v=>!S.lv[v.id])||pick(a)}
 
 /* ---------- utilitaires DOM ---------- */
-function h(tag,at,...kids){const e=document.createElement(tag);if(at)for(const k in at){const v=at[k];if(v==null||v===false)continue;if(k.startsWith("on")||k[0]==="_")e[k]=v;else if(k==="html")e.innerHTML=v;else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
+/* lisibilité : une couleur vive utilisée pour du TEXTE est rapprochée de la couleur du texte (plus foncée en clair, plus claire en sombre) */
+const TCOL_KEEP=/^(#fff|#ffffff|white|inherit|transparent|currentcolor|var\(--(fg|muted|bg|card)\)|#241600)$/i;
+function tcol(st){return st.indexOf("color:")<0?st:st.replace(/(^|;)(\s*)color:([^;]+)/g,(m,a,sp,c)=>{c=c.trim();if(c==="var(--sun)")c="var(--sun-t)";return TCOL_KEEP.test(c)||/color-mix/.test(c)?m:a+sp+"color:color-mix(in srgb,"+c+" var(--tk,70%),var(--fg))"})}
+function h(tag,at,...kids){const e=document.createElement(tag);if(at)for(const k in at){const v=at[k];if(v==null||v===false)continue;if(k.startsWith("on")||k[0]==="_")e[k]=v;else if(k==="html")e.innerHTML=v;else e.setAttribute(k,k==="style"&&typeof v==="string"?tcol(v):v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
 Object.assign(ICON,{lsun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',lamp:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z" fill="currentColor"/>'});
 const SKINS=[["colombe",T("Colombe"),["#6A45F5","#1677C7","#F2552C"]],["ocean",T("Océan"),["#1769C4","#0E9BB0","#EE6A3A"]],["foret",T("Forêt"),["#2E7D4F","#2A878A","#D2652C"]],["aurore",T("Aurore"),["#D93F78","#7457F0","#F2783C"]],["ardoise",T("Ardoise"),["#4B5D82","#3F7FA6","#C8684A"]]];
 function isNight(){const hr=new Date().getHours();return hr>=21||hr<7}
@@ -2794,7 +2800,7 @@ function plusScreen(){track("plus-vu","Plus : écran vu");const from=tab,back=()
   h("h2",{},T("Inclus dans Plus")),
   h("div",{class:"stack"},PLUS_IN.map(([i,t,d])=>h("div",{class:"item",style:"cursor:default"},h("span",{class:"sq",style:"background:"+C.grape},ic(i)),h("span",{class:"grow"},h("b",{},t),h("small",{},d))))),
   h("h2",{},T("Prix prévus")),h("p",{class:"muted small"},T("Touche la formule que tu choisirais. Rien ne sera payé.")),h("p",{class:"muted small"},T("7 jours d'essai gratuit sur les abonnements. Des prix adaptés sont prévus pour l'Afrique francophone.")),
-  h("div",{class:"stack"},PLUS_PRICES.map(([id,pr,per,tag])=>h("button",{type:"button",class:"item","aria-pressed":String(choice===id),style:choice===id?"border-color:"+C.sun+";box-shadow:0 0 0 2px "+C.sun:"",onclick:()=>{S.plusPick=id;save();track("plus-choix-"+id,"Plus : formule "+id);toast(T("Merci, c'est noté !"));plusScreen()}},h("span",{class:"grow"},h("b",{style:"font-size:1.15rem"},pr),h("small",{},per)),tag?h("span",{class:"chip",style:"color:"+C.sun},tag):null,choice===id?ic("check"):null))),
+  h("div",{class:"stack"},PLUS_PRICES.map(([id,pr,per,tag])=>h("button",{type:"button",class:"item","aria-pressed":String(choice===id),style:choice===id?"border-color:"+C.sun+";box-shadow:0 0 0 2px "+C.sun:"",onclick:()=>{S.plusPick=id;save();track("plus-choix-"+id,"Plus : formule "+id);toast(T("Merci, c'est noté !"));plusScreen()}},h("span",{class:"grow"},h("b",{style:"font-size:1.15rem"},pr),h("small",{},per)),tag?h("span",{class:"chip",style:"color:var(--sun-t)"},tag):null,choice===id?ic("check"):null))),
   h("details",{class:"card more"},h("summary",{},h("b",{},T("La formule Famille, la formule Église : qui a accès à quoi ?"))),
    h("p",{style:"margin-top:10px"},h("b",{},T("Famille")),T(". Un parent paie pour tout le foyer, jusqu'à 5 personnes. Chacun a Plus sur son propre téléphone, et Verset School Junior pour les enfants dès sa sortie.")),
    h("p",{},h("b",{},T("Église")),T(". Le pasteur ou un responsable paie une fois par an pour toute l'église :")),
