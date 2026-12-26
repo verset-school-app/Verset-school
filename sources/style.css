@@ -540,3 +540,6 @@ main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 #preboot{pointer-events:none;animation:pbfade .4s 20s forwards}@keyframes pbfade{to{opacity:0;visibility:hidden}}
 #gcode::placeholder{text-transform:none}
 .kicker.brand{white-space:nowrap}
+/* en-têtes sur petit écran : titre qui rapetisse au lieu de passer sous les boutons */
+.top h1{min-width:0;font-size:clamp(1.2rem,6.4vw,1.55rem);overflow-wrap:break-word}.top>.btn,.top>.chip{flex:none}
+@media (max-width:359px){.top .btn .lbl{display:none}.top .btn.sm{padding-inline:12px}}

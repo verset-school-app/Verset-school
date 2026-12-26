@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-SfbYUGDAt45apqktO9PpkuK3NCYL4YqAnv12e1dcQq0=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-QdMLmS94rE8PUAiqE+51V8OayRv7urMDa9WmZxrwW+U=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -559,6 +559,9 @@ main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 #preboot{pointer-events:none;animation:pbfade .4s 20s forwards}@keyframes pbfade{to{opacity:0;visibility:hidden}}
 #gcode::placeholder{text-transform:none}
 .kicker.brand{white-space:nowrap}
+/* en-têtes sur petit écran : titre qui rapetisse au lieu de passer sous les boutons */
+.top h1{min-width:0;font-size:clamp(1.2rem,6.4vw,1.55rem);overflow-wrap:break-word}.top>.btn,.top>.chip{flex:none}
+@media (max-width:359px){.top .btn .lbl{display:none}.top .btn.sm{padding-inline:12px}}
 </style>
 </head>
 <body>
@@ -1847,7 +1850,7 @@ const draw=(more,keep)=>{lim=more?lim+20:keep?lim:20;const f=fold(q.value.trim()
  cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?T(" versets trouvés"):T(" verset trouvé")):all().length+T(" versets · Louis Segond 1910");list.replaceChildren(...(r.length?r.slice(0,lim).map(row):[h("p",{class:"muted"},T("Aucun verset trouvé. Ajoute-le avec le bouton +."))]),r.length>lim?B(T("Afficher plus (")+(r.length-lim)+T(" autres)"),()=>draw(true),"ghost block"):"")};
 q.value=LQ;q.oninput=()=>{LQ=q.value;draw()};q.onkeydown=e=>{if(e.key==="Enter")q.blur()};draw(false,true);
 list.addEventListener("click",()=>{LST.lim=lim;LST.y=scrollY;LST.t=Date.now()},true);
-render("learn",[head(T("Apprendre"),C.sky,h("button",{type:"button",class:"btn sm","aria-label":T("Ajouter mon verset"),style:"--c:"+C.sky,onclick:addVerse},ic("plus"),T("Mon verset"))),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,cnt,list]);
+render("learn",[head(T("Apprendre"),C.sky,h("button",{type:"button",class:"btn sm","aria-label":T("Ajouter mon verset"),style:"--c:"+C.sky,onclick:addVerse},ic("plus"),h("span",{class:"lbl"},T("Mon verset")))),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,cnt,list]);
 if(back){const y=LST.y;LST.y=0;requestAnimationFrame(()=>scrollTo(0,y))}else LST.y=0}
 function addVerse(ed){if(ed&&!ed.ref)ed=null;let btnAdd;const ref=h("input",{id:"ref",placeholder:TB("Romains 12:2"),autocomplete:"off",autocapitalize:"words",autocorrect:"off",spellcheck:"false",enterkeyhint:"next",maxlength:"60",value:ed?ed.ref:null}),txt=h("textarea",{id:"txt",rows:"5",autocapitalize:"sentences",maxlength:"1500",placeholder:T("Tape ou colle le texte, dans ta traduction")});if(ed)txt.value=ed.txt;const msg=h("p",{class:"muted","aria-live":"polite"});
 render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":T("Retour"),onclick:()=>ed?verse(ed):learn()},ic("back")),h("h1",{},ed?T("Modifier mon verset"):T("Mon verset"))),h("p",{class:"muted"},T("Apprends n'importe quel verset avec les mêmes méthodes.")),h("section",{class:"card"},h("label",{},T("Référence"),ref),h("label",{},T("Texte"),txt),btnAdd=B(ed?T("Enregistrer"):T("Ajouter et apprendre"),()=>{const r=ref.value.trim(),t=txt.value.trim().replace(/\s+/g," ");if(!r||t.split(" ").length<3){msg.textContent=T("Indique la référence et au moins trois mots.");oops(msg.parentNode,false);return}
