@@ -228,7 +228,7 @@ const hit=(v,f)=>{if(!f)return true;const rt=TB(v.ref),qk=f.replace(/[^a-z0-9]/g
  if(/\d/.test(qk))return [rt,v.ref].some(x=>fold(x).replace(/[^a-z0-9]/g,"").startsWith(qk));
  const hay=fold(rt+" "+v.ref+" "+v.txt);return f.split(/\s+/).filter(Boolean).every(w=>hay.includes(w))};
 const draw=(more,keep)=>{lim=more?lim+20:keep?lim:20;const f=fold(q.value.trim()),r=all().filter(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,f));
- cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?" versets trouvés":" verset trouvé"):all().length+" versets · Louis Segond 1910";list.replaceChildren(...(r.length?r.slice(0,lim).map(row):[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +.")]),r.length>lim?B("Afficher plus ("+(r.length-lim)+" autres)",()=>draw(true),"ghost block"):null)};
+ cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?" versets trouvés":" verset trouvé"):all().length+" versets · Louis Segond 1910";list.replaceChildren(...(r.length?r.slice(0,lim).map(row):[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +.")]),r.length>lim?B("Afficher plus ("+(r.length-lim)+" autres)",()=>draw(true),"ghost block"):"")};
 q.value=LQ;q.oninput=()=>{LQ=q.value;draw()};q.onkeydown=e=>{if(e.key==="Enter")q.blur()};draw(false,true);
 list.addEventListener("click",()=>{LST.lim=lim;LST.y=scrollY;LST.t=Date.now()},true);
 render("learn",[head("Apprendre",C.sky,h("button",{type:"button",class:"btn sm","aria-label":"Ajouter mon verset",style:"--c:"+C.sky,onclick:addVerse},ic("plus"),"Mon verset")),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,cnt,list]);

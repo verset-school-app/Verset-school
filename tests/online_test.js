@@ -30,6 +30,7 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  // C demande A, A refuse
  await C.fill('#fcode',codeA);await C.click('button:has-text("Añadir"), button:has-text("Ajouter")');await C.waitForTimeout(800);
  await C.evaluate(()=>friendsHome());ok(await wait(C,'Solicitud enviada'),'C voit sa demande en attente');
+ ok(!/\bnull\b/.test(await C.evaluate(()=>document.querySelector('main').innerText)),'pas de « null » dans Mes amis');
  await A.evaluate(()=>friendsHome());ok(await wait(A,'Carl veut devenir ton ami'),'demande de C reçue');await A.click('.item:has-text("Carl") button:has-text("Refuser")');await A.waitForTimeout(800);
  ok(await C.evaluate(async()=>(await fList('/users/'+S.on.uid+'/friends')).length===0),'refus : C et A ne sont pas amis');
  // défi entre amis : B lance (7), A répond (9)

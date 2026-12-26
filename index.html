@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-fTAjXklYvFnDA80svf57FqIe5ZseYOtOmYMFxWQ7nZo=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-QlLeSFfxTE/HvAn3J3PtUljeeEwiqx9YTWOGYbTCKpk=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -540,6 +540,9 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 #compte .link,#pseudo .link{min-height:44px}
 /* petits écrans : les choix des réglages (langue, taille du texte…) passent à la ligne au lieu d'être cachés hors de l'écran */
 @media (max-width:380px){.card .chips{flex-wrap:wrap;overflow-x:visible}}
+.orow .grow{min-width:0}.orow .grow b{overflow-wrap:anywhere}.oacts{display:flex;gap:6px;flex:none}
+@media (max-width:440px){.orow{flex-wrap:wrap}.oacts{flex:1 1 100%;justify-content:flex-end}}
+#fcode::placeholder{text-transform:none}
 </style>
 </head>
 <body>
@@ -1357,7 +1360,7 @@ async function friendsHome(pre){if(!ONLINE)return oSoon(home,T("Mes amis"));if(!
   const unread=inb.filter(x=>!x.read);OIN.n=0;OIN.ts=Date.now();
   box.replaceChildren(
    h("h2",{},T("Messages")),shown.length?h("div",{class:"stack"},shown.slice(0,30).map(x=>oMsg(x))):h("p",{class:"muted small"},T("Aucun message pour l'instant.")),
-   h("h2",{},T("Mes amis")),sent.length?h("div",{class:"stack",id:"fsent"},sent.map(([u,o])=>h("div",{class:"item"},h("span",{class:"sq",style:"background:var(--line)"},h("b",{},String(o.n||"?").slice(0,1).toUpperCase())),h("span",{class:"grow"},h("b",{},o.n||T("Ami")),h("small",{},T("Demande envoyée, en attente de réponse.")))))):null,fr.length?h("div",{class:"stack"},fr.map((f,k)=>oFriendRow(f,prof[k]))):h("div",{class:"card center stack"},h("p",{class:"muted"},T("Partage ton code ou ton lien pour ajouter tes premiers amis.")),B([ic("ext"),T("Partager mon lien")],share,"block",C.coral)));
+   h("h2",{},T("Mes amis")),sent.length?h("div",{class:"stack",id:"fsent"},sent.map(([u,o])=>h("div",{class:"item"},h("span",{class:"sq",style:"background:var(--line)"},h("b",{},String(o.n||"?").slice(0,1).toUpperCase())),h("span",{class:"grow"},h("b",{},o.n||T("Ami")),h("small",{},T("Demande envoyée, en attente de réponse.")))))):"",fr.length?h("div",{class:"stack"},fr.map((f,k)=>oFriendRow(f,prof[k]))):h("div",{class:"card center stack"},h("p",{class:"muted"},T("Partage ton code ou ton lien pour ajouter tes premiers amis.")),B([ic("ext"),T("Partager mon lien")],share,"block",C.coral)));
   unread.forEach(x=>fSet("/users/"+S.on.uid+"/inbox/"+x._id,{read:true}).catch(()=>{}));
   inb.slice(40).forEach(x=>fDel("/users/"+S.on.uid+"/inbox/"+x._id).catch(()=>{}))}
  catch(e){box.replaceChildren(h("p",{class:"muted"},T("Connexion impossible. Vérifie internet et réessaie.")),B(T("Réessayer"),()=>friendsHome(),"ghost sm"))}}
@@ -1365,7 +1368,7 @@ async function friendsHome(pre){if(!ONLINE)return oSoon(home,T("Mes amis"));if(!
 async function oUnfriend(uid){await fDel("/users/"+S.on.uid+"/friends/"+uid);try{await fDel("/users/"+uid+"/friends/"+S.on.uid)}catch(e){}if(S.fsent&&S.fsent[uid]){delete S.fsent[uid];save()}}
 function oFriendRow(f,p){const name=p&&p.name||f.name||T("Ami"),ib=(i,lbl,fn)=>h("button",{type:"button",class:"ibtn","aria-label":lbl,title:lbl,onclick:()=>{sfx.tap();fn()}},ic(i));
  return h("div",{class:"item orow"},h("span",{class:"sq",style:"background:"+C.grape},h("b",{},name.slice(0,1).toUpperCase())),h("span",{class:"grow"},h("b",{},name),h("small",{},p?T("Série ")+(p.streak||0)+T(" · ")+(p.xp||0)+T(" pts · ")+(p.mast||0)+T(" versets maîtrisés"):"")),
-  ib("bolt",T("Duel en direct avec ")+name,()=>oLiveDuel(f._id,name)),ib("game",T("Défier ")+name,()=>oFriendDuel(f._id,name)),ib("book",T("Envoyer un verset à ")+name,()=>oPickVerse(f._id,name)),ib("heart",T("Encourager ")+name,async()=>{try{await oSend(f._id,{type:"cheer"});toast(T("Encouragement envoyé à ")+name+T(" !"),2200)}catch(e){toast(T("Connexion impossible. Vérifie internet et réessaie."))}}),ib("x",T("Retirer ")+name+T(" de mes amis"),async()=>{const k=f._id;if(oFriendRow.arm!==k){oFriendRow.arm=k;setTimeout(()=>{if(oFriendRow.arm===k)oFriendRow.arm=null},4000);toast(T("Touche encore pour retirer ")+name+T(" de tes amis."),3500);return}oFriendRow.arm=null;try{await oUnfriend(k);friendsHome();toast(name+T(" ne fait plus partie de tes amis."),2400)}catch(e){toast(T("Connexion impossible. Vérifie internet et réessaie."))}}))}
+  h("span",{class:"oacts"},ib("bolt",T("Duel en direct avec ")+name,()=>oLiveDuel(f._id,name)),ib("game",T("Défier ")+name,()=>oFriendDuel(f._id,name)),ib("book",T("Envoyer un verset à ")+name,()=>oPickVerse(f._id,name)),ib("heart",T("Encourager ")+name,async()=>{try{await oSend(f._id,{type:"cheer"});toast(T("Encouragement envoyé à ")+name+T(" !"),2200)}catch(e){toast(T("Connexion impossible. Vérifie internet et réessaie."))}}),ib("x",T("Retirer ")+name+T(" de mes amis"),async()=>{const k=f._id;if(oFriendRow.arm!==k){oFriendRow.arm=k;setTimeout(()=>{if(oFriendRow.arm===k)oFriendRow.arm=null},4000);toast(T("Touche encore pour retirer ")+name+T(" de tes amis."),3500);return}oFriendRow.arm=null;try{await oUnfriend(k);friendsHome();toast(name+T(" ne fait plus partie de tes amis."),2400)}catch(e){toast(T("Connexion impossible. Vérifie internet et réessaie."))}})))}
 function oVerseById(id){return all().find(v=>v.id===id)||null}
 function oPickVerse(to,name){const mine=all().filter(v=>(S.lv[v.id]||0)>0),list=(mine.length?mine:VERSES.slice(0,30)).slice(0,60);
  render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label": T("Retour"),onclick:()=>friendsHome()},ic("back")),h("h1",{},T("Envoyer un verset"))),
@@ -1816,7 +1819,7 @@ const hit=(v,f)=>{if(!f)return true;const rt=TB(v.ref),qk=f.replace(/[^a-z0-9]/g
  if(/\d/.test(qk))return [rt,v.ref].some(x=>fold(x).replace(/[^a-z0-9]/g,"").startsWith(qk));
  const hay=fold(rt+" "+v.ref+" "+v.txt);return f.split(/\s+/).filter(Boolean).every(w=>hay.includes(w))};
 const draw=(more,keep)=>{lim=more?lim+20:keep?lim:20;const f=fold(q.value.trim()),r=all().filter(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,f));
- cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?T(" versets trouvés"):T(" verset trouvé")):all().length+T(" versets · Louis Segond 1910");list.replaceChildren(...(r.length?r.slice(0,lim).map(row):[h("p",{class:"muted"},T("Aucun verset trouvé. Ajoute-le avec le bouton +."))]),r.length>lim?B(T("Afficher plus (")+(r.length-lim)+T(" autres)"),()=>draw(true),"ghost block"):null)};
+ cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?T(" versets trouvés"):T(" verset trouvé")):all().length+T(" versets · Louis Segond 1910");list.replaceChildren(...(r.length?r.slice(0,lim).map(row):[h("p",{class:"muted"},T("Aucun verset trouvé. Ajoute-le avec le bouton +."))]),r.length>lim?B(T("Afficher plus (")+(r.length-lim)+T(" autres)"),()=>draw(true),"ghost block"):"")};
 q.value=LQ;q.oninput=()=>{LQ=q.value;draw()};q.onkeydown=e=>{if(e.key==="Enter")q.blur()};draw(false,true);
 list.addEventListener("click",()=>{LST.lim=lim;LST.y=scrollY;LST.t=Date.now()},true);
 render("learn",[head(T("Apprendre"),C.sky,h("button",{type:"button",class:"btn sm","aria-label":T("Ajouter mon verset"),style:"--c:"+C.sky,onclick:addVerse},ic("plus"),T("Mon verset"))),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,cnt,list]);

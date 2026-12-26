@@ -521,3 +521,6 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 #compte .link,#pseudo .link{min-height:44px}
 /* petits écrans : les choix des réglages (langue, taille du texte…) passent à la ligne au lieu d'être cachés hors de l'écran */
 @media (max-width:380px){.card .chips{flex-wrap:wrap;overflow-x:visible}}
+.orow .grow{min-width:0}.orow .grow b{overflow-wrap:anywhere}.oacts{display:flex;gap:6px;flex:none}
+@media (max-width:440px){.orow{flex-wrap:wrap}.oacts{flex:1 1 100%;justify-content:flex-end}}
+#fcode::placeholder{text-transform:none}
