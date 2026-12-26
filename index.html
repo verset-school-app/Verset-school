@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-d18Q0YIzaAEh8Fbl/UsjlMz+dw6WRN2NVcUYrQfgOOo=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-f6ypfJsRlZLzklLmm4Tg60vlh0Lhjn4WWSFhKMYXKzM=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -555,9 +555,12 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 .seg button{min-height:44px}
 button.chip{position:relative}button.chip::before{content:"";position:absolute;inset:-5px -2px;border-radius:inherit}
 main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
+/* fond d'ouverture affiché dès les premiers octets (avant le code) ; filet de sécurité : il s'efface seul après 20 s */
+#preboot{pointer-events:none;animation:pbfade .4s 20s forwards}@keyframes pbfade{to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
+<div id="preboot" class="splash" aria-hidden="true"></div>
 <main id="app" aria-live="off"></main>
 <nav id="nav" aria-label="Navigation principale"></nav>
 <script>try{var vl=localStorage.getItem("vs-lang");if(vl==="en"||vl==="es")document.write('<script src="lang/'+vl+'.js"><\/script>')}catch(e){}</script>
@@ -2975,7 +2978,7 @@ function splash(){
   h("div",{class:"sp-bar"},bar),
   h("small",{class:"sp-skip"},T("Verset School se prépare… Touche pour passer")));
  el.addEventListener("click",close);
- document.body.append(el);
+ document.body.append(el);const pb=document.getElementById("preboot");if(pb)pb.remove();
  bar.animate([{width:"0%"},{width:"100%"}],{duration:DUR,fill:"forwards",easing:"linear"});
  tm2=setTimeout(close,DUR);
 }

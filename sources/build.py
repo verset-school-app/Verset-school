@@ -35,7 +35,7 @@ meta='''<title>Verset School</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin><style>FONTCSS</style>
 '''
-body='<main id="app" aria-live="off"></main>\n<nav id="nav" aria-label="Navigation principale"></nav>\n<script>try{var vl=localStorage.getItem("vs-lang");if(vl==="en"||vl==="es")document.write(\'<script src="lang/\'+vl+\'.js"><\\/script>\')}catch(e){}</script>\n<script>\n'+data+'\n'+app+'\n</script>\n'
+body='<div id="preboot" class="splash" aria-hidden="true"></div>\n<main id="app" aria-live="off"></main>\n<nav id="nav" aria-label="Navigation principale"></nav>\n<script>try{var vl=localStorage.getItem("vs-lang");if(vl==="en"||vl==="es")document.write(\'<script src="lang/\'+vl+\'.js"><\\/script>\')}catch(e){}</script>\n<script>\n'+data+'\n'+app+'\n</script>\n'
 page=meta+'<style>\n'+css+'</style>\n'+body
 open('../out/lampe.html','w',encoding='utf-8').write(page)  # version sans en-tête, hors du dépôt
 head='<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#6A45F5">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Verset School">\n<link rel="manifest" href="manifest.json">\n<link rel="icon" type="image/png" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<script data-goatcounter="https://verset-school.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n<style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>\n'

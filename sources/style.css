@@ -536,3 +536,5 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 .seg button{min-height:44px}
 button.chip{position:relative}button.chip::before{content:"";position:absolute;inset:-5px -2px;border-radius:inherit}
 main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
+/* fond d'ouverture affiché dès les premiers octets (avant le code) ; filet de sécurité : il s'efface seul après 20 s */
+#preboot{pointer-events:none;animation:pbfade .4s 20s forwards}@keyframes pbfade{to{opacity:0;visibility:hidden}}

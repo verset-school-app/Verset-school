@@ -1370,7 +1370,7 @@ function splash(){
   h("div",{class:"sp-bar"},bar),
   h("small",{class:"sp-skip"},"Verset School se prépare… Touche pour passer"));
  el.addEventListener("click",close);
- document.body.append(el);
+ document.body.append(el);const pb=document.getElementById("preboot");if(pb)pb.remove();
  bar.animate([{width:"0%"},{width:"100%"}],{duration:DUR,fill:"forwards",easing:"linear"});
  tm2=setTimeout(close,DUR);
 }
