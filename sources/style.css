@@ -548,3 +548,5 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .jacts{display:grid;gap:6px}.jbtn{gap:8px}.jbtn>*{justify-content:center;min-width:0}.jbtn .chip{min-height:44px}.jlinks{gap:18px;justify-content:flex-end;flex-wrap:wrap}
 @media (max-width:339px){.jbtn{grid-template-columns:1fr}}
 .verse .ohint{display:block;font-family:"Nunito",system-ui,sans-serif;font-size:.95rem;font-weight:700;line-height:1.4}
+
+.week .today{color:var(--fg)}

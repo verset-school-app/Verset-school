@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-5wvNKpl+vXc4EWnSyN8E0EWEUH5NCSC3ohOXWMIWPnw=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-TEAGd/eCSfurAm1AMYVsMiox5VSXZ1bvEhae6rVA8wA=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -567,6 +567,8 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .jacts{display:grid;gap:6px}.jbtn{gap:8px}.jbtn>*{justify-content:center;min-width:0}.jbtn .chip{min-height:44px}.jlinks{gap:18px;justify-content:flex-end;flex-wrap:wrap}
 @media (max-width:339px){.jbtn{grid-template-columns:1fr}}
 .verse .ohint{display:block;font-family:"Nunito",system-ui,sans-serif;font-size:.95rem;font-weight:700;line-height:1.4}
+
+.week .today{color:var(--fg)}
 </style>
 </head>
 <body>
@@ -2940,10 +2942,10 @@ const won=BADGES.filter(b=>b[3]).length,nextB=BADGES.find(b=>!b[3]);
 const seg=h("div",{class:"seg s3",role:"group","aria-label":T("Sections de Progrès")},[["bilan",T("Bilan")],["badges",T("Badges ")+won+"/"+BADGES.length],["reglages",T("Réglages")]].map(([m,l])=>h("button",{type:"button","aria-pressed":String(m===V),onclick:()=>{sfx.tap();me(m)}},l)));
 const views={
  bilan:()=>[
- h("div",{class:"grid3 stats"},[[streak(),T("jours de suite"),C.coral,"flame"],[m,T("versets maîtrisés"),C.grape,"star"],[xp(),T("points · niv. ")+level(),C.sun,"bolt"]].map(([n,l,c,i])=>h("div",{class:"tile",style:"--c:"+c},ic(i),h("b",{},String(n)),h("small",{},l)))),
+ h("div",{class:"grid3 stats"},[[streak(),T("jours de suite"),C.coral,"flame"],[m,T("versets maîtrisés"),C.grape,"star"],[xp(),["points",h("br"),T("niveau ")+level()],C.sun,"bolt"]].map(([n,l,c,i])=>h("div",{class:"tile",style:"--c:"+c},ic(i),h("b",{},String(n)),h("small",{},l)))),
  h("button",{type:"button",class:"link",style:"justify-self:center",onclick:explain},T("À quoi servent la flamme, les points et les étoiles ?")),
  growth(),journalItem(()=>me("bilan")),
- h("section",{class:"card"},h("h2",{},T("Ta semaine")),h("div",{class:"week"},week.map(x=>h("div",{},h("b",{style:"color:var(--fg)"},String(x.n)),h("span",{},h("i",{style:"height:"+Math.max(4,x.n/max*100)+"%"+(x.d===day()?";background:"+C.coral:"")})),new Date(x.d+"T12:00").toLocaleDateString(LOCALE,{weekday:"short"}).replace(".",""))))),
+ h("section",{class:"card"},h("h2",{},T("Ta semaine")),(()=>{const tot=week.reduce((a,x)=>a+x.n,0),td=(week.find(x=>x.d===day())||{n:0}).n;return h("p",{class:"sr-only"},tot?T("Cette semaine : ")+tot+" "+T(PLN(tot)?T("exercices"):T("exercice"))+T(", dont ")+td+T(" aujourd'hui."):T("Aucun exercice cette semaine pour l'instant."))})(),h("div",{class:"week","aria-hidden":"true"},week.map(x=>h("div",{class:x.d===day()?"today":null},h("b",{style:x.n?"color:var(--fg)":"opacity:.35"},x.n?String(x.n):"·"),h("span",{},h("i",{style:"height:"+Math.max(4,x.n/max*100)+"%"+(x.d===day()?";background:"+C.coral:"")})),new Date(x.d+"T12:00").toLocaleDateString(LOCALE,{weekday:"short"}).replace(".","")))),week.every(x=>!x.n)?h("p",{class:"muted small",style:"margin:0","aria-hidden":"true"},T("Aucun exercice cette semaine pour l'instant. Un seul suffit pour lancer ta courbe.")):null),
  nextB?h("button",{type:"button",class:"item",onclick:()=>me("badges")},h("span",{class:"sq",style:"background:"+C.sun},ic(nextB[2])),h("span",{class:"grow"},h("b",{},T("Prochain badge : ")+nextB[0]),h("small",{},nextB[1])),ic("back","rot")):null,
   h("h2",{},T("Défis")),challenges(),
   notesList(),
