@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Ma table, soirée du 31</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#3d0c22;color:#fff4e2;font:700 18px/1.4 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+h1,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.1;margin:0;font-size:34px;text-wrap:balance}
+button,input{font:inherit;color:inherit;border:0;border-radius:16px;min-height:52px;padding:10px 16px;background:#5d1c37}
+input{background:#28061a;border:2px solid #8d3b57;font:400 40px "Lilita One",sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.15em;width:100%}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#28061a;padding:10px 16px}header button{min-height:44px;font-size:15px}header:empty{display:none}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:18px 16px 28px;text-align:center;overflow:auto}
+p{margin:0}.soft{color:#f0c3bd}.lamp{color:#ffd98a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.grid button{min-height:64px;overflow-wrap:anywhere}.grid .pris{opacity:.45}
+.o{display:grid;gap:12px;flex:1;grid-auto-rows:1fr;max-height:560px}.o button{font-size:23px;text-align:left;line-height:1.2;min-height:68px;display:flex;gap:12px;align-items:center}.o b{font:400 30px "Lilita One",sans-serif}
+.c0{background:#c9253c;color:#fff}.c1{background:#1e5fbf;color:#fff}.c2{background:#f5c431;color:#2b1500}.c3{background:#1f7d46;color:#fff}
+.o button:disabled{opacity:.25}.o button.mine{opacity:1;outline:5px solid #fff}
+.buzz{width:min(78vw,320px);aspect-ratio:1;border-radius:50%;margin:auto;background:#d8455a;color:#fff;font:400 46px "Lilita One",sans-serif;box-shadow:0 14px 0 #8f2440}.buzz:active{transform:translateY(10px);box-shadow:0 4px 0 #8f2440}.buzz:disabled{background:#5d1c37;box-shadow:none;color:#f0c3bd;font-size:30px}
+.bar{height:12px;border-radius:6px;background:#28061a;overflow:hidden;flex:none}.bar div{height:100%;background:#ffd98a}
+.go{background:#ffd98a;color:#3d0c22}#net{background:#f08c6c;color:#28061a;text-align:center;padding:8px 16px}#net:empty{display:none}
+</style></head><body><header id="top"></header><div id="net" role="status"></div><main id="m" aria-live="polite"></main>
+<script src="net.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let id=LS.get('s31id');if(!id)LS.set('s31id',id=Math.random().toString(36).slice(2,10));
+let code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),i=null,st=null,line=false,at=0,sent={},msg='',force=false,asked=0,key='';
+const up=p=>Net.send('soiree-'+code+'-u',{id,i,...p}),hi=(f,w)=>{asked=Date.now();return up({k:'hi',f,w})};
+const mine=()=>st&&i!=null&&st.own[i]===id;
+const passed=()=>st.m==='go'?st.e+Date.now()-at:st.e;
+function join(){const k=LS.get('s31t'+code);i=k===null?null:+k;Net.listen('soiree-'+code+'-d',s=>{
+if(!s||!Array.isArray(s.t)||st&&s.n<=st.n)return;st=s;at=Date.now();
+if(i!=null&&!s.t[i]){i=null}
+if(i!=null&&s.own[i]&&s.own[i]!==id&&Date.now()-asked<9000){msg=`${s.t[i]} a déjà un téléphone.`;force=i;i=null;asked=0}
+else if(i!=null&&s.own[i]!==id&&Date.now()-asked>3000)hi();
+draw()},x=>{line=x;if(x)i!=null?hi(0,1):up({k:'hi',i:-1});draw()});draw()}
+function send(a){if(!mine()||st.m!=='go'||sent.r===st.r)return;const p={k:'ans',r:st.r,a,dt:Math.round(passed())};sent={r:st.r,a};navigator.vibrate?.(40);up(p);
+for(const ms of[2000,5000])setTimeout(()=>{if(sent.r===p.r&&sent.a===a&&st.r===p.r&&st.m==='go')up(p)},ms);draw()}
+function body(){
+if(!code)return ['<h1>Rejoindre la soirée</h1><p class="soft">Tapez les 4 lettres affichées sur le grand écran.</p><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Code"><button class="go" data-a="code">Entrer</button>','code'];
+if(!st)return [`<h1>Connexion à la soirée…</h1><p class="soft">Code ${code}. Gardez l'écran de l'animateur ouvert.</p><button data-a="other">Changer de code</button>`,'wait'];
+if(st.m==='off')return ['<h1>On joue avec les cartons</h1><p class="soft">Posez le téléphone et regardez le grand écran.</p>','off'];
+if(i==null)return [`<h1>Quelle est votre table ?</h1>${msg?`<p class="lamp">${esc(msg)}</p><button class="go" data-a="force">Utiliser quand même ce téléphone</button>`:'<p class="soft">Un seul téléphone par table.</p>'}<div class="grid">${st.t.map((n,k)=>`<button data-a="pick" data-i="${k}" class="${st.own[k]?'pris':''}">${esc(n)}</button>`).join('')}</div>`,'pick'+st.t.join()+Object.keys(st.own)+msg];
+if(!mine())return ['<h1>Un instant…</h1><p class="soft">Votre table se connecte.</p>','in'];
+const me=sent.r===st.r;
+if(st.m==='wait')return [`<h1>C'est bon, vous êtes connectés !</h1><p class="soft">Regardez le grand écran. Les questions arriveront ici toutes seules.</p>`,'w'];
+if(st.k==='look')return [`<h1>${esc(st.g)}</h1><p class="soft">Regardez le grand écran !</p>`,'l'];
+if(st.m==='ready')return [`<h1>${esc(st.g)}</h1><p class="soft">Préparez-vous, ça va commencer…</p>`,'r'+st.r];
+if(st.k==='qcm'){const fin=st.m==='fin',two=st.o.length===2,p=fin&&st.res?.[i];
+return [`${fin?`<h1 class="lamp">${p?`Bravo ! +${p}`:me?'Raté, à la prochaine !':'Pas de réponse cette fois'}</h1>`:`<div class="bar"><div id="bar"></div></div>${st.q?`<p style="font-size:${/\p{Extended_Pictographic}/u.test(st.q)?38:20}px">${esc(st.q)}</p>`:''}`}
+<div class="o">${st.o.map((o,k)=>`<button data-a="ans" data-i="${k}" class="c${two?[3,0][k]:k} ${fin?(k===st.ok?'mine':''):me&&sent.a===k?'mine':''}" ${me||st.m!=='go'?'disabled':''}>${two?'':`<b>${'ABCD'[k]}</b>`}${esc(o)}</button>`).join('')}</div>${fin?'':`<p class="soft">${me?'Réponse envoyée !':st.m==='go'?'La première réponse compte.':'Terminé !'}</p>`}`,'q'+st.r+st.m+me]}
+if(st.m==='fin')return ['<h1>Regardez la réponse au grand écran</h1>','f'+st.r];
+if(st.k==='buzz'){if(st.f===i)return ["<h1 class=\"lamp\">Vous êtes les premiers !</h1><p class=\"big\">Au micro !</p>",'b1'+st.r];
+if(st.out.includes(i))return ['<h1>Pas cette fois</h1><p class="soft">Les autres tables tentent leur chance.</p>','bo'+st.r];
+if(st.f!=null)return [`<h1>${esc(st.t[st.f])} a buzzé en premier</h1><p class="soft">Restez prêts : si c'est faux, on repart.</p>`,'bx'+st.r+st.f]}
+const w=me;
+return [`${st.q?`<p style="font-size:22px">${esc(st.q)}</p>`:''}<button class="buzz" data-a="ans" data-i="0" ${w||st.m!=='go'?'disabled':''}>${st.m!=='go'?'Terminé':w?'Envoyé !':st.k==='found'?'Trouvé !':'Buzz !'}</button>`,'z'+st.r+st.m+w]}
+function draw(){const[h,k]=body();if(k!==key){const f=document.activeElement?.id==='c';key=k;$('m').innerHTML=h;if(f)$('c')?.focus()}
+$('net').textContent=code&&!line&&st?'Reconnexion en cours…':st&&Date.now()-at>25000?"Le grand écran ne répond pas pour l'instant.":'';
+const s=st&&mine()?st.sc[i]:0;$('top').innerHTML=mine()?`<span>${esc(st.t[i])} <span class="lamp">${s} points${s?' · '+(1+st.sc.filter(x=>x>s).length)+(st.sc.some(x=>x>s)?'e':'re'):''}</span></span><button data-a="leave">Changer</button>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.i;
+if(a==='code'){const v=$('c').value.toUpperCase().replace(/[^A-Z]/g,'');if(v.length===4){location.search='?c='+v}return}
+if(a==='other'){location.search='';return}
+if(a==='pick'||a==='force'){i=a==='force'?force:n;msg='';LS.set('s31t'+code,i);hi(a==='force'?1:0,1);navigator.wakeLock?.request('screen').catch(()=>{});const j=i;setTimeout(()=>{if(i===j&&!mine())hi(a==='force'?1:0,1)},2500)}
+if(a==='leave'){i=null;msg=''}if(a==='ans')return send(n);draw()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='c')document.querySelector('[data-a=code]').click()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&i!=null){hi(0,1);navigator.wakeLock?.request('screen').catch(()=>{})}});
+setInterval(()=>{const b=$('bar');if(b&&st){const l=st.m==='go'?Math.max(0,st.l-(Date.now()-at)):0;b.style.width=l/st.d*100+'%'}},200);
+setInterval(()=>{if(i!=null&&line)hi();draw()},20000);
+if(code)join();draw();
+}
+</script></body></html>
