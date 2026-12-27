@@ -562,3 +562,4 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .hello{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 @media (max-height:520px){body.typing nav#nav{display:none}}textarea,input{scroll-margin-bottom:24px}
 .badges{grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr))}.bdg{grid-template-columns:minmax(0,1fr)}.bdg b{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.sheet .btn.block{position:sticky;bottom:6px;z-index:1;box-shadow:0 4px 0 var(--sh),0 0 0 12px var(--okbg)}.sheet.bad .btn.block{box-shadow:0 4px 0 var(--sh),0 0 0 12px var(--badbg)}.sheet{overscroll-behavior:contain}
