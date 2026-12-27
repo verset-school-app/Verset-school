@@ -85,7 +85,7 @@ function langPick(){return h("div",{class:"chips",role:"group","aria-label":"Lan
 function lookCard(){const re=()=>{save();applyLook();me()};
  const modes=[["auto","phone","Auto"],["light","lsun","Clair"],["dark","moon","Sombre"],["night","lamp","Nuit"]];
  const tg=h("button",{type:"button",class:"tg",role:"switch","aria-checked":String(!!S.nightAuto),"aria-label":"Nuit automatique"});tg.onclick=()=>{S.nightAuto=!S.nightAuto;re()};
- return h("section",{class:"card"},h("h2",{},"Apparence"),
+ return h("section",{class:"card"},/* le titre « Apparence » est déjà au-dessus de la carte */
   h("p",{style:"font-weight:800"},"Mode d'affichage"),
   h("div",{class:"modes",role:"group","aria-label":"Mode d'affichage"},modes.map(([k,i,l])=>h("button",{type:"button","aria-pressed":String((S.look||"auto")===k),onclick:()=>{S.look=k;re()}},ic(i),l))),
   h("p",{class:"muted small"},"Nuit : fond sombre aux tons chauds et couleurs adoucies, pour reposer les yeux le soir. Auto suit le réglage de ton téléphone."),
@@ -306,7 +306,7 @@ function explain(){render(tab||"me",[h("div",{class:"top"},h("button",{type:"but
 const kidsOK=v=>!S.kids||v.th==="Mes versets"||v.txt.split(" ").length<=18;
 function kidsCard(){const t=h("button",{type:"button",class:"tg",role:"switch","aria-checked":String(!!S.kids),"aria-label":"Mode enfants"});
  t.onclick=()=>{S.kids=!S.kids;save();t.setAttribute("aria-checked",String(S.kids));sfx.ok();toast(S.kids?"Mode enfants activé : versets courts et explications simples.":"Mode enfants désactivé.")};
- return h("section",{class:"card"},h("div",{class:"row",style:"justify-content:space-between;gap:12px"},h("div",{},h("p",{style:"font-weight:800"},"Mode enfants"),h("p",{class:"muted small"},"Versets courts, explications simples et le plan « Mes premiers versets ».")),t))}
+ return h("section",{class:"card"},h("div",{class:"row orow",style:"justify-content:space-between;gap:12px"},h("div",{class:"grow"},h("p",{style:"font-weight:800"},"Mode enfants"),h("p",{class:"muted small"},"Versets courts, explications simples et le plan « Mes premiers versets ».")),t))}
 /* ---------- image du verset à partager ---------- */
 function wrapLines(ctx,text,maxW){const out=[];let line="";
  /* un mot plus large que la ligne (lien, mot très long) est coupé en morceaux */

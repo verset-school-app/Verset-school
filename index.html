@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-G9FugYDDA/yUGyD5sXTMt41zl76VLWP9Bg4ez/L+o/k=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-2PvbKPeCh3JMh/MdruLvg5cmDN8Ql/trCv3LBKDEev4=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1714,7 +1714,7 @@ function langPick(){return h("div",{class:"chips",role:"group","aria-label":"Lan
 function lookCard(){const re=()=>{save();applyLook();me()};
  const modes=[["auto","phone",T("Auto")],["light","lsun",T("Clair")],["dark","moon",T("Sombre")],["night","lamp",T("Nuit")]];
  const tg=h("button",{type:"button",class:"tg",role:"switch","aria-checked":String(!!S.nightAuto),"aria-label":T("Nuit automatique")});tg.onclick=()=>{S.nightAuto=!S.nightAuto;re()};
- return h("section",{class:"card"},h("h2",{},T("Apparence")),
+ return h("section",{class:"card"},/* le titre « Apparence » est déjà au-dessus de la carte */
   h("p",{style:"font-weight:800"},T("Mode d'affichage")),
   h("div",{class:"modes",role:"group","aria-label":T("Mode d'affichage")},modes.map(([k,i,l])=>h("button",{type:"button","aria-pressed":String((S.look||"auto")===k),onclick:()=>{S.look=k;re()}},ic(i),l))),
   h("p",{class:"muted small"},T("Nuit : fond sombre aux tons chauds et couleurs adoucies, pour reposer les yeux le soir. Auto suit le réglage de ton téléphone.")),
@@ -1935,7 +1935,7 @@ function explain(){render(tab||"me",[h("div",{class:"top"},h("button",{type:"but
 const kidsOK=v=>!S.kids||v.th==="Mes versets"||v.txt.split(" ").length<=18;
 function kidsCard(){const t=h("button",{type:"button",class:"tg",role:"switch","aria-checked":String(!!S.kids),"aria-label":T("Mode enfants")});
  t.onclick=()=>{S.kids=!S.kids;save();t.setAttribute("aria-checked",String(S.kids));sfx.ok();toast(S.kids?T("Mode enfants activé : versets courts et explications simples."):T("Mode enfants désactivé."))};
- return h("section",{class:"card"},h("div",{class:"row",style:"justify-content:space-between;gap:12px"},h("div",{},h("p",{style:"font-weight:800"},T("Mode enfants")),h("p",{class:"muted small"},T("Versets courts, explications simples et le plan « Mes premiers versets »."))),t))}
+ return h("section",{class:"card"},h("div",{class:"row orow",style:"justify-content:space-between;gap:12px"},h("div",{class:"grow"},h("p",{style:"font-weight:800"},T("Mode enfants")),h("p",{class:"muted small"},T("Versets courts, explications simples et le plan « Mes premiers versets »."))),t))}
 /* ---------- image du verset à partager ---------- */
 function wrapLines(ctx,text,maxW){const out=[];let line="";
  /* un mot plus large que la ligne (lien, mot très long) est coupé en morceaux */
