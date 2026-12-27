@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-bt4lVf3Op2TVo5kNRLvZCZBvDZ7qafqcZj+ielSspw0=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-peONpkDO4OFK7T6+H4lqRG9dCsABMCUP6g0P1D2cuJM=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -554,7 +554,7 @@ a[href="confidentialite.html"]{display:inline-block;padding:12px 4px}
 /* zones à toucher de 44 px au moins */
 .seg button{min-height:44px}
 button.chip{position:relative}button.chip::before{content:"";position:absolute;inset:-5px -2px;border-radius:inherit}
-main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
+main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
 /* fond d'ouverture affiché dès les premiers octets (avant le code) ; filet de sécurité : il s'efface seul après 20 s */
 #preboot{pointer-events:none;animation:pbfade .4s 20s forwards}@keyframes pbfade{to{opacity:0;visibility:hidden}}
 #gcode::placeholder{text-transform:none}
@@ -2144,7 +2144,7 @@ function mystery(){SESSION=false;played("myst");const {v,opts}=mystToday(),M=mys
   h("p",{class:"muted"},T("D'où vient ce verset ? Tu as 3 essais. Le même verset pour tout le monde aujourd'hui.")),
   h("section",{class:"hero",style:"--c:var(--sky)"},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"verse"},T("« ")+v.txt+T(" »")),fin?h("p",{style:"font-weight:900"},TB(v.ref)):h("p",{class:"kicker"},T("Essai "),String(Math.min(3,M.tries.length+1)),T("/3"))),
   clue,clue2,h("div",{class:"opts"},optBtns),
-  fin?h("section",{class:"card",style:"text-align:center"},h("p",{class:"myemo","aria-hidden":"true"},mystEmoji(M)),h("h2",{},M.ok?(M.tries.length===1?T("Du premier coup, bravo !"):T("Trouvé, bravo !")):T("Pas cette fois…")),mz>1?h("p",{class:"chip",style:"color:var(--coral);justify-self:center"},ic("flame"),String(mz),T(" jours de suite")):null,h("p",{class:"muted small"},T("Un nouveau verset mystère t'attend demain."),(()=>{const t=new Date();t.setHours(24,0,0,0);const m=Math.max(1,Math.round((t-Date.now())/6e4));return m>=60?[T(" ("),String(Math.floor(m/60)),T(" h)")]:[T(" ("),String(m),T(" min)")]})()),
+  fin?h("section",{class:"card",style:"text-align:center"},h("p",{class:"myemo","aria-hidden":"true"},mystEmoji(M)),h("h2",{},M.ok?(M.tries.length===1?T("Du premier coup, bravo !"):T("Trouvé, bravo !")):T("Pas cette fois…")),mz>1?h("p",{class:"chip",style:"color:var(--coral);justify-self:center"},ic("flame"),String(mz),T(" jours de suite")):null,h("p",{class:"muted small"},T("Un nouveau verset mystère t'attend demain."),(()=>{const t=new Date();t.setHours(24,0,0,0);const m=Math.max(1,Math.round((t-Date.now())/6e4));return [h("br"),T("Prochain verset dans "),m>=60?String(Math.floor(m/60))+" h "+String(m%60).padStart(2,"0"):String(m)+" min","."]})()),
    B(T("Défier mes amis"),share,"block",C.sky),B(T("Lire et apprendre ce verset"),()=>verse(v),"ghost block"),out):null]);if(M.tries.length){const f=fin?document.querySelector("main .card h2"):document.querySelector("main .opt:not([disabled])");if(f){if(fin)f.tabIndex=-1;f.focus({preventScroll:!fin})}}}
 function mystLine(){if(mystDone())return null;return h("button",{type:"button",class:"item",onclick:()=>{sfx.tap();mystery()}},h("span",{class:"sq",style:"background:var(--sky)"},ic("search")),h("span",{class:"grow"},h("b",{},T("Verset mystère du jour")),h("small",{},T("Trouve d'où il vient en 3 essais"))),ic("back","rot"))}
 
