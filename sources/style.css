@@ -563,3 +563,4 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 @media (max-height:520px){body.typing nav#nav{display:none}}textarea,input{scroll-margin-bottom:24px}
 .badges{grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr))}.bdg{grid-template-columns:minmax(0,1fr)}.bdg b{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
 .sheet .btn.block{position:sticky;bottom:6px;z-index:1;box-shadow:0 4px 0 var(--sh),0 0 0 12px var(--okbg)}.sheet.bad .btn.block{box-shadow:0 4px 0 var(--sh),0 0 0 12px var(--badbg)}.sheet{overscroll-behavior:contain}
+@media (orientation:landscape) and (max-height:480px){nav#nav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}nav#nav button{grid-auto-flow:column;align-items:center;justify-content:center;gap:4px;min-height:44px;max-width:9rem}nav#nav .ic{width:36px;height:30px}}
