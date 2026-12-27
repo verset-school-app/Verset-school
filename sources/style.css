@@ -560,3 +560,4 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .howto summary{min-height:44px}
 .stats .tile{align-content:start}.stats .tile small{min-height:2.6em}
 .hello{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media (max-height:520px){body.typing nav#nav{display:none}}textarea,input{scroll-margin-bottom:24px}

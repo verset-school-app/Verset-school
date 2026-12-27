@@ -1364,6 +1364,10 @@ const topDlg=()=>[...document.querySelectorAll('[aria-modal="true"]')].pop();
 window.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const d=topDlg();if(!d)return;const f=[...d.querySelectorAll(FOCQ)].filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1],cur=document.activeElement;
  if(!d.contains(cur)){e.preventDefault();(e.shiftKey?z:a).focus()}else if(e.shiftKey&&cur===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}});
 let lastFoc=null;document.addEventListener("focusin",e=>{if(!e.target.closest||!e.target.closest('[aria-modal="true"]'))lastFoc=e.target});
+/* clavier du téléphone ouvert : la barre du bas se retire pour ne pas cacher le champ où l'on écrit */
+const isField=t=>t&&t.matches&&t.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),[contenteditable="true"]');
+document.addEventListener("focusin",e=>{if(isField(e.target))document.body.classList.add("typing")});
+document.addEventListener("focusout",e=>{if(isField(e.target))setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove("typing")},60)});
 new MutationObserver(ms=>{for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1&&n.getAttribute("aria-modal")==="true"){n._back=n.contains(document.activeElement)?lastFoc:document.activeElement;requestAnimationFrame(()=>{if(n.isConnected&&!n.contains(document.activeElement)){const f=[...n.querySelectorAll(FOCQ)].find(x=>!x.classList.contains("x"))||n.querySelector(FOCQ);if(f)f.focus()}})}
  for(const n of m.removedNodes)if(n.nodeType===1&&n._back){const b=n._back;n._back=null;setTimeout(()=>{if(!topDlg()&&b.isConnected&&!document.querySelector("main").contains(document.activeElement)&&document.activeElement===document.body)b.focus({preventScroll:true})},0)}}}).observe(document.body,{childList:true});
 /* Tablette ou ordinateur avec clavier : A-F ou 1-6 pour répondre, flèches pour le verset d'avant / d'après. */
