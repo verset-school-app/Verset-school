@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-PUPv3sm0ZNscfPLN++uzA/vdjoJ4qNbU4T/tgnSOt3s=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-Pr6BO0EtapHO3puQx92Vjc2SazT+K4cwdBHXwZ+SbAk=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -566,6 +566,7 @@ main h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 /* journal : deux actions principales côte à côte, puis Modifier / Effacer discrets */
 .jacts{display:grid;gap:6px}.jbtn{gap:8px}.jbtn>*{justify-content:center;min-width:0}.jbtn .chip{min-height:44px}.jlinks{gap:18px;justify-content:flex-end;flex-wrap:wrap}
 @media (max-width:339px){.jbtn{grid-template-columns:1fr}}
+.verse .ohint{display:block;font-family:"Nunito",system-ui,sans-serif;font-size:.95rem;font-weight:700;line-height:1.4}
 </style>
 </head>
 <body>
@@ -2038,12 +2039,12 @@ w.forEach((x,k)=>{if(holes.includes(k)){slot[k]=h("span",{class:"blank"}," ");p
 const pb=bar(0,holes.length,colorOf(v));
 const bank=h("div",{class:"bank"},shuffle(holes).map(k=>{const b=B(clean(w[k]),()=>{const t=holes[pos];if(clean(w[k])===clean(w[t])){slot[t].textContent=w[t];b.disabled=true;b.style.visibility="hidden";pos++;pb.firstChild.style.width=pos/holes.length*100+"%";burst(slot[t],8);sfx.ok();if(pos===holes.length)later(()=>done(v,!miss,"fill"),500)}else{miss++;oops(b)}},"ghost");return b}));
 render("learn",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:()=>verse(v)},ic("x")),pb),h("p",{class:"kicker",style:"color:"+colorOf(v)},v.ref),h("h2",{class:"prompt"},T("Complète le verset")),h("section",{class:"card"},p),h("p",{class:"muted small"},T("Touche les mots dans l'ordre des trous.")),bank],true)}
-function order(v){const w=v.txt.split(" "),n=w.length>16?4:w.length>6?3:1,parts=[];for(let k=0;k<w.length;k+=n)parts.push(w.slice(k,k+n).join(" "));let pos=0,miss=0;const p=h("p",{class:"verse",style:"min-height:3em"});const pb=bar(0,parts.length,colorOf(v));
+function order(v){const w=v.txt.split(" "),n=w.length>16?4:w.length>6?3:1,parts=[];for(let k=0;k<w.length;k+=n)parts.push(w.slice(k,k+n).join(" "));let pos=0,miss=0;const p=h("p",{class:"verse",style:"min-height:3em","aria-live":"polite"},h("span",{class:"muted ohint"},T("Touche les morceaux dans l'ordre : le verset se reconstruit ici.")));const pb=bar(0,parts.length,colorOf(v));
 const bank=h("div",{class:"bank"},shuffle(parts.map((x,i)=>[x,i])).map(([x])=>{const b=B(x,()=>{if(x===parts[pos]){b.disabled=true;b.style.visibility="hidden";p.textContent=parts.slice(0,++pos).join(" ");pb.firstChild.style.width=pos/parts.length*100+"%";sfx.ok();if(pos===parts.length){burst(p);later(()=>done(v,!miss,"order"),500)}}else{miss++;oops(b)}},"ghost");return b}));
-render("learn",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:()=>verse(v)},ic("x")),pb),h("p",{class:"kicker",style:"color:"+colorOf(v)},v.ref),h("h2",{class:"prompt"},T("Remets le verset en ordre")),h("section",{class:"card"},p),bank],true)}
+render("learn",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:()=>verse(v)},ic("x")),pb),h("p",{class:"kicker",style:"color:"+colorOf(v)},v.ref),h("h2",{class:"prompt"},T("Remets le verset en ordre")),h("section",{class:"card"},p),h("p",{class:"muted small"},T("Commence par le début du verset. Une erreur ? Le morceau tremble : essaie un autre.")),bank],true)}
 const norm=w=>w.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[^a-z0-9]/g,"");
 const tokens=s=>s.replace(/[’'\-]/g," ").split(/\s+/).filter(w=>norm(w));
-function write(v){const t=h("textarea",{id:"mem",rows:"6",placeholder:T("Écris le verset de mémoire…")}),out=h("div",{class:"stack"});
+function write(v){const t=h("textarea",{id:"mem",rows:"6",placeholder:T("Écris le verset de mémoire…"),"aria-label":T("Le verset, écrit de mémoire"),spellcheck:"false",autocomplete:"off",autocapitalize:"sentences"}),out=h("div",{class:"stack"});
 const go=B(T("Vérifier"),()=>{const a=tokens(v.txt),b=tokens(t.value);if(!b.length){oops(t,false);return}const A=a.map(norm),Bn=b.map(norm),m=Array.from({length:A.length+1},()=>Array(Bn.length+1).fill(0));for(let i=A.length-1;i>=0;i--)for(let j=Bn.length-1;j>=0;j--)m[i][j]=A[i]===Bn[j]?1+m[i+1][j+1]:Math.max(m[i+1][j],m[i][j+1]);
 const p=h("p",{class:"verse"});let i=0,j=0;while(i<A.length){if(j<Bn.length&&A[i]===Bn[j]){p.append(h("span",{class:"good"},a[i])," ");i++;j++}else if(j<Bn.length&&m[i][j+1]>=m[i+1][j])j++;else{p.append(h("span",{class:"miss"},a[i])," ");i++}}
 const ok=m[0][0]===A.length&&Bn.length===A.length,pct=Math.round(m[0][0]/Math.max(A.length,Bn.length)*100);ok?good(go):pct>=70?sfx.ok():oops(go);
