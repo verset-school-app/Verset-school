@@ -1203,12 +1203,12 @@ render("discover",[pbTop(pbHome,"Thème "+(k+1)+" sur "+PB.length),
  B("Tous les thèmes",pbHome,"ghost block")])}
 
 /* ---------- découvrir ---------- */
-function discover(cat="Tout",lim=20){SESSION=false;const nKnown=Object.keys(S.facts).length,list=FACTS.filter(f=>cat==="Tout"||f.cat===cat),today=FACTS[dayIndex()%FACTS.length];
+function discover(cat="Tout",lim=10){SESSION=false;const nKnown=Object.keys(S.facts).length,list=FACTS.filter(f=>cat==="Tout"||f.cat===cat),today=FACTS[dayIndex()%FACTS.length];
 const chips=h("div",{class:"chips"},["Tout",...Object.keys(FCOL)].map(k=>h("button",{type:"button","aria-pressed":String(k===cat),style:FCOL[k]?"--c:"+FCOL[k]:null,onclick:()=>discover(k)},FCOL[k]?h("i"):null,k)));
 render("discover",[head("Découvrir",C.mint,h("span",{class:"chip",style:"color:"+C.mint},ic("bulb"),nKnown+"/"+FACTS.length)),discoverSeg("facts"),
  h("p",{class:"muted"},"Mots hébreux, grecs et araméens, histoire de la Bible, vie chrétienne. Touche « Je l'ai appris » pour gagner des points."),bar(nKnown,FACTS.length,C.mint),chips,
  cat==="Tout"?factCard(today,"Le savais-tu ? · aujourd'hui"):null,
- (()=>{const r=list.filter(f=>cat!=="Tout"||f!==today);return [r.slice(0,lim).map(f=>factCard(f)),r.length>lim?B("Afficher plus ("+(r.length-lim)+" autres)",()=>{const y=scrollY;discover(cat,lim+20);scrollTo(0,y)},"ghost block"):null]})()])}
+ /* les mots pas encore appris d'abord, par pages de 10 : une page moins longue à faire défiler */(()=>{const r0=list.filter(f=>cat!=="Tout"||f!==today),r=r0.filter(f=>!S.facts[f.id]).concat(r0.filter(f=>S.facts[f.id]));return [r.slice(0,lim).map(f=>factCard(f)),r.length>lim?B("Afficher plus ("+(r.length-lim)+" autres)",()=>{const y=scrollY;discover(cat,lim+10);scrollTo(0,y)},"ghost block"):null]})()])}
 function factCard(f,label){const c=FCOL[f.cat],known=S.facts[f.id];const b=B(known?[ic("check"),"Appris"]:"Je l'ai appris · +5",()=>{if(S.facts[f.id])return;S.facts[f.id]=1;reward(5);good(b);b.replaceChildren(ic("check"),"Appris");b.style.setProperty("--c","var(--ok)")},"sm",known?"var(--ok)":c);
 return h("article",{class:"fact",style:"--c:"+c},h("span",{class:"tag"},label||f.cat),h("p",{class:"w"},f.word),f.orig?h("p",{class:"o",dir:"auto",lang:f.cat==="Grec"?"grc":"he"},f.orig):null,h("p",{},f.text),f.ref&&REFTXT[f.ref]?h("details",{class:"more"},h("summary",{},"Lire "+f.ref+" dans la Segond"),h("p",{class:"verse",style:"font-size:1.02rem"},"« "+REFTXT[f.ref]+" »")):null,h("div",{class:"row",style:"justify-content:space-between"},refLink(f.ref,c)||h("span"),b))}
 
