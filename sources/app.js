@@ -304,16 +304,22 @@ function kidsCard(){const t=h("button",{type:"button",class:"tg",role:"switch","
  t.onclick=()=>{S.kids=!S.kids;save();t.setAttribute("aria-checked",String(S.kids));sfx.ok();toast(S.kids?"Mode enfants activé : versets courts et explications simples.":"Mode enfants désactivé.")};
  return h("section",{class:"card"},h("div",{class:"row",style:"justify-content:space-between;gap:12px"},h("div",{},h("p",{style:"font-weight:800"},"Mode enfants"),h("p",{class:"muted small"},"Versets courts, explications simples et le plan « Mes premiers versets ».")),t))}
 /* ---------- image du verset à partager ---------- */
-function wrapLines(ctx,text,maxW){const out=[];let line="";for(const w of text.split(" ")){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
+function wrapLines(ctx,text,maxW){const out=[];let line="";
+ /* un mot plus large que la ligne (lien, mot très long) est coupé en morceaux */
+ const parts=[];for(const w of text.split(" ")){if(ctx.measureText(w).width<=maxW){parts.push(w);continue}let cur="";for(const ch of w){if(ctx.measureText(cur+ch).width>maxW&&cur){parts.push(cur);cur=ch}else cur+=ch}if(cur)parts.push(cur)}
+ for(const w of parts){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
 async function verseImage(v){const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),c=colorOf(v);
  try{await document.fonts.ready}catch(e){}
  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,c);g.addColorStop(1,"#10112A");x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle="rgba(255,255,255,.08)";x.beginPath();x.arc(W*.86,H*.12,260,0,7);x.fill();x.beginPath();x.arc(W*.08,H*.92,200,0,7);x.fill();
  const ws=v.txt.split(" "),QO={fr:"«\u00a0",en:"“",es:"«"}[LANG]||"«\u00a0",QC={fr:"\u00a0»",en:"”",es:"»"}[LANG]||"\u00a0»",txt=ws.length>1?QO+ws[0]+" "+ws.slice(1,-1).join(" ")+(ws.length>2?" ":"")+ws[ws.length-1]+QC:QO+v.txt+QC;let size=74,lines;const serif='"Literata", Georgia, "Times New Roman", serif';
  do{x.font="500 "+size+"px "+serif;lines=wrapLines(x,txt,W-180);size-=4}while(lines.length*size*1.42>H-520&&size>34);size+=4;
- x.fillStyle="#fff";x.textBaseline="top";const lh=size*1.42,top=(H-lines.length*lh)/2-60;lines.forEach((l,i)=>x.fillText(l,90,top+i*lh));
- x.font='900 46px "Nunito", Arial, sans-serif';x.fillText(TB(v.ref),90,top+lines.length*lh+50);
- x.font='800 30px "Nunito", Arial, sans-serif';x.globalAlpha=.85;x.fillText(VNAME,90,top+lines.length*lh+112);
+ x.fillStyle="#fff";x.textBaseline="top";const lh=size*1.42,maxL=Math.max(1,Math.floor((H-520)/lh));
+ /* texte très long (Mes versets) : on garde ce qui tient et on termine par « … » */
+ if(lines.length>maxL){lines=lines.slice(0,maxL);let l=lines[maxL-1].replace(/[\s\u00a0»”]+$/,"");while(l&&x.measureText(l+"…"+QC).width>W-180)l=l.slice(0,-1);lines[maxL-1]=l+"…"+QC}
+ const top=Math.max(80,(H-lines.length*lh)/2-60),lw=Math.max(...lines.map(l=>x.measureText(l).width));lines.forEach((l,i)=>x.fillText(l,90,top+i*lh));
+ let rs=46;do{x.font='900 '+rs+'px "Nunito", Arial, sans-serif';rs-=2}while(x.measureText(TB(v.ref)).width>W-180&&rs>26);x.fillText(TB(v.ref),90,top+lines.length*lh+50);verseImage.last={vname:v.th!=="Mes versets",top,lines:lines.length,lh,size,refW:x.measureText(TB(v.ref)).width,maxW:lw};x.font='900 46px "Nunito", Arial, sans-serif';
+ x.font='800 30px "Nunito", Arial, sans-serif';x.globalAlpha=.85;if(v.th!=="Mes versets")x.fillText(VNAME,90,top+lines.length*lh+112);/* « Mes versets » : la traduction de l'utilisateur, pas la Segond */
  x.globalAlpha=.9;x.font='900 34px "Nunito", Arial, sans-serif';x.fillText("VERSET SCHOOL",90,H-110);x.globalAlpha=1;
  return new Promise(r=>cv.toBlob(r,"image/png"))}
 async function shareVerse(v){try{const b=await verseImage(v),name=(({fr:"verset-",en:"verse-",es:"versiculo-"}[LANG]||"verset-")+TB(v.ref)).replace(/[^\wÀ-ÿ-]+/g,"-")+".png",f=new File([b],name,{type:"image/png"});
