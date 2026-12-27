@@ -50,5 +50,55 @@
       "form_factor": "narrow",
       "label": "Comprendre chaque verset dans son contexte"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Verset mystère du jour",
+      "short_name": "Verset mystère",
+      "url": "./#mystere",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Jeux bibliques",
+      "short_name": "Jeux",
+      "url": "./#jeux",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Prier avec la Bible",
+      "short_name": "Prier",
+      "url": "./#prier",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mon journal de prière",
+      "short_name": "Journal",
+      "url": "./#journal",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

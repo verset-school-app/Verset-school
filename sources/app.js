@@ -1397,9 +1397,11 @@ function splash(){
  tm2=setTimeout(close,DUR);
 }
 /* Lien de duel, de groupe ou d'ami ouvert alors que l'appli est déjà ouverte : on l'applique. */
-window.addEventListener("hashchange",()=>{if(/^#(duel|live|groupe|ami)-/.test(location.hash))location.reload();else if(location.hash==="#mystere")mystery()});
+/* raccourcis de l'icône (appui long sur Android, voir manifest.json) */
+const SHORT={"#mystere":()=>mystery(),"#jeux":()=>games(),"#prier":()=>pbHome(),"#journal":()=>openJournal(home)};
+window.addEventListener("hashchange",()=>{if(/^#(duel|live|groupe|ami)-/.test(location.hash))location.reload();else if(Object.hasOwn(SHORT,location.hash))SHORT[location.hash]()});
 const hm=(location.hash||"").match(/^#duel-([A-Z0-9]{4})-(\d{1,2})(?:-([a-z0-9]{2,3}(?:\.\d{1,2})?))?$/);
 const lm=(location.hash||"").match(/^#live-([A-Z0-9]{4})$/);
 const gm=(location.hash||"").match(/^#groupe-([A-Z0-9]{4})(?:-([A-Za-z0-9%._~'()!*-]{1,400}))?$/);
 const am=(location.hash||"").match(/^#ami-([A-Z0-9]{6})$/);
-applyLook();splash();if(ONLINE&&S.on&&S.on.code)oLiveStart();if(am&&ONLINE){if(!S.seen){S.seen=true;save()}friendsHome(am[1])}else if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else if(location.hash==="#mystere"){if(!S.seen){S.seen=true;save()}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}mystery()}else S.seen||S.log.length?home():welcome(0);
+applyLook();splash();if(ONLINE&&S.on&&S.on.code)oLiveStart();if(am&&ONLINE){if(!S.seen){S.seen=true;save()}friendsHome(am[1])}else if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else if(location.hash==="#mystere"){if(!S.seen){S.seen=true;save()}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}mystery()}else if(Object.hasOwn(SHORT,location.hash)&&(S.seen||S.log.length)){const f=SHORT[location.hash];try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}f()}else S.seen||S.log.length?home():welcome(0);
