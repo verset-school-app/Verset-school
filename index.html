@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-TEAGd/eCSfurAm1AMYVsMiox5VSXZ1bvEhae6rVA8wA=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-+sfwEyNJ0bHQGI8oM2Ie3VVLaz4vwzFt4smPCOifb/Y=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -569,6 +569,9 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .verse .ohint{display:block;font-family:"Nunito",system-ui,sans-serif;font-size:.95rem;font-weight:700;line-height:1.4}
 
 .week .today{color:var(--fg)}
+
+.mc.miss .fa{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--card))}
+.mcount{margin:-4px 0 0;font-weight:800}
 </style>
 </head>
 <body>
@@ -2643,13 +2646,13 @@ render("games",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
  h("p",{class:"muted"},T("Lis ces ")+list.length+T(" versets, puis retrouve-les dans le Memory.")),
  list.map(v=>h("section",{class:"card",style:"border-left:5px solid "+c},h("p",{class:"verse",style:"font-size:1.08rem"},v.txt),h("p",{style:"font-weight:900;color:"+c},v.ref))),
  B([ic("cards"),T("Jouer au Memory")],()=>memPlay(th,i),"block",c)])}
-function memPlay(th,si){const pk=famSeries(th)[si],n=pk.length,c=famColor(th),cards=shuffle(pk.flatMap(v=>[{v,t:v.ref},{v,t:v.txt.split(" ").slice(0,5).join(" ")+"…"}]));let open=[],found=0,tries=0,lock=false;const pb=bar(0,n,c);
+function memPlay(th,si){const pk=famSeries(th)[si],n=pk.length,c=famColor(th),cards=shuffle(pk.flatMap(v=>[{v,t:v.ref},{v,t:v.txt.split(" ").slice(0,5).join(" ")+"…"}]));let open=[],found=0,tries=0,lock=false,pend=null;const pb=bar(0,n,c);const cnt=h("p",{class:"muted small mcount","aria-hidden":"true"}),upd=()=>{cnt.textContent=found+"/"+n+" "+T(PLN(found)?T("paires"):T("paire"))+T(" · ")+tries+" "+T(PLN(tries)?T("essais"):T("essai"))};upd();
 const live=h("p",{class:"sr-only","aria-live":"polite"}),hid=k=>T("Carte cachée ")+(k+1);
 const grid=h("div",{class:"mem"},cards.map((cd,k)=>{const b=h("button",{type:"button",class:"mc","aria-label":hid(k)},h("span",{class:"in"},h("span",{class:"ba",html:dove(),style:"background:"+c}),h("span",{class:"fa"},cd.t)));
- b.onclick=()=>{if(lock||b.classList.contains("open")||b.classList.contains("done"))return;b.classList.add("open");b.setAttribute("aria-label",cd.t);sfx.flip();open.push([b,cd]);if(open.length<2)return;tries++;const[x,y]=open;
-  if(x[1].v===y[1].v){lock=true;live.textContent=T("Paire trouvée : ")+x[1].v.ref;later(()=>{x[0].classList.add("done");y[0].classList.add("done");burst(y[0],10);sfx.ok();open=[];lock=false;found++;pb.firstChild.style.width=found/n*100+"%";if(found===n)later(()=>memDone(th,si,tries),600)},350)}
-  else{lock=true;live.textContent=T("Pas une paire. Les cartes se retournent.");later(()=>{x[0].classList.remove("open");y[0].classList.remove("open");x[0].setAttribute("aria-label",hid(cards.indexOf(x[1])));y[0].setAttribute("aria-label",hid(cards.indexOf(y[1])));open=[];lock=false},1100)}};return b}));
-render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:()=>series(th,si)},ic("x")),pb),h("p",{class:"kicker",style:"color:"+c},th+T(" · série ")+(si+1)),h("h1",{class:"prompt"},T("Associe chaque référence au début de son verset")),live,grid],true)}
+ /* deux cartes différentes : bord rouge un instant ; toucher une autre carte les retourne tout de suite */b.onclick=()=>{if(pend&&!b.classList.contains("open")&&!b.classList.contains("done"))pend();if(lock||b.classList.contains("open")||b.classList.contains("done"))return;b.classList.add("open");b.setAttribute("aria-label",cd.t);sfx.flip();open.push([b,cd]);if(open.length<2)return;tries++;upd();const[x,y]=open;
+  if(x[1].v===y[1].v){lock=true;live.textContent=T("Paire trouvée : ")+x[1].v.ref;later(()=>{x[0].classList.add("done");y[0].classList.add("done");burst(y[0],10);sfx.ok();open=[];lock=false;found++;upd();pb.firstChild.style.width=found/n*100+"%";if(found===n)later(()=>memDone(th,si,tries),600)},350)}
+  else{lock=true;x[0].classList.add("miss");y[0].classList.add("miss");try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}live.textContent=T("Pas une paire. Les cartes se retournent.");const back=()=>{if(pend!==back)return;pend=null;x[0].classList.remove("open","miss");y[0].classList.remove("open","miss");x[0].setAttribute("aria-label",hid(cards.indexOf(x[1])));y[0].setAttribute("aria-label",hid(cards.indexOf(y[1])));open=[];lock=false};pend=back;later(back,1400)}};return b}));
+render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:()=>series(th,si)},ic("x")),pb),h("p",{class:"kicker",style:"color:"+c},th+T(" · série ")+(si+1)),h("h1",{class:"prompt"},T("Associe chaque référence au début de son verset")),cnt,live,grid],true)}
 function memDone(th,si,tries){const se=famSeries(th),first=(S.mem[th]||0)<=si;S.mem[th]=Math.max(S.mem[th]||0,si+1);const n=se[si].length,pts=Math.max(2,n*3-tries),c=famColor(th),last=si>=se.length-1;reward(pts);sfx.win();flyDove();const sc=h("p",{class:"score",style:"color:"+c},"+0");
 render("games",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap"),style:"color:"+c}),h("h1",{},last&&first?T("Famille « ")+th+T(" » terminée !"):T("Série ")+(si+1)+T(" réussie !")),h("p",{class:"muted"},T("En ")+tries+T(" essais.")+(first&&!last?T(" La série ")+(si+2)+T(" est débloquée."):"")),sc,h("p",{class:"kicker"},"points")),
  last?B(T("Choisir une autre famille"),memory,"block",c):B(T("Série suivante"),()=>series(th,si+1),"block",c),B(T("Rejouer cette série"),()=>memPlay(th,si),"ghost block"),B(T("Tous les jeux"),games,"ghost block")],true);let k=0;every(()=>{k=Math.min(pts,k+1);sc.textContent="+"+k},60)}

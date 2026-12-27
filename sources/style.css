@@ -550,3 +550,6 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .verse .ohint{display:block;font-family:"Nunito",system-ui,sans-serif;font-size:.95rem;font-weight:700;line-height:1.4}
 
 .week .today{color:var(--fg)}
+
+.mc.miss .fa{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--card))}
+.mcount{margin:-4px 0 0;font-weight:800}
