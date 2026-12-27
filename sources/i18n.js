@@ -29,6 +29,6 @@ function trText(t){const raw=t.nodeValue;if(!raw||raw.length>600||(t.parentNode&
   if(v!==k)t.nodeValue=raw.replace(k,v)}
 function trAttr(e){for(const a of ["placeholder","aria-label","title"]){const x=e.getAttribute&&e.getAttribute(a);if(x){const k=x.trim(),v=UI[k]!==undefined?UI[k]:DLAB[k]!==undefined?DLAB[k]:TB(k);if(v!==k)e.setAttribute(a,v)}}}
 function trTree(n){if(n.nodeType===3){trText(n);return}if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE")return;trAttr(n);const w=document.createTreeWalker(n,5);let c;while(c=w.nextNode()){if(c.nodeType===3)trText(c);else trAttr(c)}}
-if(UI){document.documentElement.lang=LANG;
+if(UI){document.documentElement.lang=LANG;{const nv=document.getElementById("nav");if(nv)nv.setAttribute("aria-label",T("Navigation principale"))}
   new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(trTree);else if(m.type==="attributes")trAttr(m.target)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
   addEventListener("DOMContentLoaded",()=>trTree(document.body))}

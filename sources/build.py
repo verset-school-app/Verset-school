@@ -31,6 +31,10 @@ SEM=set().union(*[_scan(x)[0] for x in _src.values()])
 I18NJS='const I18N=(typeof LUI!=="undefined"&&LUI)||{ui:{},books:{},labels:{}};\n'+open('i18n.js',encoding='utf-8').read()
 css=open('style.css',encoding='utf-8').read();data=open('data.js',encoding='utf-8').read()+'\n'+open('data2.js',encoding='utf-8').read()+'\n'+open('refs.js',encoding='utf-8').read()+'\n'+open('context.js',encoding='utf-8').read()+'\n'+open('prayer.js',encoding='utf-8').read()+'\n'+open('pbible.js',encoding='utf-8').read()+'\n'+tw(_src['live.js'],SEM)+'\n'+re.sub(r'const VT=\{.*?\}\};\n','const VT=typeof LVT!=="undefined"?{[LANG]:LVT}:{};\n',open('tr.js',encoding='utf-8').read(),count=1,flags=re.S)+'\n'+open('trcontent.js',encoding='utf-8').read();data=I18NJS+'\n'+data+'\nconst HAS_LOUANGE='+('true' if os.path.exists('../audio/louange.mp3') else 'false')+';';app=tw(_src['online.js'],SEM)+'\n'+tw(_src['app.js'],SEM)
 meta='''<title>Verset School</title>
+<meta name="description" content="Apprends la Bible par cœur, un verset court à la fois : jeux, duels entre amis, prière avec la Bible et voix naturelle. Gratuit, en français, anglais et espagnol.">
+<meta property="og:title" content="Verset School">
+<meta property="og:description" content="Apprends la Bible par cœur, un verset court à la fois, en jouant.">
+<meta property="og:type" content="website">
 <meta name="claude:search" content="Application pour apprendre par cœur des versets courts de la Bible (Louis Segond 1910), avec une colombe animée. Plus de 300 versets en 14 thèmes, chacun avec son contexte, son sens, des repères juifs et une question pour méditer. Cinq méthodes, Memory par familles de versets, quiz à trois niveaux avec explications, mini-jeux, plans de 7 jours, Le savais-tu sur les mots hébreux et grecs, badges et progression.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin><style>FONTCSS</style>
