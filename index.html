@@ -514,7 +514,7 @@ html[style*="font-size"] nav button{font-size:min(.7rem,11.5px);min-width:0;over
 .jsum{display:flex;align-items:center;gap:10px;color:var(--mintTxt)}.jsum b{font-size:1.4rem}
 .gstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .gst{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;padding:10px;border-radius:14px;background:var(--soft)}
-.gst svg{grid-row:span 2;color:var(--c);width:22px;height:22px}
+.gst>:first-child{grid-row:span 2;align-self:center;display:flex;color:var(--c)}.gst svg{color:var(--c);width:22px;height:22px}.gst b,.gst small{grid-column:2}
 .gst b{font-size:1.3rem;line-height:1}.gst small{color:var(--muted);font-weight:700;line-height:1.2}
 .myemo{font-size:1.8rem;letter-spacing:4px;margin:0}
 @media (min-width:700px){.gstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
