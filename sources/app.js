@@ -397,7 +397,7 @@ const pv={ref,txt:p.txt};
 render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>verse(v)},ic("back")),h("p",{class:"kicker grow"},"Lire dans la Bible")),
  mine?h("span",{class:"chip",style:"color:"+c},ic("star"),"C'est le verset que tu apprends"):h("p",{class:"muted small"},"Autour de "+v.ref+" : continue avec les flèches pour lire le passage."),
  hero,
- h("div",{class:"row"},B([ic("sound"),"Écouter"],()=>sayVerse(mine&&r.a===r.b?v:pv),"ghost sm"),B([ic("ext"),"Lire le chapitre"],()=>window.open(bgUrl((p.bi===18?"Psaume":BOOKS[p.bi])+" "+p.c),"_blank","noopener"),"ghost sm")),
+ h("div",{class:"row"},listen(mine&&r.a===r.b?v:pv),B([ic("ext"),"Lire le chapitre"],()=>window.open(bgUrl((p.bi===18?"Psaume":BOOKS[p.bi])+" "+p.c),"_blank","noopener"),"ghost sm")),
  B([ic("back"),"Retour à "+v.ref],()=>verse(v),"block",c)])}
 /* ---------- exercices ---------- */
 function done(v,ok,m){if(ok&&S.group&&weekVerse(S.group).id===v.id)gw().v=1;S.lv[v.id]=Math.max(0,Math.min(5,(S.lv[v.id]||0)+(ok?1:-1)));S.due[v.id]=day(ok?[1,1,3,7,14,30][S.lv[v.id]]:0);if(REVIEW)REVIEWED.add(v.id);const before=todayCount();S.log.push({d:day(),id:v.id,ok,m,t:Date.now()});S.log=S.log.slice(-2000);save();if(shieldEarn())setTimeout(()=>toast("Bouclier gagné ! Il protégera ta flamme si tu oublies un jour.",3200),900);

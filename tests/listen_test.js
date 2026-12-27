@@ -16,5 +16,8 @@ await btn(0).click();s=await st();if(!s[0].startsWith('false:'))E.push(L+' ne s\
 await btn(0).click();await btn(1).click();s=await st();if(s[0].startsWith('true')||!s[1].startsWith('true'))E.push(L+' deux en lecture : '+s);
 await p.evaluate(()=>window.__end());s=await st();if(s.some(x=>x.startsWith('true')))E.push(L+' ne revient pas à la fin : '+s);
 if(await p.evaluate(()=>window.__plays)<3)E.push(L+' lecture non lancée');
+// lecteur de la Bible (versets d'avant / d'après) : même bouton
+await p.evaluate(()=>{const v=all().find(x=>x.ref==='Jean 3:16');bibleRead(v,1)});await p.waitForTimeout(300);
+const rb=p.locator('main button[data-say]');if(await rb.count()!==1)E.push(L+' lecteur Bible : '+await rb.count()+' bouton(s) Écouter');else{await rb.click();if(await rb.getAttribute('aria-pressed')!=='true')E.push(L+' lecteur Bible : pas en lecture');await rb.click();if(await rb.getAttribute('aria-pressed')!=='false')E.push(L+' lecteur Bible : ne s\'arrête pas')}
 await p.close()}
 console.log('ERRORS',JSON.stringify(E));await b.close()})()
