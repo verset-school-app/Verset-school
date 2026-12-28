@@ -402,6 +402,8 @@ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
  mine?h("span",{class:"chip",style:"color:"+c},ic("star"),"C'est le verset que tu apprends"):h("p",{class:"muted small"},v?"Autour de "+v.ref+" : continue avec les flèches pour lire le passage.":"Continue avec les flèches pour lire le passage."),
  hero,
  h("div",{class:"row"},listen(mine&&r.a===r.b?v:pv),B([ic("ext"),"Lire le chapitre"],()=>window.open(bgUrl((p.bi===18?"Psaume":BOOKS[p.bi])+" "+p.c),"_blank","noopener"),"ghost sm")),
+ /* un verset lu ici peut devenir un de « Mes versets » : formulaire prérempli (les doublons y sont déjà gérés) */
+ mine?null:B([ic("plus"),"Apprendre ce verset"],()=>{const d=DR();d.vr=TB(ref);d.vt=p.txt;save();addVerse()},"ghost block"),
  B([ic("back"),back.lbl],back.go,"block",c)])}
 /* ---------- exercices ---------- */
 function done(v,ok,m){if(ok&&S.group&&weekVerse(S.group).id===v.id)gw().v=1;S.lv[v.id]=Math.max(0,Math.min(5,(S.lv[v.id]||0)+(ok?1:-1)));S.due[v.id]=day(ok?[1,1,3,7,14,30][S.lv[v.id]]:0);if(REVIEW)REVIEWED.add(v.id);const before=todayCount();S.log.push({d:day(),id:v.id,ok,m,t:Date.now()});S.log=S.log.slice(-2000);save();if(shieldEarn())setTimeout(()=>toast("Bouclier gagné ! Il protégera ta flamme si tu oublies un jour.",3200),900);
