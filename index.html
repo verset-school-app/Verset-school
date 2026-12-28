@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-woCcXzlNUNa8ElI4r4zePO5DR2omb1em3cv/v64De+U=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-uKMjoioh7q8mhYar62EEYXJwQl6oaiqzness4NrG1+M=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1720,7 +1720,9 @@ function applyLook(){document.documentElement.style.fontSize={big:"112.5%",xl:"1
  S.motion&&S.motion!=="full"?r.setAttribute("data-motion",S.motion):r.removeAttribute("data-motion");
  if(!document.querySelector(".amb"))document.body.prepend(h("div",{class:"amb","aria-hidden":"true"},h("i"),h("i")));
  requestAnimationFrame(()=>{const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=getComputedStyle(r).getPropertyValue("--bg").trim()||"#6A45F5"})}
-setInterval(()=>{if(S.nightAuto)applyLook()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.nightAuto)applyLook()});
+setInterval(()=>{if(S.nightAuto)applyLook()},60000);
+/* passage à minuit, appli restée ouverte : l'accueil passe au nouveau jour (séance, objectif, verset mystère) ; jamais pendant un exercice */
+let shownDay=day();const dayCheck=()=>{if(document.hidden)return;const d=day();if(d===shownDay)return;shownDay=d;if(tab==="home"&&!document.body.classList.contains("focus")&&!document.querySelector("[aria-modal=true],.sheet,.splash"))home()};setInterval(dayCheck,60000);document.addEventListener("visibilitychange",dayCheck);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.nightAuto)applyLook()});
 function langPick(){return h("div",{class:"chips",role:"group","aria-label":"Langue · Language · Idioma"},LANGS.map(([c,n])=>{const b=h("button",{type:"button","aria-pressed":String(c===LANG),lang:c},n);b.onclick=()=>{if(c!==LANG){sfx.tap();setLang(c)}};return b}))}
 function lookCard(){const re=()=>{save();applyLook();me()};
  const modes=[["auto","phone",T("Auto")],["light","lsun",T("Clair")],["dark","moon",T("Sombre")],["night","lamp",T("Nuit")]];
