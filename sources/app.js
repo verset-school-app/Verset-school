@@ -25,7 +25,9 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  S.journal=S.journal.filter(x=>x&&typeof x==="object"&&typeof x.t==="string"&&x.t.trim()).map((x,i)=>Object.assign(x,{id:typeof x.id==="string"?x.id:"j"+i+"_"+Date.now(),n:+x.n>0?Math.floor(+x.n):0,d:+x.d||Date.now()}));
  S.pdays=S.pdays.filter(x=>typeof x==="string");if(S.mysth!=null&&!Array.isArray(S.mysth))S.mysth=[];if(S.rec!=null&&(typeof S.rec!=="object"||Array.isArray(S.rec)))S.rec={};
  if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null;
- if(S.name!=null)S.name=typeof S.name==="string"?S.name.slice(0,40):"";if(S.fsent!=null&&(typeof S.fsent!=="object"||Array.isArray(S.fsent)))S.fsent={}}
+ if(S.name!=null)S.name=typeof S.name==="string"?S.name.slice(0,40):"";if(S.fsent!=null&&(typeof S.fsent!=="object"||Array.isArray(S.fsent)))S.fsent={};
+ /* groupe WhatsApp abîmé : sans code, on le retire ; sans « moi » (prénom dans le groupe), on reprend le prénom, sinon « undefined » s'affichait et partait dans le message du groupe */
+ if(S.group!=null){const g=S.group;if(!g||typeof g!=="object"||Array.isArray(g)||typeof g.code!=="string"||!g.code)S.group=null;else{if(typeof g.name!=="string"||!g.name.trim())g.name="Groupe "+g.code;if(typeof g.me!=="string"||!g.me.trim())g.me=(S.name||"").trim()||"Moi";g.me=g.me.slice(0,40);g.name=g.name.slice(0,60)}}}
 try{fixS()}catch(e){}
 const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save.warned=false}catch(e){if(!save.warned){save.warned=true;setTimeout(()=>{try{toast("Mémoire du téléphone pleine : tes derniers progrès ne sont pas enregistrés. Libère un peu de place.",5000)}catch(x){}},0)}}clearTimeout(window.__bt);window.__bt=setTimeout(()=>{try{checkBadges()}catch(e){}},500)};
 /* l'appli passe en arrière-plan ou se ferme : on enregistre une dernière fois (notes en cours de frappe) */
@@ -1120,7 +1122,7 @@ render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost 
  h("section",{class:"card"},h("h2",{},"Inviter l'église"),h("p",{class:"muted small"},"Envoie le lien dans le groupe WhatsApp de l'église. Code du groupe : "+g.code),B([ic("ext"),"Copier l'invitation"],()=>copy(inviteText(g),out2),"sm",C.sky),out2=h("div",{})),
  h("p",{class:"muted small"},"Rien n'est envoyé automatiquement : seuls ton prénom et tes résultats sont partagés, quand tu le décides."),quit])}
 let out2;
-function groupQuiz(){const g=S.group,w=isoWeek();played("group");
+function groupQuiz(){if(!S.group)return groupSetup();const g=S.group,w=isoWeek();played("group");
 runQuiz({name:"Quiz de la "+weekLabel(w),c:C.coral,items:weekQuiz(g,w),close:groupHome,make:({q,opts})=>({body:h("h1",{class:"prompt"},q[0]),options:opts,good:q[1],expl:q[6],ref:q[5]}),
 end:p=>{const x=gw(),first=x.q==null;if(first)x.q=p;save();reward(p);sfx.win();flyDove();
  render("home",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},p+" sur 10"),h("p",{class:"muted"},first?"C'est ton score officiel pour cette semaine.":"Ton score officiel reste celui du premier essai : "+x.q+"/10.")),B("Voir le classement",groupHome,"block",C.grape)],true)}})}
