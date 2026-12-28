@@ -44,7 +44,8 @@ function dPlay({cfg,seed,live,onAnswer,onEnd,quit}){played("duel");const items=d
   render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:quit},ic("x")),pb,clock),
    live?live.top():null,h("p",{class:"kicker",style:"color:"+md[4]},dName(cfg)+" · "+(i+1)+"/10"),
    h("h1",{class:"prompt"},it.p),it.verse?h("section",{class:"card"},h("p",{class:"verse"},it.verse)):null,h("div",{class:"opts"},opts)],true);live&&live.refresh();
-  t=every(()=>{left--;clock.lastChild.textContent=left+" s";if(left<=Math.min(5,Math.ceil(sec/3)))clock.classList.add("hurry");if(left<=0)finish(null,false,null)},1000)};
+  /* chrono sur l'heure réelle : le même pour les deux joueurs, même si un téléphone ralentit l'appli */const end=Date.now()+sec*1000;
+  t=every(()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(n===left)return;left=n;clock.lastChild.textContent=left+" s";if(left<=Math.min(5,Math.ceil(sec/3)))clock.classList.add("hurry");if(left<=0)finish(null,false,null)},250)};
  step()}
 /* bilan : chaque question, ta réponse, la bonne, celle de l'ami, la correction */
 function dReview(items,ans,op,opName){return h("section",{class:"stack review"},h("h2",{},"Bilan et corrections"),op?h("p",{class:"muted small"},"À droite de chaque question : ton résultat, puis celui de "+opName+". Touche une question pour voir la correction."):h("p",{class:"muted small"},"Touche une question pour voir la correction."),items.map((it,k)=>{const a=ans[k]||{},o=op&&op[k];
