@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-nYOhfC2Y73y7YikRB1ciDCii30og+riPlPnRqyDRHhc=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-uWTjCWx37760fR5SV2wlWVQXZA34RRei916HaYV1joA=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2003,7 +2003,7 @@ function verse(v){SESSION=false;REVIEW=false;const c=colorOf(v),lv=S.lv[v.id]||0
 if(v.th==="Mes versets"){let sure=false;del=h("button",{type:"button",class:"link"},T("Supprimer ce verset"));del.onclick=()=>{if(!sure){sure=true;del.textContent=T("Toucher encore pour confirmer");return}S.mine=S.mine.filter(x=>x.id!==v.id);delete S.lv[v.id];delete S.due[v.id];delete S.notes[v.id];save();learn()}}del=h("p",{class:"row",style:"justify-content:center;gap:18px"},h("button",{type:"button",class:"link",onclick:()=>addVerse(v)},T("Modifier ce verset")),del);
 /* flèches sur les côtés ou glisser le doigt : verset d'avant / d'après dans la Bible ; petites flèches en haut : verset précédent / suivant de la liste */
 const sib=all().filter(x=>x.th===v.th&&kidsOK(x)),at=sib.findIndex(x=>x.id===v.id),go=d=>{const n=sib[(at+d+sib.length)%sib.length];if(n&&n.id!==v.id){sfx.tap();verse(n)}};
-const canB=!!parseRef(v.ref),nav=(d,lbl)=>canB?h("button",{type:"button",class:"vnav "+(d<0?"prev":"next"),"aria-label":lbl,onclick:e=>{e.stopPropagation();sfx.tap();bibleRead(v,d)}},ic("back",d>0?"rot":null)):null;
+const canB=!!posOf(v),nav=(d,lbl)=>canB?h("button",{type:"button",class:"vnav "+(d<0?"prev":"next"),"aria-label":lbl,onclick:e=>{e.stopPropagation();sfx.tap();bibleRead(v,d)}},ic("back",d>0?"rot":null)):null;
 const hero=h("section",{class:"hero vhero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),nav(-1,T("Verset d'avant dans la Bible")),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref+(v.ex?T(" (extrait)"):"")+(v.th==="Mes versets"?"":T(" · Louis Segond 1910"))),nav(1,T("Verset d'après dans la Bible")));
 let sx=0,sy=0;hero.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 hero.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const d=dx<0?1:-1;if(canB){sfx.tap();bibleRead(v,d)}else go(d)}},{passive:true});
@@ -2028,9 +2028,9 @@ function parseRef(ref){const m=/^(.+) (\d+):(\d+)(?:-(\d+))?$/.exec(ref||"");if(
 const bRef=(bi,c,n)=>{const x=xcvInv(BOOKS[bi],c,n);return(bi===18?"Psaume":BOOKS[bi])+" "+x[0]+":"+x[1]};
 /* avance de d versets (+1 ou -1) en sautant les versets vides, d'un chapitre ou d'un livre à l'autre */
 async function bStep(p,d){let{bi,c,n}=p;for(let guard=0;guard<400;guard++){let bk=await bibleBook(bi);n+=d;if(n<1){c--;if(c<1){bi--;if(bi<0)return null;bk=await bibleBook(bi);c=bk.length}n=bk[c-1].length+1;continue}if(n>bk[c-1].length){c++;n=0;if(c>bk.length){bi++;if(bi>65)return null;c=1}continue}if((bk[c-1][n-1]||"").trim())return{bi,c,n,txt:bk[c-1][n-1]}}return null}
-async function bibleRead(v,d){const r=parseRef(v.ref);if(!r)return;const start={bi:r.bi,c:r.c,n:d<0?r.a:r.b};let p=null;try{p=await bStep(start,d)}catch(e){toast(T("Connexion nécessaire pour lire la suite de la Bible."));return}if(!p){toast(d<0?T("C'est le début de la Bible."):T("C'est la fin de la Bible."));return}bibleView(v,p)}
+async function bibleRead(v,d){const r=posOf(v);if(!r)return;const start={bi:r.bi,c:r.c,n:d<0?r.a:r.b};let p=null;try{p=await bStep(start,d)}catch(e){toast(T("Connexion nécessaire pour lire la suite de la Bible."));return}if(!p){toast(d<0?T("C'est le début de la Bible."):T("C'est la fin de la Bible."));return}bibleView(v,p)}
 /* from : ouvert depuis la recherche (verset hors de la liste) : retour à la recherche au lieu du verset */
-function bibleView(v,p,from){stopSpeech();const r=v?parseRef(v.ref):null,mine=r&&p.bi===r.bi&&p.c===r.c&&p.n>=r.a&&p.n<=r.b,c=v?colorOf(v):C.sky,back=from||{go:()=>verse(v),lbl:T("Retour à ")+v.ref},ref=bRef(p.bi,p.c,p.n),busy={on:false};
+function bibleView(v,p,from){stopSpeech();const r=v?posOf(v):null,mine=r&&p.bi===r.bi&&p.c===r.c&&p.n>=r.a&&p.n<=r.b,c=v?colorOf(v):C.sky,back=from||{go:()=>verse(v),lbl:T("Retour à ")+v.ref},ref=bRef(p.bi,p.c,p.n),busy={on:false};
 const move=async d=>{if(busy.on)return;busy.on=true;let q=null;try{q=await bStep(p,d)}catch(e){busy.on=false;toast(T("Connexion nécessaire pour lire la suite de la Bible."));return}busy.on=false;if(!q){toast(d<0?T("C'est le début de la Bible."):T("C'est la fin de la Bible."));return}sfx.tap();bibleView(v,q,from)};
 const nav=(d,lbl)=>h("button",{type:"button",class:"vnav "+(d<0?"prev":"next"),"aria-label":lbl,onclick:e=>{e.stopPropagation();move(d)}},ic("back",d>0?"rot":null));
 const hero=h("section",{class:"hero vhero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),nav(-1,T("Verset d'avant dans la Bible")),h("p",{class:"verse"},p.txt),h("p",{style:"font-weight:900"},ref+T(" · ")+VNAME),nav(1,T("Verset d'après dans la Bible")));
@@ -2078,6 +2078,9 @@ function refPos(f){const m=f.match(/^([123])?\s*([a-z][a-z ]*?)\.?\s*(\d{1,3})\s
  const loc=bi=>{const fr=bi===18?"Psaume":BOOKS[bi];return (BK&&BK[fr]||fr).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")};let best=-1;
  for(let bi=0;bi<BOOKS.length&&best<0;bi++){const x=loc(bi).match(/^([123]?)(.*)$/);if(x[1]!==n)continue;if(names.some(nm=>x[2]===nm||nm.length>=2&&x[2].startsWith(nm)||nm.startsWith(x[2])&&nm.length-x[2].length<=1))best=bi}
  return best<0?null:{bi:best,c:+m[3],n:+m[4]}}
+/* place dans la Bible d'un verset : ceux de l'appli (référence Segond), et ceux de « Mes versets » tapés librement
+   dans la langue choisie (« John 3:18 », « jn 3.18 », « Juan 3:18-19 ») */
+function posOf(v){const r=parseRef(v.ref);if(r||!v||v.th!=="Mes versets")return r;const f=String(v.ref||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(),m=f.match(/^(.*?)\s*[-–]\s*(\d{1,3})$/),rp=refPos(m?m[1]:f);if(!rp)return null;const b=m?+m[2]:rp.n;return{bi:rp.bi,c:rp.c,a:rp.n,b:b>=rp.n?b:rp.n}}
 async function openRef(rp){let bk;try{bk=await bibleBook(rp.bi)}catch(e){toast(T("Connexion nécessaire pour lire la suite de la Bible."));return}const t=bk[rp.c-1]&&bk[rp.c-1][rp.n-1];if(!t||!t.trim()){toast(T("Ce verset n'existe pas dans la Bible."));return}
  sfx.tap();bibleView(null,{...rp,txt:t},{go:learn,lbl:T("Retour à la recherche")})}
 const norm=w=>w.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[^a-z0-9]/g,"");
