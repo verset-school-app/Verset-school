@@ -1,5 +1,5 @@
 // Verset School : s'ouvre vite, même avec un réseau faible, fonctionne hors connexion, et se met à jour dès qu'internet revient.
-const CACHE = "verset-school-v135";
+const CACHE = "verset-school-v136";
 const AUDIO = "vs-audio-1"; // voix des versets : gardée d'une version à l'autre
 const BIBLE = "vs-bible-1"; // livres de la Bible lus dans l'ordre : gardés d'une version à l'autre
 // Voix refaites (texte corrigé) : l'ancienne copie gardée sur le téléphone est effacée, la nouvelle se télécharge à la prochaine écoute.
@@ -49,6 +49,8 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // compteur de visites, PeerJS : pas de cache
+  // Autres pages du même site, indépendantes de l'appli (jeu de la soirée du 31…) : jamais de cache ni de page de secours de l'appli.
+  if (/\/soiree31\//.test(url.pathname)) return;
   if (url.origin === location.origin && url.pathname.includes("/audio/")) {
     // Voix : depuis le téléphone si déjà écoutée, sinon téléchargée en entier une fois puis gardée.
     // Safari (iPhone) lit les sons par morceaux : on renvoie le morceau demandé (réponse 206).
