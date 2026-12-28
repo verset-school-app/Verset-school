@@ -33,7 +33,8 @@ const save=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S));save
 const DR=()=>S.drafts&&typeof S.drafts==="object"&&!Array.isArray(S.drafts)?S.drafts:(S.drafts={});
 const keepDraft=(k,x,n)=>{x=String(x||"");if(x.trim())DR()[k]=x.slice(0,n);else delete DR()[k]};
 const flushSave=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S))}catch(e){}};addEventListener("pagehide",flushSave);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushSave()});
-const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-CA")};
+/* date du jour AAAA-MM-JJ (heure locale), sans Intl : appelée des centaines de fois au démarrage */
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);const m=d.getMonth()+1,j=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(j<10?"0":"")+j};
 const dayIndex=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const all=()=>[...VERSES,...S.mine];
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
