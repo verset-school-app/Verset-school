@@ -1080,7 +1080,7 @@ function parseBoard(text){const w=isoWeek(),re=/\[VS:([A-Z0-9]{4}):(\d{4}-\d{2})
 while((m=re.exec(text))){if(m[1]!==S.group.code||m[2]!==w||m[3]===S.group.me)continue;b[m[3]]={n:m[3],v:+m[4],q:m[5]==="-"?null:Math.min(10,+m[5]),s:+m[6]};n++}save();return n}
 function groupHome(){SESSION=false;if(!S.group)return groupSetup();const g=S.group,w=isoWeek(),x=gw(),v=weekVerse(g),c=C.grape,out=h("div",{});
 const rows=[myRow(),...Object.values((S.board||{})[w]||{})].sort((a,b)=>pts(b)-pts(a));
-const paste=h("textarea",{id:"paste",rows:"4",placeholder:"Colle ici les messages Verset School reçus dans le groupe WhatsApp"}),pm=h("p",{class:"muted small","aria-live":"polite"});
+const paste=h("textarea",{id:"paste",rows:"4","aria-label":"Messages du groupe à coller",placeholder:"Colle ici les messages Verset School reçus dans le groupe WhatsApp"}),pm=h("p",{class:"muted small","aria-live":"polite"});
 let sure=false;const quit=h("button",{type:"button",class:"link"},"Quitter le groupe");quit.onclick=()=>{if(!sure){sure=true;quit.textContent="Toucher encore pour quitter";return}if(ONLINE&&S.on&&S.on.g===g.code){fDel("/groups/"+g.code+"/members/"+S.on.uid).catch(()=>{});delete S.on.g}S.group=null;save();home()};
 render("home",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:home},ic("back")),h("div",{class:"grow"},h("p",{class:"kicker"},"Mon église · "+weekLabel(w)),h("h1",{},g.name))),
  h("section",{class:"hero",style:"--c:"+colorOf(v)},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},"Verset de la semaine, pour tout le groupe"),h("p",{class:"verse"},v.txt),h("p",{style:"font-weight:900"},v.ref+(v.ex?" (extrait)":"")),
@@ -1314,7 +1314,7 @@ function inviteCard(){const out=h("div",{});
  const go=async()=>{sfx.tap();try{if(navigator.share){await navigator.share({title:"Verset School",text:INVITE_TXT,url:APP_URL});return}}catch(e){if(e&&e.name==="AbortError")return}copy(INVITE_TXT,out)};
  return h("section",{class:"card"},h("h2",{},"Inviter un ami"),h("p",{class:"muted small"},"Envoie-lui le lien de l'appli. Elle est gratuite et fonctionne sans compte."),B([ic("ext"),"Partager le lien"],go,"block",C.sky),out,
   h("details",{class:"more"},h("summary",{},"Comment l'installer"),h("p",{class:"small"},"Android : ouvre le lien dans Chrome, puis menu ⋮ et « Ajouter à l'écran d'accueil »."),h("p",{class:"small"},"iPhone : ouvre le lien dans Safari, puis bouton Partager et « Sur l'écran d'accueil »."))) }
-function copy(text,out){const fail=()=>{out.replaceChildren(h("p",{},"Copie ce texte :"),h("textarea",{id:"copybox",rows:"4",readonly:""},text))};try{navigator.clipboard.writeText(text).then(()=>{out.textContent="Copié ! Colle-le dans ta messagerie.";good(out)},fail)}catch(e){fail()}}
+function copy(text,out){const fail=()=>{out.replaceChildren(h("p",{},"Copie ce texte :"),h("textarea",{id:"copybox",rows:"4",readonly:"","aria-label":"Mon code de sauvegarde"},text))};try{navigator.clipboard.writeText(text).then(()=>{out.textContent="Copié ! Colle-le dans ta messagerie.";good(out)},fail)}catch(e){fail()}}
 /* Progrès en 3 onglets : Bilan (où j'en suis), Badges (récompenses), Réglages */
 let ME_VIEW="bilan";
 function me(view){if(typeof view==="string")ME_VIEW=view;const V=ME_VIEW;SESSION=false;const week=[...Array(7)].map((_,k)=>{const d=day(k-6);return{d,n:S.log.filter(x=>x.d===d).length}}),max=Math.max(1,...week.map(x=>x.n)),m=mastered();
