@@ -249,11 +249,19 @@ const cnt=h("p",{class:"muted small","aria-live":"polite"});
 const hit=(v,f)=>{if(!f)return true;const rt=TB(v.ref),qk=f.replace(/[^a-z0-9]/g,"");
  if(/\d/.test(qk))return [rt,v.ref].some(x=>fold(x).replace(/[^a-z0-9]/g,"").startsWith(qk))||abbrHit([rt,v.ref].map(fold),f);
  const hay=fold(rt+" "+v.ref+" "+v.txt);return f.split(/\s+/).map(w=>w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,"")).filter(Boolean).every(w=>hay.includes(w))};
+/* mot mal écrit sans résultat (« esperence ») : proposer le mot le plus proche des versets (« espérance ») */
+const didYouMean=f=>{if(!f||/\d/.test(f))return null;const ws=f.split(/\s+/).map(w=>w.replace(/^[^a-z']+|[^a-z']+$/g,"")).filter(Boolean);if(!ws.length||ws.length>3)return null;
+ if(!VOC||VOC.l!==LANG){const m=new Map();for(const v of all())for(const w of (v.txt||"").split(/[^\p{L}'’-]+/u)){const k=fold(w).replace(/^[^a-z]+|[^a-z]+$/g,"");if(k.length<4)continue;const e=m.get(k)||{w:w.toLowerCase(),n:0};e.n++;m.set(k,e)}VOC={l:LANG,m}}
+ let changed=false;const out=[];for(const w of ws){if(w.length<5||[...VOC.m.keys()].some(k=>k.includes(w))){out.push(w);continue}let best=null,bd=9,bn=0;
+  for(const [k,e] of VOC.m){if(Math.abs(k.length-w.length)>2)continue;const d=lev(w,k);if(d>(w.length>=8?2:1))continue;if(d<bd||d===bd&&e.n>bn){best=e.w;bd=d;bn=e.n}}
+  if(!best)return null;out.push(best);changed=true}
+ return changed?out.join(" "):null};
 const draw=(more,keep)=>{lim=more?lim+20:keep?lim:20;const f=fold(q.value.trim()),r=all().filter(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,f));
  cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?" versets trouvés":" verset trouvé"):all().length+" versets · Louis Segond 1910";/* référence exacte tapée (« Jean 3:1 ») : bouton de lecture, sauf si ce verset est déjà dans la liste (« Jean 3:1 » trouve aussi Jean 3:16) */
  let rp=refPos(f);if(rp&&r.some(v=>{const q=posOf(v);return q&&q.bi===rp.bi&&q.c===rp.c&&q.a<=rp.n&&rp.n<=q.b}))rp=null;
  const rb=rp?B([ic("book"),h("span",{},"Lire dans la Bible"),h("span",{}," · "+bRef(rp.bi,rp.c,rp.n))],()=>openRef(rp),r.length?"ghost block":"block",C.sky):null;
- list.replaceChildren(...(r.length?[...(rb?[rb]:[]),...r.slice(0,lim).map(row)]:[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +."),rb,q.value.trim()?B("Effacer la recherche",()=>{q.value="";LQ="";draw();q.focus()},"ghost sm"):null].filter(Boolean)),r.length>lim?B("Afficher plus ("+(r.length-lim)+(r.length-lim>1?" autres)":" autre)"),()=>draw(true),"ghost block"):"")};
+ let sug=!r.length&&!rp?didYouMean(f):null;if(sug&&!all().some(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,fold(sug))))sug=null;
+ list.replaceChildren(...(r.length?[...(rb?[rb]:[]),...r.slice(0,lim).map(row)]:[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +."),rb,sug?B([ic("search"),h("span",{},T("Essaie : ")+sug)],()=>{q.value=sug;LQ=sug;draw();q.focus()},"block",C.sky):null,q.value.trim()?B("Effacer la recherche",()=>{q.value="";LQ="";draw();q.focus()},"ghost sm"):null].filter(Boolean)),r.length>lim?B("Afficher plus ("+(r.length-lim)+(r.length-lim>1?" autres)":" autre)"),()=>draw(true),"ghost block"):"")};
 q.value=LQ;q.oninput=()=>{LQ=q.value;draw()};q.onkeydown=e=>{if(e.key==="Enter")q.blur()};draw(false,true);
 list.addEventListener("click",()=>{LST.lim=lim;LST.y=scrollY;LST.t=Date.now()},true);
 render("learn",[head("Apprendre",C.sky,h("button",{type:"button",class:"btn sm","aria-label":"Ajouter mon verset",style:"--c:"+C.sky,onclick:addVerse},ic("plus"),h("span",{class:"lbl"},"Mon verset"))),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,cnt,list]);
@@ -445,6 +453,7 @@ render("learn",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria
 /* abréviations courantes des livres dans la recherche : « jn 3:16 », « ps 23 », « rom 8:28 », « 1jn 4:8 », « Salmos 23 » ; un début de nom suffit (« phil », « héb ») */
 const ABBR={jn:"jean john juan",mt:"matthieu matthew mateo",mc:"marc marcos",mk:"mark",lc:"luc lucas",lk:"luke",ac:"actes acts hechos",rm:"romains romans romanos",gn:"genese genesis",ex:"exode exodus exodo",is:"esaie isaiah isaias",es:"esaie",jr:"jeremie jeremiah jeremias",ps:"psaume psaumes psalm psalms salmo salmos",sal:"salmo salmos psaume",salmos:"salmo",psaumes:"psaume",psalms:"psalm",pr:"proverbes proverbs proverbios",prov:"proverbes proverbs proverbios",ph:"philippiens philippians filipenses",fil:"filipenses",ep:"ephesiens ephesians efesios",he:"hebreux hebrews hebreos",jc:"jacques",jas:"james",stg:"santiago",ap:"apocalypse apocalipsis",rev:"revelation",co:"corinthiens corinthians corintios",th:"thessaloniciens thessalonians tesalonicenses",ti:"timothee timothy timoteo",jos:"josue joshua josue",dt:"deuteronome deuteronomy deuteronomio",lm:"lamentations"};
 /* faute de frappe dans un nom de livre (« philipiens », « deuteronome ») : 1 lettre d'écart dès 5 lettres, 2 dès 8 */
+let VOC=null;
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
 const nearBook=(w,bk)=>w.length>=5&&lev(w,bk)<=(w.length>=8?2:1);
 function abbrHit(refs,f){const m=f.match(/^([123])?\s*([a-z]{2,})\.?\s*(\d[\d\s:.,-]*)$/);if(!m)return false;const n=m[1]||"",w=m[2],d=m[3].replace(/[^0-9]/g,""),names=[w,...(ABBR[w]||"").split(" ").filter(Boolean)];
