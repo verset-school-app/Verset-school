@@ -256,12 +256,24 @@ const didYouMean=f=>{if(!f||/\d/.test(f))return null;const ws=f.split(/\s+/).map
   for(const [k,e] of VOC.m){if(Math.abs(k.length-w.length)>2)continue;const d=lev(w,k);if(d>(w.length>=8?2:1))continue;if(d<bd||d===bd&&e.n>bn){best=e.w;bd=d;bn=e.n}}
   if(!best)return null;out.push(best);changed=true}
  return changed?out.join(" "):null};
+/* mots cherchés surlignés dans le verset ; si le premier est loin, le texte commence juste avant (« … ») pour qu'il reste visible dans les 2 lignes */
+const rowQ=(v,f)=>{const b=row(v);if(!f||/\d/.test(f))return b;const ws=f.split(/\s+/).map(w=>w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,"")).filter(w=>w.length>=2);if(!ws.length)return b;
+ const t=v.txt||"",map=[];let fl="";for(let i=0;i<t.length;i++){const c=fold(t[i]);for(const _ of c)map.push(i);fl+=c}map.push(t.length);
+ const rg=[];for(const w of ws){let k=fl.indexOf(w);while(k>=0){rg.push([map[k],map[k+w.length-1]+1]);k=fl.indexOf(w,k+w.length)}}if(!rg.length)return b;
+ rg.sort((x,y)=>x[0]-y[0]);const m=[];for(const r of rg){const l=m[m.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else m.push([...r])}
+ const paint=st=>{const out=st?["…"]:[];let p=st;for(const [a,z] of m){if(z<=st)continue;const a2=Math.max(a,st);if(a2>p)out.push(t.slice(p,a2));out.push(h("mark",{},t.slice(a2,z)));p=z}if(p<t.length)out.push(t.slice(p));sm.replaceChildren(...out)};
+ const sm=b.querySelector("small");if(!sm)return b;paint(0);
+ /* une fois affiché : si le mot est caché sous les 2 lignes, on fait commencer le texte un mot plus près, jusqu'à ce qu'il se voie */
+ const fit=()=>{if(!sm.isConnected)return;const mk=sm.querySelector("mark");if(!mk||mk.getBoundingClientRect().bottom<=sm.getBoundingClientRect().bottom+1)return;
+  const starts=[0];for(let k=1;k<m[0][0];k++)if(t[k-1]===" "&&t[k]!==" ")starts.push(k);
+  const ok=q=>{paint(starts[q]);return sm.querySelector("mark").getBoundingClientRect().bottom<=sm.getBoundingClientRect().bottom+1};let lo=1,hi=starts.length-1;if(hi<1)return;while(lo<hi){const md=(lo+hi)>>1;if(ok(md))hi=md;else lo=md+1}ok(lo)};
+ requestAnimationFrame(()=>requestAnimationFrame(fit));return b};
 const draw=(more,keep)=>{lim=more?lim+20:keep?lim:20;const f=fold(q.value.trim()),r=all().filter(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,f));
  cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?" versets trouvés":" verset trouvé"):all().length+" versets · Louis Segond 1910";/* référence exacte tapée (« Jean 3:1 ») : bouton de lecture, sauf si ce verset est déjà dans la liste (« Jean 3:1 » trouve aussi Jean 3:16) */
  let rp=refPos(f);if(rp&&r.some(v=>{const q=posOf(v);return q&&q.bi===rp.bi&&q.c===rp.c&&q.a<=rp.n&&rp.n<=q.b}))rp=null;
  const rb=rp?B([ic("book"),h("span",{},"Lire dans la Bible"),h("span",{}," · "+bRef(rp.bi,rp.c,rp.n))],()=>openRef(rp),r.length?"ghost block":"block",C.sky):null;
  let sug=!r.length&&!rp?didYouMean(f):null;if(sug&&!all().some(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,fold(sug))))sug=null;
- list.replaceChildren(...(r.length?[...(rb?[rb]:[]),...r.slice(0,lim).map(row)]:[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +."),rb,sug?B([ic("search"),h("span",{},T("Essaie : ")+sug)],()=>{q.value=sug;LQ=sug;draw();q.focus()},"block",C.sky):null,q.value.trim()?B("Effacer la recherche",()=>{q.value="";LQ="";draw();q.focus()},"ghost sm"):null].filter(Boolean)),r.length>lim?B("Afficher plus ("+(r.length-lim)+(r.length-lim>1?" autres)":" autre)"),()=>draw(true),"ghost block"):"")};
+ list.replaceChildren(...(r.length?[...(rb?[rb]:[]),...r.slice(0,lim).map(v=>rowQ(v,f))]:[h("p",{class:"muted"},"Aucun verset trouvé. Ajoute-le avec le bouton +."),rb,sug?B([ic("search"),h("span",{},T("Essaie : ")+sug)],()=>{q.value=sug;LQ=sug;draw();q.focus()},"block",C.sky):null,q.value.trim()?B("Effacer la recherche",()=>{q.value="";LQ="";draw();q.focus()},"ghost sm"):null].filter(Boolean)),r.length>lim?B("Afficher plus ("+(r.length-lim)+(r.length-lim>1?" autres)":" autre)"),()=>draw(true),"ghost block"):"")};
 q.value=LQ;q.oninput=()=>{LQ=q.value;draw()};q.onkeydown=e=>{if(e.key==="Enter")q.blur()};draw(false,true);
 list.addEventListener("click",()=>{LST.lim=lim;LST.y=scrollY;LST.t=Date.now()},true);
 render("learn",[head("Apprendre",C.sky,h("button",{type:"button",class:"btn sm","aria-label":"Ajouter mon verset",style:"--c:"+C.sky,onclick:addVerse},ic("plus"),h("span",{class:"lbl"},"Mon verset"))),seg,howTo(),h("div",{class:"search"},ic("search"),q),chips,cnt,list]);

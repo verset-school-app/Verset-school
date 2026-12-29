@@ -579,3 +579,5 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .item .grow>b.nowrap{white-space:nowrap}
 .grid3.stats{display:grid}.grid3.stats .tile{padding:16px 8px}
 .seg button{font-size:min(1rem,4.5vw)}
+
+.item small mark{background:color-mix(in srgb,var(--c,#3b82f6) 22%,transparent);color:var(--ink);border-radius:3px;padding:0 1px;font-weight:800}
