@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-sQ0jPat332qCrIZX2kQyaJnH1CB8geynGPDiIjEFzNM=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-c7lUqE9itEKqJqVJoy7DFrchCyCLLkMMLWVdrCKExOQ=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1805,13 +1805,18 @@ function PW(t,n){if(!PLN(n))return t;const x=PIRR[LANG]&&PIRR[LANG][t];return x!
 /* « Afficher plus » : le focus va au premier élément ajouté (sinon le bouton disparaît et le focus repart en haut de page :
    au clavier ou avec un lecteur d'écran, on perdait sa place) */
 function focusNth(sel,n){requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.querySelectorAll(sel)[n];if(!el)return;if(!el.matches("button,a,input,textarea,select,[tabindex]"))el.tabIndex=-1;try{el.focus({preventScroll:true})}catch(e){}}))}
-function render(t,nodes,focus=false){if(REC){const r=REC;REC=null;try{r.onresult=r.onend=r.onerror=null;r.abort?r.abort():r.stop()}catch(e){}}if(LP){const p=LP;LP=null;p.stop()}stopSpeech();if(PAD.keep)PAD.keep=false;else padStop();clearTimers();document.querySelectorAll(".sheet").forEach(x=>x.remove());document.querySelectorAll(".toast").forEach(x=>{if(Date.now()-(+x.dataset.t||0)>500)x.remove()});tab=t||tab;document.body.classList.toggle("focus",focus);$app.replaceChildren(...nodes.flat(9).filter(Boolean));
+/* clé d'un bouton pour le retrouver après un nouvel affichage du même écran (onglet, filtre, choix) */
+const fkey=e=>e&&e.matches&&e.matches("button,a,[role=tab]")?e.tagName+"|"+(e.getAttribute("aria-label")||e.textContent||"").trim().replace(/\s+/g," ").slice(0,80):null;
+function render(t,nodes,focus=false){const fk=$app.contains(document.activeElement)?fkey(document.activeElement):null;if(REC){const r=REC;REC=null;try{r.onresult=r.onend=r.onerror=null;r.abort?r.abort():r.stop()}catch(e){}}if(LP){const p=LP;LP=null;p.stop()}stopSpeech();if(PAD.keep)PAD.keep=false;else padStop();clearTimers();document.querySelectorAll(".sheet").forEach(x=>x.remove());document.querySelectorAll(".toast").forEach(x=>{if(Date.now()-(+x.dataset.t||0)>500)x.remove()});tab=t||tab;document.body.classList.toggle("focus",focus);$app.replaceChildren(...nodes.flat(9).filter(Boolean));
 if(!$app.querySelector("h1")){const src=$app.querySelector(".vhero p:not(.verse)")||$app.querySelector(".hero .kicker")||$app.querySelector(".top .kicker")||$app.querySelector(".kicker")||$app.querySelector("h2");const tl=(src&&src.textContent.trim())||((TABS.find(x=>x[0]===tab)||[])[1])||"Verset School";$app.prepend(h("h1",{class:"sr-only"},tl))}
 $nav.replaceChildren(...TABS.map(([id,label,icn,c,f])=>{const b=h("button",{type:"button",style:"--c:"+c,"aria-current":id===tab?"page":null,onclick:()=>{sfx.tap();f()}},ic(icn),label);return b}));
 if(!reduce&&$app.animate)$app.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});window.scrollTo(0,0);
 requestAnimationFrame(()=>{const t1=$app.querySelector("h1");const x=tab!=="home"&&t1&&t1.textContent.trim();document.title=x&&x!=="Verset School"?x.slice(0,40)+T(" · Verset School"):"Verset School";
  /* lecteurs d'écran : nouvel écran (titre différent) → le focus va sur son titre, sauf si un champ l'a déjà pris */
- const ti=t1&&t1.textContent.trim();if(t1&&ti!==render.last&&render.last!==undefined&&!$app.contains(document.activeElement)&&!document.querySelector(".sheet,.livepop,dialog[open]")){t1.tabIndex=-1;try{t1.focus({preventScroll:true})}catch(e){}}render.last=ti})}
+ const ti=t1&&t1.textContent.trim();if(t1&&ti!==render.last&&render.last!==undefined&&!$app.contains(document.activeElement)&&!document.querySelector(".sheet,.livepop,dialog[open]")){t1.tabIndex=-1;try{t1.focus({preventScroll:true})}catch(e){}}
+ /* même écran redessiné (onglet, filtre, choix) : le focus revient sur le même bouton, sinon sur le titre, au lieu de repartir en haut de page */
+ else if(fk&&ti===render.last&&(document.activeElement===document.body||!document.activeElement)&&!document.querySelector(".sheet,.livepop,dialog[open]")){const m=[...$app.querySelectorAll("button,a,[role=tab]")].find(e=>fkey(e)===fk&&e.offsetParent);const el=m||t1;if(el){if(!m)el.tabIndex=-1;try{el.focus({preventScroll:true})}catch(e){}}}
+ render.last=ti})}
 function headB(title,c,back,...right){return h("header",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":T("Retour"),onclick:()=>{sfx.tap();back()}},ic("back")),h("h1",{class:"grow"},title),...right)}
 function head(title,c,...right){const l=h("button",{type:"button",class:"logo","aria-label":T("Accueil"),style:"color:"+c,html:dove("slow")});l.onclick=()=>{flyDove();home()};return h("header",{class:"top"},l,h("h1",{class:"grow"},title),...right)}
 const fbar=(close,a,b,c)=>h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:close},ic("x")),bar(a,b,c));
@@ -2441,7 +2446,7 @@ function anagramGame(){SESSION=false;played("anagramme");
  const tick=()=>{if(over||document.hidden)return;left--;tickTxt();if(left<=0)end()};
  const wrongAnswer=()=>{left=Math.max(0,left-2);tickTxt();gbad(inp);inp.value="";if(left<=0)end()};
  const hintWord=()=>{if(!cur||over)return;left=Math.max(0,left-3);tickTxt();fb.textContent=T("Indice : le mot commence par « ")+cur[0][0]+T(" » et compte ")+cur[0].length+T(" lettres (−3 s).");if(left<=0)end()};
- const showWord=()=>{area.replaceChildren(scrEl,inp,B(T("Valider"),check,"block",C.mint),B(T("Indice (−3 s)"),hintWord,"ghost block"),fb,foundEl);next()};
+ const showWord=()=>{area.replaceChildren(scrEl,inp,B(T("Valider"),check,"block",C.mint),B(T("Indice (−3 s)"),hintWord,"ghost block"),fb,foundEl);next();/* chrono lancé : le champ prend le focus pour taper tout de suite */try{inp.focus({preventScroll:true})}catch(e){}};
  const check=()=>{
   if(!running||over||!cur)return;const v=norm1(inp.value);if(!v)return;
   if(v!==cur[0]){fb.textContent=T("Pas tout à fait : −2 secondes.");wrongAnswer();return}
