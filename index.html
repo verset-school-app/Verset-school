@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-g0hS/hNi4m3SZHxkaq7L3KnCLeC1qU5n26glaLZ26pk=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-sdl0XwPaMjn4lEu9ETB9BbKf2AmJcCxp4jwozAGE3TM=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -127,7 +127,9 @@ button:disabled{cursor:default}
 .dots{display:flex;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sun)}
 
 /* puces de filtre */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:7px 7px 9px;margin:-5px -7px -3px;scroll-padding-inline:7px;scrollbar-width:none}
+/* bande de filtres qui défile : la marque du focus clavier reste entière (avant, elle était coupée par le bord) */
+.chips button:focus-visible{outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--sun) 60%,transparent)}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-weight:800;display:flex;align-items:center;gap:7px}
 .chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
@@ -1809,6 +1811,8 @@ function focusNth(sel,n){requestAnimationFrame(()=>requestAnimationFrame(()=>{co
 const fkey=e=>e&&e.matches&&e.matches("button,a,[role=tab]")?e.tagName+"|"+(e.getAttribute("aria-label")||e.textContent||"").trim().replace(/\s+/g," ").slice(0,80):null;
 /* bouton qui disparaît de sa liste quand on le touche (livres à ranger, mots du verset mystère…) : le focus passe au bouton
    voisin de la même liste au lieu de repartir en haut de page */
+/* filtre à moitié caché dans une bande qui défile : il glisse entièrement en vue quand il prend le focus */
+document.addEventListener("focusin",e=>{const el=e.target,c=el&&el.closest&&el.closest(".chips");if(!c)return;const r=el.getBoundingClientRect(),q=c.getBoundingClientRect(),m=10;if(r.left<q.left+m)c.scrollLeft-=q.left+m-r.left;else if(r.right>q.right-m)c.scrollLeft+=r.right-(q.right-m)});
 (()=>{let last=null;document.addEventListener("focusin",e=>{const el=e.target;if(el&&el.matches&&el.matches("button")&&el.parentElement){const sib=[...el.parentElement.children].filter(x=>x.matches("button"));last={el,par:el.parentElement,i:sib.indexOf(el)}}});
  document.addEventListener("click",()=>{const L=last;if(!L)return;/* plusieurs contrôles : certains jeux changent la liste un peu après l'appui */const fix=()=>{const a=document.activeElement;const gone=!L.el.isConnected||L.el.disabled||!L.el.offsetParent;if(!gone||(a&&a!==document.body)||document.querySelector(".sheet,dialog[open]"))return;
   /* liste remplacée (nouvelle manche) : même liste si elle existe, sinon le titre de l'écran */

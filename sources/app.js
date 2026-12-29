@@ -146,6 +146,8 @@ function focusNth(sel,n){requestAnimationFrame(()=>requestAnimationFrame(()=>{co
 const fkey=e=>e&&e.matches&&e.matches("button,a,[role=tab]")?e.tagName+"|"+(e.getAttribute("aria-label")||e.textContent||"").trim().replace(/\s+/g," ").slice(0,80):null;
 /* bouton qui disparaît de sa liste quand on le touche (livres à ranger, mots du verset mystère…) : le focus passe au bouton
    voisin de la même liste au lieu de repartir en haut de page */
+/* filtre à moitié caché dans une bande qui défile : il glisse entièrement en vue quand il prend le focus */
+document.addEventListener("focusin",e=>{const el=e.target,c=el&&el.closest&&el.closest(".chips");if(!c)return;const r=el.getBoundingClientRect(),q=c.getBoundingClientRect(),m=10;if(r.left<q.left+m)c.scrollLeft-=q.left+m-r.left;else if(r.right>q.right-m)c.scrollLeft+=r.right-(q.right-m)});
 (()=>{let last=null;document.addEventListener("focusin",e=>{const el=e.target;if(el&&el.matches&&el.matches("button")&&el.parentElement){const sib=[...el.parentElement.children].filter(x=>x.matches("button"));last={el,par:el.parentElement,i:sib.indexOf(el)}}});
  document.addEventListener("click",()=>{const L=last;if(!L)return;/* plusieurs contrôles : certains jeux changent la liste un peu après l'appui */const fix=()=>{const a=document.activeElement;const gone=!L.el.isConnected||L.el.disabled||!L.el.offsetParent;if(!gone||(a&&a!==document.body)||document.querySelector(".sheet,dialog[open]"))return;
   /* liste remplacée (nouvelle manche) : même liste si elle existe, sinon le titre de l'écran */
