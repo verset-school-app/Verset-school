@@ -569,3 +569,4 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .grow>b,.grow>small,.grow>span{min-width:0;overflow-wrap:anywhere}
 /* Référence personnelle très longue dans la carte du verset : passage à la ligne */
 .hero>*{min-width:0;overflow-wrap:anywhere}
+.upd{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:46;display:flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;border-radius:16px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 8px 24px rgba(0,0,0,.25)}.upd b{min-width:0;overflow-wrap:anywhere}.upd .btn{flex:none;margin:0}.upd .x{color:var(--bg);flex:none}
