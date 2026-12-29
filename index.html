@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-07GgQkm5uBmDI1qYVTMWUq2sAun9pkRHb8SDLzXL3+8=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-a5l/NKH3tdiFg0r9GM41BuSbZ06acJ7V4IeaIVnnyiY=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1917,17 +1917,21 @@ const didYouMean=f=>{if(!f||/\d/.test(f))return null;const ws=f.split(/\s+/).map
   if(!best)return null;out.push(best);changed=true}
  return changed?out.join(" "):null};
 /* mots cherchés surlignés dans le verset ; si le premier est loin, le texte commence juste avant (« … ») pour qu'il reste visible dans les 2 lignes */
+const FITQ=[];
 const rowQ=(v,f)=>{const b=row(v);if(!f||/\d/.test(f))return b;const ws=f.split(/\s+/).map(w=>w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,"")).filter(w=>w.length>=2);if(!ws.length)return b;
  const t=v.txt||"",map=[];let fl="";for(let i=0;i<t.length;i++){const c=fold(t[i]);for(const _ of c)map.push(i);fl+=c}map.push(t.length);
  const rg=[];for(const w of ws){let k=fl.indexOf(w);while(k>=0){rg.push([map[k],map[k+w.length-1]+1]);k=fl.indexOf(w,k+w.length)}}if(!rg.length)return b;
  rg.sort((x,y)=>x[0]-y[0]);const m=[];for(const r of rg){const l=m[m.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else m.push([...r])}
  const paint=st=>{const out=st?["…"]:[];let p=st;for(const [a,z] of m){if(z<=st)continue;const a2=Math.max(a,st);if(a2>p)out.push(t.slice(p,a2));out.push(h("mark",{},t.slice(a2,z)));p=z}if(p<t.length)out.push(t.slice(p));sm.replaceChildren(...out)};
  const sm=b.querySelector("small");if(!sm)return b;paint(0);
- /* une fois affiché : si le mot est caché sous les 2 lignes, on fait commencer le texte un mot plus près, jusqu'à ce qu'il se voie */
- const fit=()=>{if(!sm.isConnected)return;const mk=sm.querySelector("mark");if(!mk||mk.getBoundingClientRect().bottom<=sm.getBoundingClientRect().bottom+1)return;
-  const starts=[0];for(let k=1;k<m[0][0];k++)if(t[k-1]===" "&&t[k]!==" ")starts.push(k);
-  const ok=q=>{paint(starts[q]);return sm.querySelector("mark").getBoundingClientRect().bottom<=sm.getBoundingClientRect().bottom+1};let lo=1,hi=starts.length-1;if(hi<1)return;while(lo<hi){const md=(lo+hi)>>1;if(ok(md))hi=md;else lo=md+1}ok(lo)};
- requestAnimationFrame(()=>requestAnimationFrame(fit));return b};
+ /* une fois affiché : si le mot est caché sous les 2 lignes, le texte commence un peu plus loin (recherche par moitiés) ;
+    toutes les lignes sont réglées ensemble, tour par tour : une seule mise en page par tour au lieu d'une par essai */
+ const starts=[0];for(let k=1;k<m[0][0];k++)if(t[k-1]===" "&&t[k]!==" ")starts.push(k);
+ if(starts.length>1){FITQ.push({sm,paint,starts});if(FITQ.length===1)requestAnimationFrame(()=>requestAnimationFrame(fitAll))}return b};
+const vis=sm=>{const mk=sm.querySelector("mark");return !mk||mk.getBoundingClientRect().bottom<=sm.getBoundingClientRect().bottom+1};
+function fitAll(){let jobs=FITQ.splice(0).filter(j=>j.sm.isConnected&&!vis(j.sm));jobs.forEach(j=>{j.lo=1;j.hi=j.starts.length-1});
+ while(jobs.length){jobs.forEach(j=>{j.md=(j.lo+j.hi)>>1;j.paint(j.starts[j.md])});jobs.forEach(j=>{if(vis(j.sm))j.hi=j.md;else j.lo=j.md+1});
+  jobs=jobs.filter(j=>{if(j.lo<j.hi)return true;if(j.md!==j.lo)j.paint(j.starts[j.lo]);return false})}}
 const draw=(more,keep)=>{lim=more?lim+20:keep?lim:20;const f=fold(q.value.trim()),r=all().filter(v=>(th==="Tous"||v.th===th)&&kidsOK(v)&&hit(v,f));
  cnt.textContent=f||th!=="Tous"?r.length+(r.length!==1?T(" versets trouvés"):T(" verset trouvé")):all().length+T(" versets · Louis Segond 1910");/* référence exacte tapée (« Jean 3:1 ») : bouton de lecture, sauf si ce verset est déjà dans la liste (« Jean 3:1 » trouve aussi Jean 3:16) */
  let rp=refPos(f);if(rp&&r.some(v=>{const q=posOf(v);return q&&q.bi===rp.bi&&q.c===rp.c&&q.a<=rp.n&&rp.n<=q.b}))rp=null;

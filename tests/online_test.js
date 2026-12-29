@@ -89,7 +89,7 @@ const errs=[],fail=m=>{errs.push(m);console.log('ÉCHEC',m)},ok=(c,m)=>c?console
  await A.evaluate(()=>friendsHome());await wait(A,'Ben');await A.click('button[aria-label^="Duel en direct avec Ben"]');await wait(A,'Invitation envoyée',8000);
  await B.evaluate(()=>home());await B.waitForSelector('.livepop',{timeout:12000});await A.click('button:has-text("Annuler")');
  ok(await B.waitForSelector('.livepop',{state:'detached',timeout:12000}).then(()=>true,()=>false),'annulation : la fenêtre de B se ferme');
- const left=await B.evaluate(async()=>(await oQuery('live')).length);ok(left===0,'invitations marquées lues : '+left);
+ let left=1;for(let k=0;k<10&&left;k++){left=await B.evaluate(async()=>(await oQuery('live')).length);if(left)await B.waitForTimeout(500)}ok(left===0,'invitations marquées lues : '+left);
  // A retire Ben de ses amis (double appui) : le lien disparaît des deux côtés
  await A.evaluate(()=>friendsHome());await wait(A,'Ben');const rm='button[aria-label="Retirer Ben de mes amis"]';await A.click(rm);const toastHas=(pg,t)=>pg.waitForFunction(t=>[...document.querySelectorAll('.toast')].some(x=>x.innerText.includes(t)),t,{timeout:6000}).then(()=>true,()=>false);
  ok(await toastHas(A,'Touche encore'),'retrait : confirmation demandée');await A.click(rm);
