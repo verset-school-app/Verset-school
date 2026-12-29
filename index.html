@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-+OKRC6FZ/m/OjUvVylPDIsw0k2cLhWxwzVPDoY0pPcM=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-G4wpwghyjpbWHrOYTDUVmvJRq3hIBs98xXYGEINTum8=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -594,6 +594,13 @@ main h1[tabindex="-1"]:focus,main h2[tabindex="-1"]:focus{outline:none;box-shado
 .hero>*{min-width:0;overflow-wrap:anywhere}
 .upd{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:46;display:flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;border-radius:16px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 8px 24px rgba(0,0,0,.25)}.upd b{min-width:0;overflow-wrap:anywhere}.upd .btn{flex:none;margin:0}.upd .x{color:var(--bg);flex:none}
 .pwbox{position:relative}.pwbox input{width:100%;padding-right:52px}.pwbox .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:12px;cursor:pointer}.pwbox .pweye[aria-pressed=true]{color:var(--fg)}.pwbox .pweye[aria-pressed=true]::after{content:'';position:absolute;width:24px;height:2px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
+.grow>.lbadge{display:block;width:max-content;max-width:100%;margin-top:4px;white-space:normal;line-height:1.25}
+/* Grand texte sur petit écran : les 3 tuiles de niveau passent à 2 + 1 au lieu de couper les mots ; prix et étiquettes des lignes de liste sans coupure */
+.grid3{display:flex;flex-wrap:wrap}.grid3>*{flex:1 1 5.6rem;min-width:0}.grid3 .tile{padding:14px 10px}
+.tile b{font-size:min(1.08rem,5.4vw)}.grid2 .tile b,.grid3 .tile b{font-size:min(1.08rem,5.4vw)}
+.item>.chip{flex:0 1 auto;white-space:normal;text-align:center;max-width:48%;line-height:1.2}
+.item .grow>b.nowrap{white-space:nowrap}
+.grid3.stats{display:grid}.grid3.stats .tile{padding:16px 8px}
 </style>
 </head>
 <body>
@@ -2908,7 +2915,7 @@ function plusScreen(){track("plus-vu","Plus : écran vu");const from=tab,back=()
   h("h2",{},T("Inclus dans Plus")),
   h("div",{class:"stack"},PLUS_IN.map(([i,t,d])=>h("div",{class:"item",style:"cursor:default"},h("span",{class:"sq",style:"background:"+C.grape},ic(i)),h("span",{class:"grow"},h("b",{},t),h("small",{},d))))),
   h("h2",{},T("Prix prévus")),h("p",{class:"muted small"},T("Touche la formule que tu choisirais. Rien ne sera payé.")),h("p",{class:"muted small"},T("7 jours d'essai gratuit sur les abonnements. Des prix adaptés sont prévus pour l'Afrique francophone.")),
-  h("div",{class:"stack"},PLUS_PRICES.map(([id,pr,per,tag])=>h("button",{type:"button",class:"item","aria-pressed":String(choice===id),style:choice===id?"border-color:"+C.sun+";box-shadow:0 0 0 2px "+C.sun:"",onclick:()=>{S.plusPick=id;save();track("plus-choix-"+id,"Plus : formule "+id);toast(T("Merci, c'est noté !"));plusScreen()}},h("span",{class:"grow"},h("b",{style:"font-size:1.15rem"},pr),h("small",{},per)),tag?h("span",{class:"chip",style:"color:var(--sun-t)"},tag):null,choice===id?ic("check"):null))),
+  h("div",{class:"stack"},PLUS_PRICES.map(([id,pr,per,tag])=>h("button",{type:"button",class:"item","aria-pressed":String(choice===id),style:choice===id?"border-color:"+C.sun+";box-shadow:0 0 0 2px "+C.sun:"",onclick:()=>{S.plusPick=id;save();track("plus-choix-"+id,"Plus : formule "+id);toast(T("Merci, c'est noté !"));plusScreen()}},h("span",{class:"grow"},h("b",{class:"nowrap",style:"font-size:1.15rem"},pr),h("small",{},per)),tag?h("span",{class:"chip",style:"color:var(--sun-t)"},tag):null,choice===id?ic("check"):null))),
   h("details",{class:"card more"},h("summary",{},h("b",{},T("La formule Famille, la formule Église : qui a accès à quoi ?"))),
    h("p",{style:"margin-top:10px"},h("b",{},T("Famille")),T(". Un parent paie pour tout le foyer, jusqu'à 5 personnes. Chacun a Plus sur son propre téléphone, et Verset School Junior pour les enfants dès sa sortie.")),
    h("p",{},h("b",{},T("Église")),T(". Le pasteur ou un responsable paie une fois par an pour toute l'église :")),
@@ -2934,7 +2941,7 @@ function listenHome(){const th=listenThemes();
   h("p",{class:"muted"},T("Choisis un thème : les versets sont lus l'un après l'autre, sur une musique de louange douce. En voiture, en marchant ou avant de dormir.")),
   LISTEN_OPEN?h("p",{class:"muted small"},T("Pendant le test, tous les thèmes sont offerts. Ensuite, un thème restera gratuit et les autres feront partie de Verset School Plus.")):null,
   h("div",{class:"stack"},th.map(([t,vs],k)=>{const free=k===0||t==="Mes versets",open=free||LISTEN_OPEN;
-   const b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+(THEMES[t]||C.sky)},ic(open?"play":"star")),h("span",{class:"grow"},h("b",{},TL(t)),h("small",{},vs.length+(PLN(vs.length)?T(" versets"):T(" verset")))),h("span",{class:"lbadge"+(free?" free":"")},free?T("Gratuit"):(LISTEN_OPEN?T("Plus · offert"):T("Plus"))));
+   const b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+(THEMES[t]||C.sky)},ic(open?"play":"star")),h("span",{class:"grow"},h("b",{},TL(t)),h("small",{},vs.length+(PLN(vs.length)?T(" versets"):T(" verset"))),h("span",{class:"lbadge"+(free?" free":"")},free?T("Gratuit"):(LISTEN_OPEN?T("Plus · offert"):T("Plus")))));
    b.onclick=()=>{sfx.tap();if(open)listenPlay(t,vs);else plusScreen()};return b}))])}
 function listenPlay(t,vs,start=0){const c=THEMES[t]||C.sky;
  const P={i:start,on:false,tok:0,tm:0,fin:false,wl:null,a:new Audio()};try{P.a.preservesPitch=true}catch(e){}

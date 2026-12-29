@@ -1258,7 +1258,7 @@ function plusScreen(){track("plus-vu","Plus : écran vu");const from=tab,back=()
   h("h2",{},"Inclus dans Plus"),
   h("div",{class:"stack"},PLUS_IN.map(([i,t,d])=>h("div",{class:"item",style:"cursor:default"},h("span",{class:"sq",style:"background:"+C.grape},ic(i)),h("span",{class:"grow"},h("b",{},t),h("small",{},d))))),
   h("h2",{},"Prix prévus"),h("p",{class:"muted small"},"Touche la formule que tu choisirais. Rien ne sera payé."),h("p",{class:"muted small"},"7 jours d'essai gratuit sur les abonnements. Des prix adaptés sont prévus pour l'Afrique francophone."),
-  h("div",{class:"stack"},PLUS_PRICES.map(([id,pr,per,tag])=>h("button",{type:"button",class:"item","aria-pressed":String(choice===id),style:choice===id?"border-color:"+C.sun+";box-shadow:0 0 0 2px "+C.sun:"",onclick:()=>{S.plusPick=id;save();track("plus-choix-"+id,"Plus : formule "+id);toast("Merci, c'est noté !");plusScreen()}},h("span",{class:"grow"},h("b",{style:"font-size:1.15rem"},pr),h("small",{},per)),tag?h("span",{class:"chip",style:"color:var(--sun-t)"},tag):null,choice===id?ic("check"):null))),
+  h("div",{class:"stack"},PLUS_PRICES.map(([id,pr,per,tag])=>h("button",{type:"button",class:"item","aria-pressed":String(choice===id),style:choice===id?"border-color:"+C.sun+";box-shadow:0 0 0 2px "+C.sun:"",onclick:()=>{S.plusPick=id;save();track("plus-choix-"+id,"Plus : formule "+id);toast("Merci, c'est noté !");plusScreen()}},h("span",{class:"grow"},h("b",{class:"nowrap",style:"font-size:1.15rem"},pr),h("small",{},per)),tag?h("span",{class:"chip",style:"color:var(--sun-t)"},tag):null,choice===id?ic("check"):null))),
   h("details",{class:"card more"},h("summary",{},h("b",{},"La formule Famille, la formule Église : qui a accès à quoi ?")),
    h("p",{style:"margin-top:10px"},h("b",{},"Famille"),". Un parent paie pour tout le foyer, jusqu'à 5 personnes. Chacun a Plus sur son propre téléphone, et Verset School Junior pour les enfants dès sa sortie."),
    h("p",{},h("b",{},"Église"),". Le pasteur ou un responsable paie une fois par an pour toute l'église :"),
@@ -1284,7 +1284,7 @@ function listenHome(){const th=listenThemes();
   h("p",{class:"muted"},"Choisis un thème : les versets sont lus l'un après l'autre, sur une musique de louange douce. En voiture, en marchant ou avant de dormir."),
   LISTEN_OPEN?h("p",{class:"muted small"},"Pendant le test, tous les thèmes sont offerts. Ensuite, un thème restera gratuit et les autres feront partie de Verset School Plus."):null,
   h("div",{class:"stack"},th.map(([t,vs],k)=>{const free=k===0||t==="Mes versets",open=free||LISTEN_OPEN;
-   const b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+(THEMES[t]||C.sky)},ic(open?"play":"star")),h("span",{class:"grow"},h("b",{},TL(t)),h("small",{},vs.length+(PLN(vs.length)?" versets":" verset"))),h("span",{class:"lbadge"+(free?" free":"")},free?"Gratuit":(LISTEN_OPEN?"Plus · offert":"Plus")));
+   const b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+(THEMES[t]||C.sky)},ic(open?"play":"star")),h("span",{class:"grow"},h("b",{},TL(t)),h("small",{},vs.length+(PLN(vs.length)?" versets":" verset")),h("span",{class:"lbadge"+(free?" free":"")},free?"Gratuit":(LISTEN_OPEN?"Plus · offert":"Plus"))));
    b.onclick=()=>{sfx.tap();if(open)listenPlay(t,vs);else plusScreen()};return b}))])}
 function listenPlay(t,vs,start=0){const c=THEMES[t]||C.sky;
  const P={i:start,on:false,tok:0,tm:0,fin:false,wl:null,a:new Audio()};try{P.a.preservesPitch=true}catch(e){}
