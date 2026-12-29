@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-FbsO0tqU9Wbcf+CPM/8IiZGv/gVW5/l41xpkon742oU=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-eYknMptMkcXX543UtNMfc0VfUyxW4JVcHnwZnbnLQ+A=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1992,9 +1992,14 @@ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
 /* Voix : la voix enregistrée (Étienne) pour les 301 versets, la voix du téléphone en secours et pour « Mes versets ». */
 const vslug=r=>r.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 let TTSU=null;
-function ttsSay(v,rate,end){if(!("speechSynthesis" in window)){toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."));return}const u=new SpeechSynthesisUtterance(v.txt+". "+TB(v.ref).replace(":",{fr:", verset ",en:", verse ",es:", versículo "}[LANG]));u.lang={fr:"fr-FR",en:"en-US",es:"es-ES"}[LANG];u.rate=rate;TTSU=u;if(end)u.onend=()=>end();u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."))};speechSynthesis.speak(u)}
+/* fail : appelé si aucune voix ne peut lire (pas de voix de secours, ou erreur) ; par défaut end, pour que le bouton
+   repasse de « Arrêter » à « Écouter » au lieu de rester bloqué */
+function ttsSay(v,rate,end,fail=end){if(!("speechSynthesis" in window)){toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."));if(fail)fail();return}const u=new SpeechSynthesisUtterance(v.txt+". "+TB(v.ref).replace(":",{fr:", verset ",en:", verse ",es:", versículo "}[LANG]));u.lang={fr:"fr-FR",en:"en-US",es:"es-ES"}[LANG];u.rate=rate;TTSU=u;if(end)u.onend=()=>end();u.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted"){toast(T("Audio indisponible : ouvre l'appli dans Chrome ou Safari."));if(fail)fail()}};speechSynthesis.speak(u)}
 function voiced(v){return LANG==="fr"&&VERSES.some(x=>x.ref===v.ref&&x.txt===v.txt)}
-function sayVerse(v,rate=1,end){stopSpeech();if(!voiced(v)){ttsSay(v,rate,end);return}const a=new Audio("audio/"+vslug(v.ref)+".mp3");VA=a;a.playbackRate=rate;try{a.preservesPitch=true}catch(e){}const back=()=>{if(VA===a){VA=null;ttsSay(v,rate,end)}};a.onerror=back;a.onended=()=>{if(VA===a){VA=null;if(end)end()}};const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=="AbortError")back()})}
+/* fichier audio qui ne démarre pas (réseau très lent, sans erreur) : au bout de 7 s, la voix du téléphone prend le relais
+   au lieu de laisser un bouton « Arrêter » muet */
+const AUD_WAIT=7000;function audGuard(a,cur,fall){let ok=false;const on=()=>{ok=true;a.removeEventListener("playing",on)};a.addEventListener("playing",on);setTimeout(()=>{a.removeEventListener("playing",on);if(ok||!cur())return;try{a.onended=a.onerror=null;a.pause()}catch(e){}fall()},AUD_WAIT)}
+function sayVerse(v,rate=1,end){stopSpeech();if(!voiced(v)){ttsSay(v,rate,end);return}const a=new Audio("audio/"+vslug(v.ref)+".mp3");VA=a;a.playbackRate=rate;try{a.preservesPitch=true}catch(e){}const back=()=>{if(VA===a){VA=null;ttsSay(v,rate,end)}};a.onerror=back;a.onended=()=>{if(VA===a){VA=null;if(end)end()}};audGuard(a,()=>VA===a,back);const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=="AbortError")back()})}
 /* Écouter / Lentement : le même bouton arrête la lecture ; un seul bouton « en lecture » à la fois */
 function listen(v,rate=1){const l1=h("span",{},rate<1?T("Lentement"):T("Écouter")),l2=h("span",{hidden:""},T("Arrêter"));let b;
  const off=()=>{if(!b)return;b.setAttribute("aria-pressed","false");l1.hidden=false;l2.hidden=true;b.firstChild&&b.firstChild.replaceWith(ic("sound"))};
@@ -3027,9 +3032,9 @@ function listenPlay(t,vs,start=0){const c=THEMES[t]||C.sky;
   [["previoustrack",()=>jump(-1)],["nexttrack",()=>jump(1)],["pause",()=>{if(P.on)play()}],["play",()=>{if(!P.on)play()}]].forEach(([a,f])=>navigator.mediaSession.setActionHandler(a,f))}catch(e){}};
  const show=()=>{const v=vs[P.i];cnt.textContent=TL(t)+T(" · ")+(P.i+1)+"/"+vs.length;txt.textContent=v.txt;ref.textContent=v.ref+(v.ex?T(" (extrait)"):"");
   playB.replaceChildren(ic(P.on?"pause":"play"));playB.setAttribute("aria-label",P.on?T("Pause"):T("Lecture"));prevB.disabled=P.i===0;nextB.disabled=P.i>=vs.length-1;ms()};
- const say=(v,cb)=>{const k=++P.tok,end=()=>{if(k===P.tok&&alive()&&P.on)cb()};
-  if(voiced(v)){const a=P.a;a.onended=end;a.onerror=()=>{a.onerror=null;if(k===P.tok)ttsSay(v,1,end)};a.src="audio/"+vslug(v.ref)+".mp3";VA=a;const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name!=="AbortError"&&k===P.tok)ttsSay(v,1,end)})}
-  else ttsSay(v,1,end)};
+ const say=(v,cb)=>{const k=++P.tok,end=()=>{if(k===P.tok&&alive()&&P.on)cb()},fail=()=>{if(k===P.tok&&alive()&&P.on){P.on=false;halt();show();relWake();padStop(1)}};
+  if(voiced(v)){const a=P.a;let fb=false;/* une seule voix de secours par verset : l'erreur du fichier et le refus de play() arrivent souvent tous les deux */const back=()=>{if(fb||k!==P.tok)return;fb=true;ttsSay(v,1,end,fail)};a.onended=end;a.onerror=()=>{a.onerror=null;back()};a.src="audio/"+vslug(v.ref)+".mp3";VA=a;audGuard(a,()=>k===P.tok&&P.on&&!fb,back);const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name!=="AbortError")back()})}
+  else ttsSay(v,1,end,fail)};
  const step=()=>{if(!alive()||!P.on)return;const v=vs[P.i];show();let again=!!S.lrep;
   const once=()=>{duck(true);say(v,()=>{duck(false);if(again){again=false;P.tm=setTimeout(()=>{if(alive()&&P.on)once()},1500);return}
    P.tm=setTimeout(()=>{if(!alive()||!P.on)return;if(P.i<vs.length-1){P.i++;step()}else{P.on=false;P.fin=true;show();relWake();padStop(4);toast(T("Fin du thème. Que la Parole demeure en toi !"),2600)}},2500)})};once()};
