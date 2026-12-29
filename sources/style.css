@@ -99,7 +99,10 @@ button:disabled{cursor:default}
 /* lignes de liste */
 .item{min-width:0;display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line);text-align:left;width:100%;transition:transform .08s,box-shadow .08s}
 .item:active{transform:translateY(3px);box-shadow:none}
-.item small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;color:var(--muted);font-weight:600;font-size:.85rem;overflow:hidden;overflow-wrap:break-word}
+.item small{display:block;color:var(--muted);font-weight:600;font-size:.85rem;overflow-wrap:break-word}
+/* seuls les extraits (texte du verset, note, liste de références) sont coupés à 2 lignes : le texte complet est à un appui ;
+   les descriptions restent entières, même avec un texte agrandi ou plus espacé (réglages d'accessibilité) */
+.item small.ex{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .sq{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
 .dots{display:flex;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sun)}
 
