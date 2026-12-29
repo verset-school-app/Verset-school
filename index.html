@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-eYknMptMkcXX543UtNMfc0VfUyxW4JVcHnwZnbnLQ+A=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzxhtRgGf0K6CSZkSMlvCa60uN0gNIikG1BC55PwFQE=' 'sha256-4vr6kSzS00RRLDjrOk8c3wqm6G7KZ6DBgRxLNKCSIPs=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2903,7 +2903,7 @@ function padStart(){if(PAD.on||S.music===false)return;if(!HAS_LOUANGE){padSynth(
  /* volume par Web Audio (seul réglage accepté par l'iPhone), sinon par a.volume */
  let g=null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const src=AC.createMediaElementSource(a);g=AC.createGain();g.gain.value=0;src.connect(g).connect(AC.destination)}catch(e){g=null}
  PAD.gain=g;const setV=v=>{if(g)g.gain.value=v;else a.volume=v},getV=()=>g?g.gain.value:a.volume;setV(0);PAD.setV=setV;PAD.getV=getV;
- const fail=()=>{if(PAD.el!==a)return;PAD.el=null;clearInterval(PAD.fade);PAD.on=false;padSynth()};a.onerror=fail;
+ const fail=()=>{if(PAD.el!==a)return;PAD.el=null;clearInterval(PAD.fade);PAD.on=false;padSynth()};a.onerror=fail;audGuard(a,()=>PAD.el===a,fail);
  const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=="AbortError")fail()});
  clearInterval(PAD.fade);PAD.fade=setInterval(()=>{if(PAD.el!==a){clearInterval(PAD.fade);return}setV(Math.min(.55,getV()+.03));if(getV()>=.55)clearInterval(PAD.fade)},200)}
 function padSynth(){if(PAD.on||S.music===false)return;PAD.mode="synth";try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();

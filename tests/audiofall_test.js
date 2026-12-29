@@ -3,7 +3,8 @@
 //    sur l'écran du verset et en mode écoute ;
 // 2) pas de voix de secours sur le téléphone : message, et le bouton repasse de « Arrêter » à « Écouter » ;
 // 3) mode écoute sans fichier ni voix : la lecture se met en pause au lieu d'enchaîner tous les versets ;
-// 4) mode écoute sans fichier : chaque verset lu une seule fois par la voix de secours, puis le suivant
+// 4) mode écoute sans fichier : chaque verset lu une seule fois par la voix de secours, puis le suivant ;
+// 5) musique de prière qui ne charge jamais : la nappe jouée par l'appli prend le relais au bout de 7 s
 const {chromium}=require('playwright');const URL=process.env.VS_URL||'http://127.0.0.1:8766/index.html';
 (async()=>{const b=await chromium.launch(),E=[];
 const mk=async(mode,speech)=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.on('pageerror',e=>E.push(mode+' '+e.message));
@@ -36,4 +37,12 @@ const mk=async(mode,speech)=>{const c=await b.newContext({viewport:{width:390,he
 {const {c,p}=await mk('404','ok');await p.evaluate(()=>{listenPlay('Amour',all().filter(v=>v.th==='Amour').slice(0,4))});await p.waitForTimeout(400);
  await p.evaluate(()=>document.querySelector('.lsplay').click());await p.waitForTimeout(9000);
  const sp=await p.evaluate(()=>window.__sp);if(sp.length<2)E.push('mode écoute voix de secours : ne passe pas au verset suivant ('+sp.length+')');if(new Set(sp).size!==sp.length)E.push('mode écoute : un verset lu deux fois de suite');await c.close()}
+// 5. musique de prière : fichier qui ne charge jamais → la nappe jouée par l'appli prend le relais au bout de 7 s
+{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.on('pageerror',e=>E.push('musique '+e.message));
+ await p.addInitScript(()=>{localStorage.setItem('verset-school',JSON.stringify({seen:true,name:'Ben',goal:3,log:[]}))});
+ await p.route(/louange\.mp3/,r=>{});await p.route(/goatcounter|gc\.zgo|peerjs|firebase|googleapis/,r=>r.abort());
+ await p.goto(URL);await p.waitForTimeout(1100);await p.evaluate(()=>{document.querySelectorAll('.splash,.bdgpop').forEach(e=>e.remove());padStart()});
+ const m1=await p.evaluate(()=>PAD.mode);await p.waitForTimeout(8000);const m2=await p.evaluate(()=>({mode:PAD.mode,on:PAD.on}));
+ if(m1!=='file')E.push('musique : pas de fichier essayé ('+m1+')');if(m2.mode!=='synth'||!m2.on)E.push('musique réseau lent : pas de relais '+JSON.stringify(m2));
+ await p.evaluate(()=>padStop(0));await c.close()}
 console.log('ERRORS',JSON.stringify(E));await b.close()})()

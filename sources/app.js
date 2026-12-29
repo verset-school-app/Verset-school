@@ -1235,7 +1235,7 @@ function padStart(){if(PAD.on||S.music===false)return;if(!HAS_LOUANGE){padSynth(
  /* volume par Web Audio (seul réglage accepté par l'iPhone), sinon par a.volume */
  let g=null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const src=AC.createMediaElementSource(a);g=AC.createGain();g.gain.value=0;src.connect(g).connect(AC.destination)}catch(e){g=null}
  PAD.gain=g;const setV=v=>{if(g)g.gain.value=v;else a.volume=v},getV=()=>g?g.gain.value:a.volume;setV(0);PAD.setV=setV;PAD.getV=getV;
- const fail=()=>{if(PAD.el!==a)return;PAD.el=null;clearInterval(PAD.fade);PAD.on=false;padSynth()};a.onerror=fail;
+ const fail=()=>{if(PAD.el!==a)return;PAD.el=null;clearInterval(PAD.fade);PAD.on=false;padSynth()};a.onerror=fail;audGuard(a,()=>PAD.el===a,fail);
  const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=="AbortError")fail()});
  clearInterval(PAD.fade);PAD.fade=setInterval(()=>{if(PAD.el!==a){clearInterval(PAD.fade);return}setV(Math.min(.55,getV()+.03));if(getV()>=.55)clearInterval(PAD.fade)},200)}
 function padSynth(){if(PAD.on||S.music===false)return;PAD.mode="synth";try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
