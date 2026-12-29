@@ -27,7 +27,7 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
  S.journal=S.journal.filter(x=>x&&typeof x==="object"&&typeof x.t==="string"&&x.t.trim()).map((x,i)=>Object.assign(x,{id:typeof x.id==="string"?x.id:"j"+i+"_"+Date.now(),n:+x.n>0?Math.floor(+x.n):0,d:+x.d||Date.now()}));
  S.pdays=S.pdays.filter(x=>typeof x==="string");if(S.mysth!=null&&!Array.isArray(S.mysth))S.mysth=[];if(S.rec!=null&&(typeof S.rec!=="object"||Array.isArray(S.rec)))S.rec={};
- if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null;
+ if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null;if(S.declp!=null&&(typeof S.declp!=="object"||!Array.isArray(S.declp.r)))S.declp=null;
  if(S.name!=null)S.name=typeof S.name==="string"?S.name.slice(0,40):"";if(S.fsent!=null&&(typeof S.fsent!=="object"||Array.isArray(S.fsent)))S.fsent={};
  /* groupe WhatsApp abîmé : sans code, on le retire ; sans « moi » (prénom dans le groupe), on reprend le prénom, sinon « undefined » s'affichait et partait dans le message du groupe */
  if(S.group!=null){const g=S.group;if(!g||typeof g!=="object"||Array.isArray(g)||typeof g.code!=="string"||!g.code)S.group=null;else{if(typeof g.name!=="string"||!g.name.trim())g.name="Groupe "+g.code;if(typeof g.me!=="string"||!g.me.trim())g.me=(S.name||"").trim()||"Moi";g.me=g.me.slice(0,40);g.name=g.name.slice(0,60)}}}
@@ -1225,7 +1225,7 @@ render("discover",[h("div",{class:"top"},h("button",{type:"button",class:"btn gh
  g.note?h("section",{class:"card"},h("p",{class:"kicker"},"À savoir"),h("p",{class:"muted"},g.note)):null,
  h("section",{class:"card",style:"--c:"+c},h("p",{class:"kicker",style:"color:"+c},"Mettre en pratique"),h("ol",{class:"todo"},g.do.map(x=>h("li",{},x)))),
  g.id==="pratique"?B([ic("play"),"Lancer mon temps de prière"],()=>prayTime(),"block",c):null,
- read?h("span",{class:"chip",style:"color:var(--ok);justify-self:center"},ic("check"),"Chapitre lu"):B("J'ai lu ce chapitre · +10",e=>{S.pg=S.pg||{};S.pg[g.id]=1;reward(10);good(e.currentTarget);later(()=>k<GUIDE.length-1?chapter(k+1):prayerGuide(),900)},"block",c),
+ read?h("span",{class:"chip",style:"color:var(--ok);justify-self:center"},ic("check"),"Chapitre lu"):B("J'ai lu ce chapitre · +10",e=>{S.pg=S.pg||{};if(S.pg[g.id])return;S.pg[g.id]=1;reward(10);good(e.currentTarget);later(()=>k<GUIDE.length-1?chapter(k+1):prayerGuide(),900)},"block",c),
  k<GUIDE.length-1?B("Chapitre suivant : "+GUIDE[k+1].t,()=>chapter(k+1),"ghost block"):B("Retour au guide",prayerGuide,"ghost block")])}
 /* ---------- Instrumental de prière : nappe douce de louange, jouée par l'appli (aucun fichier, marche hors connexion) ----------
    Accords Ré – La/Do# – Si m – Sol, longues tenues, réverbération, quelques notes de piano légères. */
@@ -1271,7 +1271,7 @@ every(()=>{if(left<=0)return;const n=Math.max(0,Math.ceil((end-Date.now())/1000)
 const fmt=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 function declarations(){render("discover",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:prayerGuide},ic("back")),h("h1",{},"Déclarations bibliques")),
  h("p",{class:"muted"},"Proclame ces versets à voix haute. Déclarer la Parole, c'est accorder tes paroles et ta foi avec ce que Dieu a déjà dit."),
- DECL.map(r=>{const v=all().find(x=>x.id===r);const c=colorOf(v);return h("section",{class:"hero",style:"--c:"+c},h("p",{class:"verse"},"« "+v.txt+" »"),h("p",{style:"font-weight:900"},v.ref+(v.ex?" (extrait)":"")),h("div",{class:"row"},listen(v),B("Je le proclame",e=>{good(e.currentTarget);reward(1)},"white sm")))}),
+ DECL.map(r=>{const v=all().find(x=>x.id===r);const c=colorOf(v);return h("section",{class:"hero",style:"--c:"+c},h("p",{class:"verse"},"« "+v.txt+" »"),h("p",{style:"font-weight:900"},v.ref+(v.ex?" (extrait)":"")),h("div",{class:"row"},listen(v),B("Je le proclame",e=>{good(e.currentTarget);/* on peut proclamer autant qu'on veut ; le point ne compte qu'une fois par verset et par jour (classements) */const dc=S.declp&&S.declp.d===day()?S.declp:{d:day(),r:[]};if(!dc.r.includes(v.ref)){dc.r.push(v.ref);S.declp=dc;reward(1)}},"white sm")))}),
  B("Retour au guide",prayerGuide,"ghost block")])}
 function pbTop(back,label){return h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:back},ic("back")),h("p",{class:"kicker grow"},label))}
 function pbHome(){SESSION=false;const done=S.pbd||{},tot=PB.reduce((n,t)=>n+t.v.length,0),nd=PB.reduce((n,t)=>n+t.v.filter(v=>done[v.r]).length,0);
@@ -1287,13 +1287,13 @@ render("discover",[pbTop(pbHome,"À lire en premier"),
  h("section",{class:"hero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),h("h1",{},PB_RULE.t),h("p",{},PB_RULE.intro)),
  PB_RULE.pts.map(([t,x,ref])=>h("section",{class:"card"},h("h2",{style:"color:"+c},t),h("p",{},x),pq(ref,c))),
  h("section",{class:"card pbnote"},h("p",{class:"kicker"},"L'essentiel"),h("p",{},PB_RULE.note),pq("Marc 9:24",c)),
- done?h("span",{class:"chip",style:"color:var(--ok);justify-self:center"},ic("check"),"Lu"):B("J'ai compris · +5",e=>{S.pbd=S.pbd||{};S.pbd._rule=1;reward(5);good(e.currentTarget);later(pbHome,900)},"block",c),
+ done?h("span",{class:"chip",style:"color:var(--ok);justify-self:center"},ic("check"),"Lu"):B("J'ai compris · +5",e=>{S.pbd=S.pbd||{};if(S.pbd._rule)return;S.pbd._rule=1;reward(5);good(e.currentTarget);later(pbHome,900)},"block",c),
  B("Voir les thèmes",pbHome,"ghost block")])}
 function pbTheme(k){const t=PB[k],c=t.c,done=S.pbd||{};
 render("discover",[pbTop(pbHome,"Thème "+(k+1)+" sur "+PB.length),
  h("section",{class:"hero",style:"--c:"+c},h("div",{class:"deco",html:dove("slow")}),h("h1",{},t.t),h("p",{},t.intro)),
  t.id==="promesse"||t.id==="combat"?h("button",{type:"button",class:"item pbrule",onclick:pbRule},h("span",{class:"sq",style:"background:var(--bad)"},ic("scale")),h("span",{class:"grow"},h("b",{},"Pas une formule magique"),h("small",{},"Relis les conditions avant de t'appuyer sur ces versets")),ic("back","rot")):null,
- t.v.map(v=>{const mark=done[v.r]?h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié"):B([ic("drop"),"J'ai prié avec"],e=>{S.pbd=S.pbd||{};S.pbd[v.r]=1;markPray();reward(2);good(e.currentTarget);const el=e.currentTarget;later(()=>el.replaceWith(h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié")),500)},"sm",c);
+ t.v.map(v=>{const mark=done[v.r]?h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié"):B([ic("drop"),"J'ai prié avec"],e=>{S.pbd=S.pbd||{};if(S.pbd[v.r])return;S.pbd[v.r]=1;markPray();reward(2);good(e.currentTarget);const el=e.currentTarget;later(()=>el.replaceWith(h("span",{class:"chip",style:"color:var(--ok)"},ic("check"),"Prié")),500)},"sm",c);
   return h("section",{class:"card pbv"},pq(v.r,c),h("p",{},h("b",{style:"color:"+c},"Pour prier : "),v.h),v.k?h("div",{class:"pbk"},h("b",{},"À garder en tête : "),v.k):null,h("div",{class:"pbp",style:"--c:"+c},h("p",{class:"kicker",style:"color:"+c},"Je peux dire"),h("p",{class:"pbpt"},"« "+v.p+" »")),h("div",{class:"row"},listen({txt:PBV[v.r],ref:v.r}),mark))}),
  k<PB.length-1?B("Thème suivant : "+PB[k+1].t,()=>pbTheme(k+1),"block",PB[k+1].c):null,
  B("Tous les thèmes",pbHome,"ghost block")])}
