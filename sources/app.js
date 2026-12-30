@@ -807,7 +807,7 @@ function anagramGame(){SESSION=false;played("anagramme");
  const tEl=h("b",{},String(LEFT)),sEl=h("b",{},"0"),barBox=h("div",{}),area=h("div",{class:"stack"}),foundEl=h("div",{class:"row",style:"flex-wrap:wrap;gap:8px"});
  const scrEl=h("div",{class:"anag-l","aria-label":"Lettres mélangées"}),fb=h("p",{class:"muted small","aria-live":"polite"});
  const inp=h("input",{id:"anin",type:"text",maxlength:"40",autocorrect:"off",spellcheck:"false",enterkeyhint:"done",placeholder:"Ta réponse",autocomplete:"off",autocapitalize:"characters","aria-label":"Ta réponse"});
- const paint=()=>barBox.replaceChildren(bar(Math.max(0,left),LEFT,C.sun));
+ const paint=()=>barBox.replaceChildren(bar(Math.max(0,left),LEFT,C.sun,"Temps restant (secondes)"));
  const tickTxt=()=>{tEl.textContent=String(Math.max(0,left));paint()};
  const next=()=>{if(!queue.length)queue=shuffle(ANAG);cur=queue.pop();scrEl.replaceChildren(...[...scramble(cur[0])].map(ch=>h("span",{class:"anag-c"},ch)));inp.value=""};
  const end=()=>{if(over)return;over=true;running=false;clearInterval(timer);const bk=RK("anBest"),best=Math.max(S[bk]||0,score);S[bk]=best;save();
@@ -914,11 +914,11 @@ function etoilesGame(){SESSION=false;played("etoiles");
   if(!board.isConnected){clearInterval(timer);document.removeEventListener("visibilitychange",vis);document.removeEventListener("keydown",key);return}
   if(over||document.hidden)return;
   ms+=50;
-  if(ms%1000===0){left--;tEl.textContent=String(Math.max(0,left));barBox.replaceChildren(bar(Math.max(0,left),E45,C.sun));if(left<=0){end();return}}
+  if(ms%1000===0){left--;tEl.textContent=String(Math.max(0,left));barBox.replaceChildren(bar(Math.max(0,left),E45,C.sun,"Temps restant (secondes)"));if(left<=0){end();return}}
   if(lit>=0&&ms>=litUntil){off();nextAt=ms+400}
   if(lit<0&&ms>=nextAt)light();
  };
- barBox.replaceChildren(bar(E45,E45,C.sun));
+ barBox.replaceChildren(bar(E45,E45,C.sun,"Temps restant (secondes)"));
  render("games",[headB("Étoiles de Bethléem",C.grape,games),h("p",{class:"muted"},E45===45?"Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible.":"Tape l'étoile dès qu'elle s'allume. Tu as 70 secondes pour en attraper le plus possible."),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},"Au clavier : les touches 1 à 9 correspondent aux trous, dans l'ordre de lecture."):null,h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
  timer=every(step,50);
 }
