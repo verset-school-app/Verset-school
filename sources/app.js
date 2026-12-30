@@ -25,6 +25,7 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  S.log=S.log.filter(x=>x&&typeof x==="object");S.mine=S.mine.filter(v=>v&&typeof v.ref==="string"&&typeof v.txt==="string");
  S.goal=[1,3,5].includes(+S.goal)?+S.goal:3;if(S.tm!=null&&S.tm!=="calm")S.tm="";if(S.path&&(typeof S.path!=="object"||!PATHS[S.path.k]))S.path=null;
  for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
+ for(const k of ["bestC","anBestC","etBestC"])if(S[k]!=null&&(typeof S[k]!=="number"||!isFinite(S[k])))S[k]=0;
  /* compteurs facultatifs (minutes de prière, récitations, records des jeux) : un nombre ou rien, jamais du texte (« x5 minutes ») */
  for(const k of ["ptime","recite","anBest","colBest","etBest","manBest"])if(S[k]!=null&&(typeof S[k]!=="number"||!isFinite(S[k])))S[k]=0;
  S.journal=S.journal.filter(x=>x&&typeof x==="object"&&typeof x.t==="string"&&x.t.trim()).map((x,i)=>Object.assign(x,{id:typeof x.id==="string"?x.id:"j"+i+"_"+Date.now(),n:+x.n>0?Math.floor(+x.n):0,d:+x.d||Date.now()}));
@@ -117,9 +118,11 @@ function lookCard(){const re=()=>{save();applyLook();me()};
   h("p",{class:"muted small"},"Pour lire les versets plus confortablement."),
   h("p",{style:"font-weight:800"},"Jeux chronométrés"),
   h("div",{class:"chips",role:"group","aria-label":"Jeux chronométrés"},[["","Temps normal"],["calm","Plus de temps"]].map(([k,l])=>h("button",{type:"button","aria-pressed":String((S.tm||"")===k),style:"--c:var(--grape)",onclick:()=>{S.tm=k;re()}},l))),
-  h("p",{class:"muted small"},"Plus de temps : 50 % de temps en plus au Sprint, aux Mots brouillés et aux Étoiles de Bethléem. Pour les enfants, ou pour jouer à son rythme."))}
+  h("p",{class:"muted small"},"Plus de temps : 50 % de temps en plus au Sprint, aux Mots brouillés et aux Étoiles de Bethléem, avec des records à part. Pour les enfants, ou pour jouer à son rythme."))}
 /* temps des jeux chronométrés (réglage « Plus de temps » : +50 %, arrondi à 5 s) */
 const TM=n=>S.tm==="calm"?Math.round(n*1.5/5)*5:n;
+/* avec plus de temps, les records sont gardés à part : ils restent comparables */
+const RK=k=>S.tm==="calm"?k+"C":k;
 const ic=(n,cls)=>h("span",{class:"ic "+(cls||""),"aria-hidden":"true",html:'<svg viewBox="0 0 24 24">'+((Object.hasOwn(ICON,n)&&ICON[n])||(Object.hasOwn(TI,n)&&TI[n])||ICON.book||"")+"</svg>"});
 function B(label,f,cls="",c){const b=h("button",{type:"button",class:"btn "+cls,style:c?"--c:"+c:null},label);b.onclick=e=>{ripple(b,e);sfx.tap();f&&f(e)};return b}
 const bar=(a,b,c,lbl)=>{const w=h("div",{class:"bar",role:"progressbar","aria-label":lbl||"Progression","aria-valuemin":"0","aria-valuemax":String(b),"aria-valuenow":String(a),style:c?"--c:"+c:null},h("i"));requestAnimationFrame(()=>requestAnimationFrame(()=>{w.firstChild.style.width=Math.min(100,b?a/b*100:0)+"%"}));return w};
@@ -807,7 +810,7 @@ function anagramGame(){SESSION=false;played("anagramme");
  const paint=()=>barBox.replaceChildren(bar(Math.max(0,left),LEFT,C.sun));
  const tickTxt=()=>{tEl.textContent=String(Math.max(0,left));paint()};
  const next=()=>{if(!queue.length)queue=shuffle(ANAG);cur=queue.pop();scrEl.replaceChildren(...[...scramble(cur[0])].map(ch=>h("span",{class:"anag-c"},ch)));inp.value=""};
- const end=()=>{if(over)return;over=true;running=false;clearInterval(timer);const best=Math.max(S.anBest||0,score);S.anBest=best;save();
+ const end=()=>{if(over)return;over=true;running=false;clearInterval(timer);const bk=RK("anBest"),best=Math.max(S[bk]||0,score);S[bk]=best;save();
   tickTxt();
   area.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Temps écoulé"),h("p",{class:"score",style:"color:"+C.sun},score+PW(" point",score)),h("p",{class:"muted"},found.length+PW(" mot",found.length)+PW(" trouvé",found.length)+". Meilleur score : "+best+".")),
    ...(found.length?[quote(found[found.length-1][1])]:[]),B("Rejouer",anagramGame,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"))};
@@ -905,7 +908,7 @@ function etoilesGame(){SESSION=false;played("etoiles");
  for(let i=0;i<9;i++){const c=h("button",{type:"button",class:"etc","aria-label":"Trou "+(i+1)},h("span",{class:"et","aria-hidden":"true"},"★"));c.onclick=()=>hit(i,c);cells.push(c);board.append(c)}
  const vis=()=>{if(document.hidden&&!over){off();nextAt=ms+600}};document.addEventListener("visibilitychange",vis);
  const key=e=>{if(!board.isConnected){document.removeEventListener("keydown",key);return}const n=+e.key;if(n>=1&&n<=9&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();hit(n-1,cells[n-1])}};document.addEventListener("keydown",key);
- const end=()=>{if(over)return;over=true;clearInterval(timer);document.removeEventListener("visibilitychange",vis);document.removeEventListener("keydown",key);off();const best=Math.max(S.etBest||0,score);S.etBest=best;save();
+ const end=()=>{if(over)return;over=true;clearInterval(timer);document.removeEventListener("visibilitychange",vis);document.removeEventListener("keydown",key);off();const bk=RK("etBest"),best=Math.max(S[bk]||0,score);S[bk]=best;save();
   res.replaceChildren(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Fin du temps"),h("p",{class:"score",style:"color:"+C.sun},score+PW(" étoile",score)),h("p",{class:"muted"},"Meilleur score : "+best+"."),quote("Matthieu 2:10")),B("Rejouer",etoilesGame,"block",C.grape),B("Autres défis",()=>games("mots"),"ghost block"));setTimeout(()=>res.scrollIntoView({behavior:noMo()?"auto":"smooth",block:"start"}),60)};
  const step=()=>{
   if(!board.isConnected){clearInterval(timer);document.removeEventListener("visibilitychange",vis);document.removeEventListener("keydown",key);return}
@@ -1121,7 +1124,7 @@ const answer=(nt,b)=>{if(lock||Date.now()>end)return;const ok=(BOOKS.indexOf(cur
 next();const at=B("Ancien Testament",e=>answer(false,at),"block",C.grape),nt=B("Nouveau Testament",e=>answer(true,nt),"block",C.sky);
 const key=e=>{if(!card.isConnected||Date.now()>end){document.removeEventListener("keydown",key);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="ArrowLeft"){e.preventDefault();answer(false,at)}else if(e.key==="ArrowRight"){e.preventDefault();answer(true,nt)}};document.addEventListener("keydown",key);
 render("games",[h("div",{class:"row",style:"justify-content:space-between"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Quitter",onclick:games},ic("x")),clock),h("p",{class:"muted"},"Ce livre est-il dans l'Ancien ou le Nouveau Testament ? Va vite !"),card,sc,at,nt,matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},"Au clavier : flèche gauche pour l'Ancien, flèche droite pour le Nouveau."):null],true);
-every(()=>{const left=Math.ceil((end-Date.now())/1000);clock.lastChild.textContent=Math.max(0,left)+" s";if(left<=0){clearTimers();const rec=pts>(S.best||0);S.best=Math.max(pts,S.best||0);result(pts+PW(" point",pts),"Ton record : "+S.best+".",pts,sprint,C.coral,rec&&pts?h("span",{class:"chip",style:"color:"+C.sun},ic("star"),"Nouveau record"):null)}},250)}
+every(()=>{const left=Math.ceil((end-Date.now())/1000);clock.lastChild.textContent=Math.max(0,left)+" s";if(left<=0){clearTimers();const bk=RK("best"),rec=pts>(S[bk]||0);S[bk]=Math.max(pts,S[bk]||0);result(pts+PW(" point",pts),"Ton record : "+S[bk]+".",pts,sprint,C.coral,rec&&pts?h("span",{class:"chip",style:"color:"+C.sun},ic("star"),"Nouveau record"):null)}},250)}
 function famSeries(th){const L=th==="Mes versets en cours"?all().filter(v=>S.lv[v.id]>0):all().filter(v=>v.th===th),out=[];for(let i=0;i<L.length;i+=6)out.push(L.slice(i,i+6));if(out.length>1&&out[out.length-1].length<3){const x=out.pop();out[out.length-1].push(...x)}return out.filter(x=>x.length>=2)}
 const famColor=th=>THEMES[th]||C.grape;
 function memory(){played("memory");S.mem=S.mem||{};const fams=[...Object.keys(THEMES).filter(t=>famSeries(t).length),...(famSeries("Mes versets en cours").length?["Mes versets en cours"]:[])];
