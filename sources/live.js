@@ -24,7 +24,7 @@ function dSet(cfg,seed){if(cfg.old)return duelQs(seed).map(({q,opts})=>({p:q[0],
  const qz=q=>({p:q[0],opts:sh([q[1],q[2],q[3],q[4]]),good:q[1],expl:q[6],ref:q[5]});
  if(m==="mix")return[...sh(QUIZ[0]).slice(0,4),...sh(QUIZ[1]).slice(0,4),...sh(QUIZ[2]).slice(0,2)].map(qz);
  if(m[0]==="q")return sh(QUIZ[+m[1]]).slice(0,10).map(qz);
- if(m==="vf")return sh(VF).slice(0,10).map(([t,v,ref,expl])=>({p:t,opts:["Vrai","Faux"],good:v==="1"?"Vrai":"Faux",expl,ref}));
+ if(m==="vf")return vfPick(sh,r).map(([t,v,ref,expl])=>({p:t,opts:["Vrai","Faux"],good:v==="1"?"Vrai":"Faux",expl,ref}));
  if(m==="who")return sh(WHO).slice(0,10).map(([name,ref,...cl])=>({p:"Qui suis-je ? "+cl.slice(0,2).join(" "),opts:sh([name,...sh(WHO.filter(w=>w[0]!==name)).slice(0,3).map(w=>w[0])]),good:name,expl:cl.join(" "),ref}));
  if(m==="at")return sh(BOOKS).slice(0,10).map(b=>{const k=BOOKS.indexOf(b),nt=k>=39;return{p:"Dans quelle partie de la Bible se trouve le livre « "+b+" » ?",opts:["Ancien Testament","Nouveau Testament"],good:nt?"Nouveau Testament":"Ancien Testament",expl:b+" est le livre n° "+(k+1)+" sur 66. "+(nt?"Le Nouveau Testament compte 27 livres, de Matthieu à l'Apocalypse.":"L'Ancien Testament compte 39 livres, de la Genèse à Malachie."),ref:null}});
  const th=cfg.t>=0?DTH()[cfg.t]:null,pool=VERSES.filter(v=>!th||v.th===th),vs=sh(pool).slice(0,10);
