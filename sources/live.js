@@ -38,7 +38,7 @@ function dPlay({cfg,seed,live,onAnswer,onEnd,quit}){played("duel");const items=d
   const clock=h("span",{class:"chip",style:"color:"+C.coral},ic("timer"),left+" s"),pb=bar(i,10,md[4],"Questions répondues");
   const finish=(b,ok,pk)=>{if(done)return;done=true;clearInterval(t);if(ok){pts++;gok(b)}else{b?gbad(b):sfx.bad()}ans[i]={pick:pk,ok};
    opts.forEach(x=>{x.disabled=true;if(x.dataset.v===it.good)x.classList.add("right")});if(b&&!ok)b.classList.add("wrong");
-   pb.firstChild.style.width=(i+1)*10+"%";onAnswer&&onAnswer(i,ok,pts);
+   barSet(pb,i+1,10);onAnswer&&onAnswer(i,ok,pts);
    later(()=>{if(++i<10)step();else onEnd(pts,ans,items)},ok?900:1600)};
   const opts=it.opts.map((o,k)=>{const b=h("button",{type:"button",class:"opt"},h("span",{class:"k"},"ABCD"[k]),h("span",{},o));b.dataset.v=o;b.onclick=()=>finish(b,o===it.good,o);return b});
   render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:quit},ic("x")),pb,clock),
