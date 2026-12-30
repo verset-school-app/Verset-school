@@ -1,4 +1,4 @@
-// « Plus de temps » s'applique aussi à Attrape la manne : 60 → 90 s (chrono et consigne, FR/EN/ES), chrono qui part de 90,
+// « Plus de temps » s'applique aussi à Attrape la manne : 60 → 90 s (chrono, consigne et description dans la liste des jeux, FR/EN/ES), chrono qui part de 90,
 // record gardé à part ; en temps normal, toujours 60 s
 const {chromium}=require('playwright');const URL=process.env.VS_URL||'http://127.0.0.1:8766/index.html';
 const W={fr:'90 secondes',en:'90 seconds',es:'90 segundos'};
@@ -6,6 +6,7 @@ const W={fr:'90 secondes',en:'90 seconds',es:'90 segundos'};
 for(const L of ['fr','en','es']){const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(L=>{localStorage.setItem('vs-lang',L);if(!localStorage.getItem('verset-school'))localStorage.setItem('verset-school',JSON.stringify({seen:true,name:'Ben',goal:3,log:[],manBest:40,tm:'calm',motion:'off'}))},L);
  await p.route(/goatcounter|gc\.zgo|peerjs|firebase|googleapis/,r=>r.abort());await p.goto(URL);await p.waitForTimeout(1500);
+ const D={fr:'Recueille la manne en 90 secondes',en:'90 seconds',es:'90 segundos'};const tiles=await p.evaluate(async()=>{games();const tb=[...document.querySelectorAll('main button,main [role=tab]')].find(x=>/arcade/i.test(x.textContent));if(tb)tb.click();await new Promise(r=>setTimeout(r,300));return document.querySelector('main').innerText});if(!tiles.includes(D[L]))E.push(L+' liste des jeux sans 90 s');
  await p.evaluate(()=>mannaGame());await p.waitForTimeout(400);
  const t=await p.evaluate(()=>document.querySelector('main').innerText);if(!t.includes(W[L]))E.push(L+' consigne sans 90 s');
  const chrono=await p.evaluate(()=>[...document.querySelectorAll('main b')].map(x=>x.textContent));if(!chrono.includes('90'))E.push(L+' chrono '+chrono.join(','));
