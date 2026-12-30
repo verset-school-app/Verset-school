@@ -28,7 +28,7 @@ function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},fact
  /* compteurs facultatifs (minutes de prière, récitations, records des jeux) : un nombre ou rien, jamais du texte (« x5 minutes ») */
  for(const k of ["ptime","recite","anBest","colBest","etBest","manBest"])if(S[k]!=null&&(typeof S[k]!=="number"||!isFinite(S[k])))S[k]=0;
  S.journal=S.journal.filter(x=>x&&typeof x==="object"&&typeof x.t==="string"&&x.t.trim()).map((x,i)=>Object.assign(x,{id:typeof x.id==="string"?x.id:"j"+i+"_"+Date.now(),n:+x.n>0?Math.floor(+x.n):0,d:+x.d||Date.now()}));
- S.pdays=S.pdays.filter(x=>typeof x==="string");if(S.mysth!=null&&!Array.isArray(S.mysth))S.mysth=[];if(S.rec!=null&&(typeof S.rec!=="object"||Array.isArray(S.rec)))S.rec={};
+ S.pdays=S.pdays.filter(x=>typeof x==="string");if(S.oldDays!=null)S.oldDays=oldDays();trimLog();if(S.mysth!=null&&!Array.isArray(S.mysth))S.mysth=[];if(S.rec!=null&&(typeof S.rec!=="object"||Array.isArray(S.rec)))S.rec={};
  if(S.myst!=null&&(typeof S.myst!=="object"||!Array.isArray(S.myst.tries)))S.myst=null;if(S.mystz!=null&&typeof S.mystz!=="object")S.mystz=null;if(S.declp!=null&&(typeof S.declp!=="object"||!Array.isArray(S.declp.r)))S.declp=null;
  if(S.name!=null)S.name=typeof S.name==="string"?S.name.slice(0,40):"";if(S.fsent!=null&&(typeof S.fsent!=="object"||Array.isArray(S.fsent)))S.fsent={};
  /* groupe WhatsApp abîmé : sans code, on le retire ; sans « moi » (prénom dans le groupe), on reprend le prénom, sinon « undefined » s'affichait et partait dans le message du groupe */
@@ -48,11 +48,16 @@ const dayIndex=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/86
 const all=()=>[...VERSES,...S.mine];
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const days=()=>new Set(S.log.map(x=>x.d)).size;
+/* l'historique garde les 2000 derniers exercices ; ce qui sort est résumé (points dans S.bonus, jours dans S.oldDays)
+   pour que les points, le niveau, la série et les jours de pratique ne baissent jamais */
+function oldDays(){return Array.isArray(S.oldDays)?S.oldDays.filter(x=>typeof x==="string"):[]}
+function trimLog(){const MAX=2000;if(!Array.isArray(S.log)||S.log.length<=MAX)return;const old=S.log.slice(0,S.log.length-MAX);S.log=S.log.slice(-MAX);
+ S.bonus=(+S.bonus||0)+old.reduce((t,x)=>t+(x.ok?10:3),0);const set=new Set(oldDays());old.forEach(x=>{if(typeof x.d==="string")set.add(x.d)});S.oldDays=[...set].sort()}
+const days=()=>new Set([...oldDays(),...S.log.map(x=>x.d)]).size;
 /* bouclier de série : un jour oublié ne casse pas la flamme */
 const SHMAX=2;
 const shield=()=>{if(!S.shield||typeof S.shield!=="object")S.shield={n:0,used:[],ed:""};return S.shield};
-const actDays=()=>{const s=new Set(S.log.map(x=>x.d));(S.shield&&S.shield.used||[]).forEach(d=>s.add(d));return s};
+const actDays=()=>{const s=new Set([...oldDays(),...S.log.map(x=>x.d)]);(S.shield&&S.shield.used||[]).forEach(d=>s.add(d));return s};
 function shieldEarn(){const sh=shield(),n=streak();if(sh.ed===day()||sh.n>=SHMAX)return false;if(n===3||(n>0&&n%7===0)){sh.n++;sh.ed=day();S.shieldNote="earn";save();track("bouclier-gagne","Bouclier gagné");return true}return false}
 function shieldCheck(){const sh=shield();if(!sh.n||!S.log.length)return;const s=actDays();if(s.has(day(-1)))return;let k=-2;while(k>-40&&!s.has(day(k)))k--;if(!s.has(day(k)))return;const miss=-k-1;if(miss>sh.n)return;let run=0,j=k;while(s.has(day(j))){run++;j--}if(run<2)return;
  for(let m=1;m<=miss;m++)sh.used.push(day(-m));sh.used=sh.used.slice(-60);sh.n-=miss;S.shieldNote="used:"+miss;save();track("bouclier-utilise","Bouclier utilisé")}
@@ -68,7 +73,7 @@ const played=g=>{S.played[g]=1;save()};
 /* Statistiques anonymes (GoatCounter, sans cookie) : seuls des noms d'événements sont envoyés, jamais ta progression. */
 const track=(p,t)=>{try{window.goatcounter&&window.goatcounter.count({path:p,title:t||p,event:true})}catch(e){}};
 function trackReturn(){try{
- if(!S.first){const isNew=!S.log.length;S.first=isNew?day():S.log.reduce((m,x)=>x.d<m?x.d:m,S.log[0].d);S.ret=S.ret||{};save();if(isNew)track("premiere-visite","Première visite")}
+ if(!S.first){const isNew=!S.log.length;S.first=isNew?day():[...oldDays(),...S.log.map(x=>x.d)].reduce((m,d)=>d<m?d:m,S.log[0].d);S.ret=S.ret||{};save();if(isNew)track("premiere-visite","Première visite")}
  S.ret=S.ret||{};const n=Math.round((new Date(day())-new Date(S.first))/864e5);
  [1,3,7].forEach(t=>{if(n>=t&&!S.ret[t]){S.ret[t]=1;track("retour-apres-"+t+(PLN(t)?"-jours":"-jour"),"Retour après "+t+(PLN(t)?" jours":" jour"))}});save();
 }catch(e){}}
@@ -474,7 +479,7 @@ render("learn",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost
  mine?null:B([ic("plus"),"Apprendre ce verset"],()=>{const d=DR();d.vr=TB(ref);d.vt=p.txt;save();addVerse()},"ghost block"),
  B([ic("back"),back.lbl],back.go,"block",c)])}
 /* ---------- exercices ---------- */
-function done(v,ok,m){if(ok&&S.group&&weekVerse(S.group).id===v.id)gw().v=1;S.lv[v.id]=Math.max(0,Math.min(5,(S.lv[v.id]||0)+(ok?1:-1)));S.due[v.id]=day(ok?[1,1,3,7,14,30][S.lv[v.id]]:0);if(REVIEW)REVIEWED.add(v.id);const before=todayCount();S.log.push({d:day(),id:v.id,ok,m,t:Date.now()});S.log=S.log.slice(-2000);save();if(shieldEarn())setTimeout(()=>toast("Bouclier gagné ! Il protégera ta flamme si tu oublies un jour.",3200),900);
+function done(v,ok,m){if(ok&&S.group&&weekVerse(S.group).id===v.id)gw().v=1;S.lv[v.id]=Math.max(0,Math.min(5,(S.lv[v.id]||0)+(ok?1:-1)));S.due[v.id]=day(ok?[1,1,3,7,14,30][S.lv[v.id]]:0);if(REVIEW)REVIEWED.add(v.id);const before=todayCount();S.log.push({d:day(),id:v.id,ok,m,t:Date.now()});trimLog();save();if(shieldEarn())setTimeout(()=>toast("Bouclier gagné ! Il protégera ta flamme si tu oublies un jour.",3200),900);
 const pts=ok?10:3,goalNow=before<S.goal&&todayCount()>=S.goal;if(ok){sfx.win();flyDove()}else sfx.ok();
 const sc=h("p",{class:"score"},"+0");
 render("learn",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},ok?pick(PRAISE):"Il reviendra bientôt !"),h("p",{class:"muted"},ok?"Ce verset s'ancre dans ton cœur.":"Chaque révision compte. Tu le reverras aujourd'hui."),sc,h("p",{class:"kicker"},"points"),goalNow?h("span",{class:"chip",style:"color:"+C.sun},ic("star"),"Objectif du jour atteint !"):null),
