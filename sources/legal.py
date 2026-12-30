@@ -1,3 +1,4 @@
+import re
 # Pages légales de Verset School (FR / EN / ES), générées à la racine par build.py :
 # confidentialite.html, conditions.html, mentions.html, credits.html.
 # Les champs que seul l'éditeur connaît portent le repère [À COMPLÉTER] (liste dans LIVRAISON.md).
@@ -190,7 +191,10 @@ def page(name):
     for l in ('fr','en','es'):
         t,body=C[name][l]
         nav='<nav aria-label="'+UI[l][2]+'">'+''.join('<a data-p="'+p+'.html" href="'+p+'.html?lang='+l+'"'+(' aria-current="page"' if p==name else '')+'>'+NAV[l][i]+'</a>' for i,p in enumerate(PAGES))+'</nav>'
-        out.append('<section lang="'+l+'"><p><a href="./">← '+UI[l][1]+'</a></p>'+nav+'<h1>'+t+'</h1><p class="muted">Verset School · '+UI[l][0]+UPDATED[l]+'</p>'+body+'<p style="margin-top:30px"><a href="./">'+UI[l][1]+'</a></p></section>')
+        # liens internes et retour à l'appli : gardent la langue de la page (utile si le navigateur bloque l'enregistrement)
+        body=re.sub(r'href="((?:'+'|'.join(PAGES)+r')\.html)"',lambda m:'data-p="'+m.group(1)+'" href="'+m.group(1)+'?lang='+l+'"',body)
+        back='<a data-p="./" href="./?lang='+l+'">'
+        out.append('<section lang="'+l+'"><p>'+back+'← '+UI[l][1]+'</a></p>'+nav+'<h1>'+t+'</h1><p class="muted">Verset School · '+UI[l][0]+UPDATED[l]+'</p>'+body+'<p style="margin-top:30px">'+back+UI[l][1]+'</a></p></section>')
     out.append('<div class="langs" role="group" aria-label="Langue / Language / Idioma"><button type="button" value="fr">Français</button><button type="button" value="en">English</button><button type="button" value="es">Español</button></div>')
     out.append('</main><script>'+JS+'</script></body></html>\n')
     return ''.join(out)
