@@ -259,7 +259,7 @@ const LST={th:"Tous",lim:20,y:0,t:0};
 function learn(mode="verses",th=LST.th){SESSION=false;if(!THEMES[th]&&th!=="Tous")th="Tous";LST.th=th;
 const seg=h("div",{class:"seg",role:"group"},[["verses","Versets"],["paths","Plans"]].map(([m,l])=>h("button",{type:"button","aria-pressed":String(m===mode),onclick:()=>learn(m)},l)));
 if(mode==="paths"){render("learn",[head("Apprendre",C.sky),seg,h("p",{class:"muted"},"Un verset par jour pendant 7 jours : l'apprendre, puis prier avec lui."),h("div",{class:"stack"},PATHS.map((p,k)=>[p,k]).sort((a,b)=>S.kids?(b[0].kids?1:0)-(a[0].kids?1:0):0).map(([p,k])=>{const on=S.path&&S.path.k===k,n=on?p.ids.filter(gotPath).length:0;return h("button",{type:"button",class:"tile",style:"--c:"+p.c+";min-height:96px",onclick:()=>pathScreen(k)},on?h("span",{class:"badge"},"En cours · "+n+"/7"):null,ic("target"),h("b",{},p.n),h("small",{class:"ex"},p.ids.slice(0,3).join(" · ")+"…"))}))]);return}
-const q=h("input",{id:"q",type:"search",enterkeyhint:"search",autocorrect:"off",placeholder:"Un mot, une référence…","aria-label":"Chercher un verset"}),list=h("div",{class:"stack"});
+const q=h("input",{id:"q",type:"search",maxlength:"100",enterkeyhint:"search",autocorrect:"off",placeholder:"Un mot, une référence…","aria-label":"Chercher un verset"}),list=h("div",{class:"stack"});
 const themes=["Tous",...Object.keys(THEMES).filter(t=>all().some(v=>v.th===t))];
 const chips=h("div",{class:"chips"},themes.map(t=>{const b=h("button",{type:"button","aria-pressed":String(t===th),style:THEMES[t]?"--c:"+THEMES[t]:null},THEMES[t]?h("i"):null,t);b.onclick=()=>{th=t;LST.th=t;[...chips.children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()};return b}));
 const fold=x=>x.toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[’‘ʼ`´]/g,"'").normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -519,7 +519,7 @@ async function openRef(rp){let bk;try{bk=await bibleBook(rp.bi)}catch(e){toast("
  sfx.tap();bibleView(null,{...rp,txt:t},{go:learn,lbl:"Retour à la recherche"})}
 const norm=w=>w.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[^a-z0-9]/g,"");
 const tokens=s=>s.replace(/[’'\-]/g," ").split(/\s+/).filter(w=>norm(w));
-function write(v){const t=h("textarea",{id:"mem",rows:"6",placeholder:"Écris le verset de mémoire…","aria-label":"Le verset, écrit de mémoire",spellcheck:"false",autocomplete:"off",autocapitalize:"sentences"}),out=h("div",{class:"stack"});
+function write(v){const t=h("textarea",{id:"mem",rows:"6",maxlength:"1500",placeholder:"Écris le verset de mémoire…","aria-label":"Le verset, écrit de mémoire",spellcheck:"false",autocomplete:"off",autocapitalize:"sentences"}),out=h("div",{class:"stack"});
 const go=B("Vérifier",()=>{const a=tokens(v.txt),b=tokens(t.value);if(!b.length){oops(t,false);return}const A=a.map(norm),Bn=b.map(norm),m=Array.from({length:A.length+1},()=>Array(Bn.length+1).fill(0));for(let i=A.length-1;i>=0;i--)for(let j=Bn.length-1;j>=0;j--)m[i][j]=A[i]===Bn[j]?1+m[i+1][j+1]:Math.max(m[i+1][j],m[i][j+1]);
 const p=h("p",{class:"verse"});let i=0,j=0;while(i<A.length){if(j<Bn.length&&A[i]===Bn[j]){p.append(h("span",{class:"good"},a[i])," ");i++;j++}else if(j<Bn.length&&m[i][j+1]>=m[i+1][j])j++;else{p.append(h("span",{class:"miss"},a[i])," ");i++}}
 const ok=m[0][0]===A.length&&Bn.length===A.length,pct=Math.round(m[0][0]/Math.max(A.length,Bn.length)*100);ok?good(go):pct>=70?sfx.ok():oops(go);
@@ -765,7 +765,7 @@ function rebusGame(){SESSION=false;played("rebus");
   box.replaceChildren();
   if(st.n>=list.length){box.append(h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap")}),h("h1",{},"Bravo !"),h("p",{class:"muted"},"Tu as résolu les "+list.length+" rébus du jour. De nouveaux t'attendront demain."),B("Autres défis",()=>games("mots"),"block",C.grape)));return}
   const [em,ans,ref]=list[st.n];let tries=0;
-  const inp=h("input",{id:"rbin",type:"text",autocorrect:"off",spellcheck:"false",enterkeyhint:"done",placeholder:"Ta réponse",autocomplete:"off",autocapitalize:"characters","aria-label":"Ta réponse"});
+  const inp=h("input",{id:"rbin",type:"text",maxlength:"40",autocorrect:"off",spellcheck:"false",enterkeyhint:"done",placeholder:"Ta réponse",autocomplete:"off",autocapitalize:"characters","aria-label":"Ta réponse"});
   const hint=h("p",{class:"muted small","aria-live":"polite"});
   const check=()=>{
    const v=norm1(inp.value);if(!v)return;
@@ -789,7 +789,7 @@ function anagramGame(){SESSION=false;played("anagramme");
  const LEFT=60;let left=LEFT,score=0,found=[],cur=null,queue=[],running=false,over=false,timer=0;
  const tEl=h("b",{},String(LEFT)),sEl=h("b",{},"0"),barBox=h("div",{}),area=h("div",{class:"stack"}),foundEl=h("div",{class:"row",style:"flex-wrap:wrap;gap:8px"});
  const scrEl=h("div",{class:"anag-l","aria-label":"Lettres mélangées"}),fb=h("p",{class:"muted small","aria-live":"polite"});
- const inp=h("input",{id:"anin",type:"text",autocorrect:"off",spellcheck:"false",enterkeyhint:"done",placeholder:"Ta réponse",autocomplete:"off",autocapitalize:"characters","aria-label":"Ta réponse"});
+ const inp=h("input",{id:"anin",type:"text",maxlength:"40",autocorrect:"off",spellcheck:"false",enterkeyhint:"done",placeholder:"Ta réponse",autocomplete:"off",autocapitalize:"characters","aria-label":"Ta réponse"});
  const paint=()=>barBox.replaceChildren(bar(Math.max(0,left),LEFT,C.sun));
  const tickTxt=()=>{tEl.textContent=String(Math.max(0,left));paint()};
  const next=()=>{if(!queue.length)queue=shuffle(ANAG);cur=queue.pop();scrEl.replaceChildren(...[...scramble(cur[0])].map(ch=>h("span",{class:"anag-c"},ch)));inp.value=""};
