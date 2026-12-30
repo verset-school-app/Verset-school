@@ -185,7 +185,7 @@ requestAnimationFrame(()=>{const t1=$app.querySelector("h1");const x=tab!=="home
  render.last=ti})}
 function headB(title,c,back,...right){return h("header",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>{sfx.tap();back()}},ic("back")),h("h1",{class:"grow"},title),...right)}
 function head(title,c,...right){const l=h("button",{type:"button",class:"logo","aria-label":"Accueil",style:"color:"+c,html:dove("slow")});l.onclick=()=>{flyDove();home()};return h("header",{class:"top"},l,h("h1",{class:"grow"},title),...right)}
-const fbar=(close,a,b,c)=>h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:close},ic("x")),bar(a,b,c));
+const fbar=(close,a,b,c)=>h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:close},ic("x")),bar(a,b,c,"Étapes du jour"));
 
 /* feuille de réponse : bonne/mauvaise réponse, explication, référence */
 function sheet(ok,{answer,expl,ref,next,title}){const rep=h("div",{class:"small"});const btn=B("Continuer",()=>{w.remove();sp.remove();next()},"block",ok?"var(--ok)":"var(--bad)");
@@ -240,7 +240,7 @@ render("home",[
  journalLine(),
  growthLine(),
  listenLine(),
- h("section",{class:"card",style:"display:flex;align-items:center;gap:14px"},ring(n,S.goal),h("div",{class:"grow stack",style:"gap:6px"},h("h2",{},n>=S.goal?"Objectif atteint !":"Objectif du jour"),h("p",{class:"muted small"},"Niveau "+level()+" · encore "+(100-xp()%100)+(PLN(100-xp()%100)?" points pour le suivant":" point pour le suivant")),bar(xp()%100,100,C.sun))),
+ h("section",{class:"card",style:"display:flex;align-items:center;gap:14px"},ring(n,S.goal),h("div",{class:"grow stack",style:"gap:6px"},h("h2",{},n>=S.goal?"Objectif atteint !":"Objectif du jour"),h("p",{class:"muted small"},"Niveau "+level()+" · encore "+(100-xp()%100)+(PLN(100-xp()%100)?" points pour le suivant":" point pour le suivant")),bar(xp()%100,100,C.sun,"Avancée vers le niveau suivant"))),
  pathTeaser(),
  togetherCard()])}
 function session(step=0){SESSION=true;
@@ -380,7 +380,7 @@ function explain(){render(tab||"me",[h("div",{class:"top"},h("button",{type:"but
   h("p",{class:"muted small"},"Boucliers en réserve : "+shield().n)),
  h("section",{class:"card"},h("div",{class:"row",style:"gap:10px"},h("span",{class:"sq",style:"background:"+C.sun},ic("bolt")),h("h2",{},"Les points et les niveaux")),
   h("ul",{class:"plain"},h("li",{},"+10 points pour un verset réussi, +3 pour un essai."),h("li",{},"+5 points par bonne réponse aux questions de la séance."),h("li",{},"Des points bonus dans les quiz et les jeux.")),
-  h("p",{},"Tous les 100 points, tu passes un niveau. Tu es au niveau "+level()+", avec "+xp()+(PLN(xp())?" points.":" point.")),bar(xp()%100,100,C.sun)),
+  h("p",{},"Tous les 100 points, tu passes un niveau. Tu es au niveau "+level()+", avec "+xp()+(PLN(xp())?" points.":" point.")),bar(xp()%100,100,C.sun,"Avancée vers le niveau suivant")),
  h("section",{class:"card"},h("div",{class:"row",style:"gap:10px"},h("span",{class:"sq",style:"background:"+C.grape},ic("star")),h("h2",{},"Les versets maîtrisés")),
   h("p",{},"Chaque verset a 5 niveaux, visibles avec les petits points. Un verset est maîtrisé à partir du niveau 3 : il revient alors de moins en moins souvent en révision."),h("p",{class:"muted small"},"Tu en maîtrises "+mastered()+".")),
  h("section",{class:"card"},h("div",{class:"row",style:"gap:10px"},h("span",{class:"sq",style:"background:"+C.mint},ic("check")),h("h2",{},"Les badges")),
@@ -1095,8 +1095,8 @@ function games(mode){if(typeof mode!=="string")mode=GAMESEG;SESSION=false;GAMESE
 function result(title,line,pts,again,c,extra){reward(pts);/* à 0 point : pas de fanfare ni de colombe, un son doux */if(pts>0){sfx.win();flyDove()}else sfx.flip();const sc=h("p",{class:"score",style:"color:"+c},"+0");
 render("games",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap"),style:"color:"+c}),h("h1",{},title),h("p",{class:"muted"},line),sc,h("p",{class:"kicker"},PLN(pts)?"points":"point"),extra),B("Rejouer",again,"block",c),B("Tous les jeux",games,"ghost block")],true);let k=0;every(()=>{k=Math.min(pts,k+1);sc.textContent="+"+k},60)}
 function runQuiz({name,c,items,make,end,close}){let i=0,pts=0;
-const step=()=>{const it=make(items[i]);let answered=false;const pb=bar(i,items.length,c);
- const opts=it.options.map((o,k)=>{const b=h("button",{type:"button",class:"opt"},h("span",{class:"k"},"ABCD"[k]),h("span",{},o));b.onclick=()=>{if(answered)return;answered=true;const ok=o===it.good;if(ok){pts++;gok(b)}else gbad(b);opts.forEach(x=>{x.disabled=true;if(x.dataset.v===it.good)x.classList.add("right")});if(!ok)b.classList.add("wrong");pb.firstChild.style.width=(i+1)/items.length*100+"%";
+const step=()=>{const it=make(items[i]);let answered=false;const pb=bar(i,items.length,c,"Questions répondues");
+ const opts=it.options.map((o,k)=>{const b=h("button",{type:"button",class:"opt"},h("span",{class:"k"},"ABCD"[k]),h("span",{},o));b.onclick=()=>{if(answered)return;answered=true;const ok=o===it.good;if(ok){pts++;gok(b)}else gbad(b);opts.forEach(x=>{x.disabled=true;if(x.dataset.v===it.good)x.classList.add("right")});if(!ok)b.classList.add("wrong");pb.firstChild.style.width=(i+1)/items.length*100+"%";pb.setAttribute("aria-valuenow",String(i+1));
   sheet(ok,{answer:it.good,expl:it.expl,ref:it.ref,next:()=>{if(++i<items.length)step();else end(pts,items.length)}})};b.dataset.v=o;return b});
  render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:close||games},ic("x")),pb),h("p",{class:"kicker",style:"color:"+c},name+" · "+(i+1)+"/"+items.length),it.body,h("div",{class:"opts"},opts)],true)};step()}
 /* quiz au clavier (tablette, Chromebook) : A-D ou 1-4 choisissent la réponse quand aucune fenêtre n'est ouverte */
@@ -1235,7 +1235,7 @@ const pgRead=()=>Object.keys(S.pg||{}).filter(k=>S.pg[k]).length;
 function discoverSeg(mode){return h("div",{class:"seg",role:"group"},[["facts","Le savais-tu ?"],["pray","Prière"]].map(([m,l])=>h("button",{type:"button","aria-pressed":String(m===mode),onclick:()=>m==="pray"?prayerGuide():discover()},l)))}
 function prayerGuide(){SESSION=false;const n=pgRead();
 render("discover",[head("Découvrir",C.mint),discoverSeg("pray"),
- h("section",{class:"hero",style:"--c:"+C.rose},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},"Guide de la prière"),h("h2",{style:"font-size:1.45rem"},"Apprendre à prier avec la Bible"),h("p",{},"Pourquoi prier, avec quel cœur, sur quelle base, avec quelle autorité. Et comment, concrètement."),bar(n,GUIDE.length,"#fff"),h("p",{class:"small"},n+PW(" chapitre",n)+PW(" lu",n)+" sur "+GUIDE.length),h("div",{},B([ic("play"),"Mon temps de prière"],()=>prayTime(),"white"))),
+ h("section",{class:"hero",style:"--c:"+C.rose},h("div",{class:"deco",html:dove("slow")}),h("p",{class:"kicker"},"Guide de la prière"),h("h2",{style:"font-size:1.45rem"},"Apprendre à prier avec la Bible"),h("p",{},"Pourquoi prier, avec quel cœur, sur quelle base, avec quelle autorité. Et comment, concrètement."),bar(n,GUIDE.length,"#fff","Étapes du guide déjà faites"),h("p",{class:"small"},n+PW(" chapitre",n)+PW(" lu",n)+" sur "+GUIDE.length),h("div",{},B([ic("play"),"Mon temps de prière"],()=>prayTime(),"white"))),
  h("button",{type:"button",class:"item pbentry",onclick:pbHome},h("span",{class:"sq",style:"background:#B4318F"},ic("book")),h("span",{class:"grow",style:"display:grid"},h("small",{style:"color:var(--pinkTxt);font-weight:900"},"Nouveau"),h("b",{},"Prier avec la Bible"),h("small",{},"Chercher Dieu, ses promesses, le combat spirituel")),ic("back","rot")),
  h("div",{class:"grid2"},GUIDE.map((g,k)=>{const t=h("button",{type:"button",class:"tile",style:"--c:"+g.c},(S.pg||{})[g.id]?h("span",{class:"badge"},"Lu ✓"):null,ic(g.i),h("span",{},h("small",{},"Chapitre "+(k+1)),h("br"),h("b",{},g.t)));t.onclick=()=>{sfx.tap();chapter(k)};return t})),
  h("button",{type:"button",class:"item",onclick:declarations},h("span",{class:"sq",style:"background:"+C.grape},ic("sound")),h("span",{class:"grow"},h("b",{},"Déclarations bibliques"),h("small",{},DECL.length+" versets à proclamer à voix haute")),ic("back","rot"))])}
@@ -1324,7 +1324,7 @@ render("discover",[pbTop(pbHome,"Thème "+(k+1)+" sur "+PB.length),
 function discover(cat="Tout",lim=10){SESSION=false;const nKnown=Object.keys(S.facts).length,list=FACTS.filter(f=>cat==="Tout"||f.cat===cat),today=FACTS[dayIndex()%FACTS.length];
 const chips=h("div",{class:"chips"},["Tout",...Object.keys(FCOL)].map(k=>h("button",{type:"button","aria-pressed":String(k===cat),style:FCOL[k]?"--c:"+FCOL[k]:null,onclick:()=>discover(k)},FCOL[k]?h("i"):null,k)));
 render("discover",[head("Découvrir",C.mint,h("span",{class:"chip",style:"color:"+C.mint},ic("bulb"),nKnown+"/"+FACTS.length)),discoverSeg("facts"),
- h("p",{class:"muted"},"Mots hébreux, grecs et araméens, histoire de la Bible, vie chrétienne. Touche « Je l'ai appris » pour gagner des points."),bar(nKnown,FACTS.length,C.mint),chips,
+ h("p",{class:"muted"},"Mots hébreux, grecs et araméens, histoire de la Bible, vie chrétienne. Touche « Je l'ai appris » pour gagner des points."),bar(nKnown,FACTS.length,C.mint,"Découvertes apprises"),chips,
  cat==="Tout"?factCard(today,"Le savais-tu ? · aujourd'hui"):null,
  /* les mots pas encore appris d'abord, par pages de 10 : une page moins longue à faire défiler */(()=>{const r0=list.filter(f=>cat!=="Tout"||f!==today),r=r0.filter(f=>!S.facts[f.id]).concat(r0.filter(f=>S.facts[f.id]));return [r.slice(0,lim).map(f=>factCard(f)),r.length>lim?B("Afficher plus ("+(r.length-lim)+(r.length-lim>1?" autres)":" autre)"),()=>{const y=scrollY;discover(cat,lim+10);scrollTo(0,y);focusNth("main article.fact",lim+(today&&cat==="Tout"?1:0))},"ghost block"):null]})()])}
 function factCard(f,label){const c=FCOL[f.cat],known=S.facts[f.id];const b=B(known?[ic("check"),"Appris"]:"Je l'ai appris · +5",()=>{if(S.facts[f.id])return;S.facts[f.id]=1;reward(5);good(b);b.replaceChildren(ic("check"),"Appris");b.style.setProperty("--c","var(--ok)")},"sm",known?"var(--ok)":c);

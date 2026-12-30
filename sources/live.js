@@ -35,7 +35,7 @@ function dSet(cfg,seed){if(cfg.old)return duelQs(seed).map(({q,opts})=>({p:q[0],
 /* une partie : 10 questions chronométrées ; hooks pour le direct */
 function dPlay({cfg,seed,live,onAnswer,onEnd,quit}){played("duel");const items=dSet(cfg,seed),md=dMode(cfg.m),sec=md[5],ans=[];let i=0,pts=0;
  const step=()=>{const it=items[i];let done=false,left=sec,t;
-  const clock=h("span",{class:"chip",style:"color:"+C.coral},ic("timer"),left+" s"),pb=bar(i,10,md[4]);
+  const clock=h("span",{class:"chip",style:"color:"+C.coral},ic("timer"),left+" s"),pb=bar(i,10,md[4],"Questions répondues");
   const finish=(b,ok,pk)=>{if(done)return;done=true;clearInterval(t);if(ok){pts++;gok(b)}else{b?gbad(b):sfx.bad()}ans[i]={pick:pk,ok};
    opts.forEach(x=>{x.disabled=true;if(x.dataset.v===it.good)x.classList.add("right")});if(b&&!ok)b.classList.add("wrong");
    pb.firstChild.style.width=(i+1)*10+"%";onAnswer&&onAnswer(i,ok,pts);
