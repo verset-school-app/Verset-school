@@ -6,6 +6,8 @@ const LANGS=[["fr","Français"],["en","English"],["es","Español"]];
    elle passe dans l'adresse (?lang=en) pour survivre au rechargement. */
 const URLLANG=(location.search.match(/[?&]lang=(fr|en|es)(?:&|$)/)||[])[1]||null;
 let LANG=(()=>{let l=null;try{l=localStorage.getItem("vs-lang")}catch(e){}l=l||URLLANG;return l==="en"||l==="es"?l:"fr"})();
+/* fichier de langue absent (hors connexion, pas encore téléchargé) : on reste en français plutôt qu'à moitié traduit */
+if(LANG!=="fr"&&!(typeof LUI!=="undefined"&&LUI&&LUI.ui&&LUI.ui[LANG]))LANG="fr";
 const VNAME={fr:"Louis Segond 1910",en:"King James Version",es:"Reina-Valera 1909"}[LANG];
 const BGVER={fr:"LSG",en:"KJV",es:"RVA"}[LANG];
 const LOCALE={fr:"fr-FR",en:"en-GB",es:"es-ES"}[LANG];
@@ -13,7 +15,8 @@ const UI=LANG==="fr"?null:I18N.ui[LANG]||null,DLAB=LANG==="fr"?null:I18N.labels[
 function T(s){if(!UI||typeof s!=="string")return s;const t=UI[s];return t===undefined?s:t}
 /* La langue choisie est téléchargée avant de recharger : elle reste ensuite disponible hors connexion. */
 function setLang(l){let kept=false;try{localStorage.setItem("vs-lang",l);kept=localStorage.getItem("vs-lang")===l}catch(e){}
- const go=kept?()=>location.reload():()=>location.replace(location.pathname+"?lang="+l+location.hash);if(l==="fr")go();else fetch("lang/"+l+".js").then(go,go)}
+ const go=kept?()=>location.reload():()=>location.replace(location.pathname+"?lang="+l+location.hash);const fail=()=>{try{localStorage.setItem("vs-lang",LANG)}catch(e){}try{toast(T("Pas de connexion : cette langue n'a pas pu être téléchargée. Réessaie une fois connecté."),5000)}catch(e){}};
+ if(l==="fr")go();else fetch("lang/"+l+".js").then(r=>r.ok?go():fail(),fail)}
 /* Livres : « Jean 3:16 » devient « John 3:16 ». */
 const BKRE=BK?new RegExp("(^|[^0-9A-Za-zÀ-ÿ])("+Object.keys(BK).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?= \\d)","g"):null;
 /* Numéros : la Segond compte souvent le titre d'un psaume comme verset 1 ; la King James et la Reina-Valera non.
