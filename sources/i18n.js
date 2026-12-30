@@ -2,14 +2,18 @@
    I18N vient de lang/<langue>.js (LUI), construit depuis lang.json : le français n'en a pas besoin. Les chaînes de app.js et live.js
    sont entourées de T() au moment de la construction. */
 const LANGS=[["fr","Français"],["en","English"],["es","Español"]];
-let LANG=(()=>{try{const l=localStorage.getItem("vs-lang");return l==="en"||l==="es"?l:"fr"}catch(e){return "fr"}})();
+/* Langue gardée dans le téléphone ; si le navigateur bloque l'enregistrement (navigation privée, données de site refusées),
+   elle passe dans l'adresse (?lang=en) pour survivre au rechargement. */
+const URLLANG=(location.search.match(/[?&]lang=(fr|en|es)(?:&|$)/)||[])[1]||null;
+let LANG=(()=>{let l=null;try{l=localStorage.getItem("vs-lang")}catch(e){}l=l||URLLANG;return l==="en"||l==="es"?l:"fr"})();
 const VNAME={fr:"Louis Segond 1910",en:"King James Version",es:"Reina-Valera 1909"}[LANG];
 const BGVER={fr:"LSG",en:"KJV",es:"RVA"}[LANG];
 const LOCALE={fr:"fr-FR",en:"en-GB",es:"es-ES"}[LANG];
 const UI=LANG==="fr"?null:I18N.ui[LANG]||null,DLAB=LANG==="fr"?null:I18N.labels[LANG]||null,BK=LANG==="fr"?null:I18N.books[LANG]||null;
 function T(s){if(!UI||typeof s!=="string")return s;const t=UI[s];return t===undefined?s:t}
 /* La langue choisie est téléchargée avant de recharger : elle reste ensuite disponible hors connexion. */
-function setLang(l){try{localStorage.setItem("vs-lang",l)}catch(e){}const go=()=>location.reload();if(l==="fr")go();else fetch("lang/"+l+".js").then(go,go)}
+function setLang(l){let kept=false;try{localStorage.setItem("vs-lang",l);kept=localStorage.getItem("vs-lang")===l}catch(e){}
+ const go=kept?()=>location.reload():()=>location.replace(location.pathname+"?lang="+l+location.hash);if(l==="fr")go();else fetch("lang/"+l+".js").then(go,go)}
 /* Livres : « Jean 3:16 » devient « John 3:16 ». */
 const BKRE=BK?new RegExp("(^|[^0-9A-Za-zÀ-ÿ])("+Object.keys(BK).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?= \\d)","g"):null;
 /* Numéros : la Segond compte souvent le titre d'un psaume comme verset 1 ; la King James et la Reina-Valera non.
