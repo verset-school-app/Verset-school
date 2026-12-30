@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KHy+ABIfXN0NQ9iXjE1SQsEa/KvL19mxRKA7WnUia9Y=' 'sha256-iRtOdv1aW/IG47ubD5jEBXK6B/xm+B42kq3STUT1rN0=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KHy+ABIfXN0NQ9iXjE1SQsEa/KvL19mxRKA7WnUia9Y=' 'sha256-aLoNh30+OQI+rnB+tQV9q0rlhhDV9/Xx9Ty/a5k3o3I=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1700,7 +1700,7 @@ function cleanBackup(d){const o={};for(const k of Object.keys(d)){if(k==="on"||k
 function fixS(){const D={quiz:{},mine:[],lv:{},due:{},log:[],ch:{},seenQ:{},facts:{},played:{},notes:{},journal:[],pdays:[],mem:{}};
  for(const k in D){const v=S[k],arr=Array.isArray(D[k]);if(arr?!Array.isArray(v):(!v||typeof v!=="object"||Array.isArray(v)))S[k]=D[k]}
  S.log=S.log.filter(x=>x&&typeof x==="object");S.mine=S.mine.filter(v=>v&&typeof v.ref==="string"&&typeof v.txt==="string");
- S.goal=[1,3,5].includes(+S.goal)?+S.goal:3;if(S.path&&(typeof S.path!=="object"||!PATHS[S.path.k]))S.path=null;
+ S.goal=[1,3,5].includes(+S.goal)?+S.goal:3;if(S.tm!=null&&S.tm!=="calm")S.tm="";if(S.path&&(typeof S.path!=="object"||!PATHS[S.path.k]))S.path=null;
  for(const k of ["prayed","bonus","best"])if(typeof S[k]!=="number"||!isFinite(S[k]))S[k]=0;
  /* compteurs facultatifs (minutes de prière, récitations, records des jeux) : un nombre ou rien, jamais du texte (« x5 minutes ») */
  for(const k of ["ptime","recite","anBest","colBest","etBest","manBest"])if(S[k]!=null&&(typeof S[k]!=="number"||!isFinite(S[k])))S[k]=0;
@@ -1791,7 +1791,12 @@ function lookCard(){const re=()=>{save();applyLook();me()};
   h("p",{class:"muted small"},T("Douces : sans mouvements décoratifs en continu. Aucune : rien ne bouge.")),
   h("p",{style:"font-weight:800"},T("Taille du texte")),
   h("div",{class:"chips",role:"group","aria-label":T("Taille du texte")},[["",T("Normale")],["big",T("Grande")],["xl",T("Très grande")]].map(([k,l])=>h("button",{type:"button","aria-pressed":String((S.fsz||"")===k),style:"--c:var(--grape)",onclick:()=>{S.fsz=k;re()}},l))),
-  h("p",{class:"muted small"},T("Pour lire les versets plus confortablement.")))}
+  h("p",{class:"muted small"},T("Pour lire les versets plus confortablement.")),
+  h("p",{style:"font-weight:800"},T("Jeux chronométrés")),
+  h("div",{class:"chips",role:"group","aria-label":T("Jeux chronométrés")},[["",T("Temps normal")],["calm",T("Plus de temps")]].map(([k,l])=>h("button",{type:"button","aria-pressed":String((S.tm||"")===k),style:"--c:var(--grape)",onclick:()=>{S.tm=k;re()}},l))),
+  h("p",{class:"muted small"},T("Plus de temps : 50 % de temps en plus au Sprint, aux Mots brouillés et aux Étoiles de Bethléem. Pour les enfants, ou pour jouer à son rythme.")))}
+/* temps des jeux chronométrés (réglage « Plus de temps » : +50 %, arrondi à 5 s) */
+const TM=n=>S.tm==="calm"?Math.round(n*1.5/5)*5:n;
 const ic=(n,cls)=>h("span",{class:"ic "+(cls||""),"aria-hidden":"true",html:'<svg viewBox="0 0 24 24">'+((Object.hasOwn(ICON,n)&&ICON[n])||(Object.hasOwn(TI,n)&&TI[n])||ICON.book||"")+"</svg>"});
 function B(label,f,cls="",c){const b=h("button",{type:"button",class:"btn "+cls,style:c?"--c:"+c:null},label);b.onclick=e=>{ripple(b,e);sfx.tap();f&&f(e)};return b}
 const bar=(a,b,c,lbl)=>{const w=h("div",{class:"bar",role:"progressbar","aria-label":lbl||T("Progression"),"aria-valuemin":"0","aria-valuemax":String(b),"aria-valuenow":String(a),style:c?"--c:"+c:null},h("i"));requestAnimationFrame(()=>requestAnimationFrame(()=>{w.firstChild.style.width=Math.min(100,b?a/b*100:0)+"%"}));return w};
@@ -2472,7 +2477,7 @@ function rebusGame(){SESSION=false;played("rebus");
 const ANAG=GDv("ANAG",[["PAIX","Jean 14:27"],["FOI","Hébreux 11:1"],["JOIE","Jean 15:11"],["BERGER","Psaume 23:1"],["SAGESSE","Proverbes 9:10"],["PRIERE","Jacques 5:16"],["LUMIERE","Jean 8:12"],["ESPERANCE","Romains 15:13"],["ARCHE","Genèse 6:14"],["MANNE","Exode 16:31"],["BETHLEHEM","Michée 5:1"],["EDEN","Genèse 2:8"],["JONAS","Jonas 2:1"]]);
 const scramble=w=>{const a=[...w];let s=w;for(let k=0;k<20&&s===w;k++)s=shuffle(a).join("");return s};
 function anagramGame(){SESSION=false;played("anagramme");
- const LEFT=60;let left=LEFT,score=0,found=[],cur=null,queue=[],running=false,over=false,timer=0;
+ const LEFT=TM(60);let left=LEFT,score=0,found=[],cur=null,queue=[],running=false,over=false,timer=0;
  const tEl=h("b",{},String(LEFT)),sEl=h("b",{},"0"),barBox=h("div",{}),area=h("div",{class:"stack"}),foundEl=h("div",{class:"row",style:"flex-wrap:wrap;gap:8px"});
  const scrEl=h("div",{class:"anag-l","aria-label":T("Lettres mélangées")}),fb=h("p",{class:"muted small","aria-live":"polite"});
  const inp=h("input",{id:"anin",type:"text",maxlength:"40",autocorrect:"off",spellcheck:"false",enterkeyhint:"done",placeholder:T("Ta réponse"),autocomplete:"off",autocapitalize:"characters","aria-label":T("Ta réponse")});
@@ -2568,8 +2573,8 @@ function mannaGame(){SESSION=false;played("manne");
 
 /* ---------- Étoiles de Bethléem : tape l'étoile dès qu'elle s'allume, 45 secondes ---------- */
 function etoilesGame(){SESSION=false;played("etoiles");
- let left=45,score=0,lit=-1,litUntil=0,nextAt=500,ms=0,over=false,timer=0;
- const tEl=h("b",{},"45"),sEl=h("b",{},"0"),barBox=h("div",{}),board=h("div",{class:"etgrid"}),res=h("div",{class:"stack"});
+ const E45=TM(45);let left=E45,score=0,lit=-1,litUntil=0,nextAt=500,ms=0,over=false,timer=0;
+ const tEl=h("b",{},String(E45)),sEl=h("b",{},"0"),barBox=h("div",{}),board=h("div",{class:"etgrid"}),res=h("div",{class:"stack"});
  const cells=[];
  const off=()=>{if(lit>=0){cells[lit].classList.remove("on");lit=-1}};
  const light=()=>{const i=Math.floor(Math.random()*9);lit=i;cells[i].classList.add("on");litUntil=ms+900};
@@ -2583,12 +2588,12 @@ function etoilesGame(){SESSION=false;played("etoiles");
   if(!board.isConnected){clearInterval(timer);document.removeEventListener("visibilitychange",vis);document.removeEventListener("keydown",key);return}
   if(over||document.hidden)return;
   ms+=50;
-  if(ms%1000===0){left--;tEl.textContent=String(Math.max(0,left));barBox.replaceChildren(bar(Math.max(0,left),45,C.sun));if(left<=0){end();return}}
+  if(ms%1000===0){left--;tEl.textContent=String(Math.max(0,left));barBox.replaceChildren(bar(Math.max(0,left),E45,C.sun));if(left<=0){end();return}}
   if(lit>=0&&ms>=litUntil){off();nextAt=ms+400}
   if(lit<0&&ms>=nextAt)light();
  };
- barBox.replaceChildren(bar(45,45,C.sun));
- render("games",[headB(T("Étoiles de Bethléem"),C.grape,games),h("p",{class:"muted"},T("Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible.")),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},T("Au clavier : les touches 1 à 9 correspondent aux trous, dans l'ordre de lecture.")):null,h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
+ barBox.replaceChildren(bar(E45,E45,C.sun));
+ render("games",[headB(T("Étoiles de Bethléem"),C.grape,games),h("p",{class:"muted"},E45===45?T("Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible."):T("Tape l'étoile dès qu'elle s'allume. Tu as 70 secondes pour en attraper le plus possible.")),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},T("Au clavier : les touches 1 à 9 correspondent aux trous, dans l'ordre de lecture.")):null,h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
  timer=every(step,50);
 }
 
@@ -2760,7 +2765,7 @@ function gamesPuzzles(){render("games",[head(T("Jeux"),C.coral),gamesSeg("puzzle
 
 function games(mode){if(typeof mode!=="string")mode=GAMESEG;SESSION=false;GAMESEG=mode;if(mode==="mots")return gamesWords();if(mode==="puzzles")return gamesPuzzles();render("games",[head(T("Jeux"),C.coral),gamesSeg("classic"),
  h("h2",{},T("Quiz biblique")),h("div",{class:"grid3"},LV.map(([n,d,c],l)=>{const t=h("button",{type:"button",class:"tile",style:"--c:"+c+";min-height:112px"},ic("star"),h("span",{},h("b",{},n),h("br"),h("small",{},S.quiz[l]!=null?T("Record ")+S.quiz[l]+"/10":QUIZ[l].length+T(" questions"))));t.onclick=()=>{sfx.tap();play(l)};return t})),
- h("h2",{},T("Mini-jeux")),h("div",{class:"grid2"},GAMES.map(([id,n,d,i,c,f])=>{const md=id==="myst"&&mystDone()?(S.myst.ok?T("Trouvé aujourd'hui ✓ · revient demain"):T("Revient demain avec un nouveau verset")):null;const t=h("button",{type:"button",class:"tile",style:"--c:"+c},S.played[id]?null:h("span",{class:"badge"},T("Nouveau")),ic(i),h("span",{},h("b",{},n),h("br"),h("small",{},md||d)));t.onclick=()=>{sfx.tap();f()};return t}))])}
+ h("h2",{},T("Mini-jeux")),h("div",{class:"grid2"},GAMES.map(([id,n,d,i,c,f])=>{if(id==="sprint"&&S.tm==="calm")n=T("Sprint 70 s");const md=id==="myst"&&mystDone()?(S.myst.ok?T("Trouvé aujourd'hui ✓ · revient demain"):T("Revient demain avec un nouveau verset")):null;const t=h("button",{type:"button",class:"tile",style:"--c:"+c},S.played[id]?null:h("span",{class:"badge"},T("Nouveau")),ic(i),h("span",{},h("b",{},n),h("br"),h("small",{},md||d)));t.onclick=()=>{sfx.tap();f()};return t}))])}
 function result(title,line,pts,again,c,extra){reward(pts);/* à 0 point : pas de fanfare ni de colombe, un son doux */if(pts>0){sfx.win();flyDove()}else sfx.flip();const sc=h("p",{class:"score",style:"color:"+c},"+0");
 render("games",[h("div",{class:"result"},h("div",{class:"dv float",html:dove("flap"),style:"color:"+c}),h("h1",{},title),h("p",{class:"muted"},line),sc,h("p",{class:"kicker"},PLN(pts)?"points":T("point")),extra),B(T("Rejouer"),again,"block",c),B(T("Tous les jeux"),games,"ghost block")],true);let k=0;every(()=>{k=Math.min(pts,k+1);sc.textContent="+"+k},60)}
 function runQuiz({name,c,items,make,end,close}){let i=0,pts=0;
@@ -2787,7 +2792,7 @@ const step=()=>{const[name,ref,...clues]=qs[i];let n=1,over=false;const list=h("
 function bookOrder(){played("books");const bkn=x=>(typeof BK!=="undefined"&&BK&&BK[x])||x,pk=shuffle(BOOKS).slice(0,6),right=[...pk].sort((a,b)=>BOOKS.indexOf(a)-BOOKS.indexOf(b));let pos=0,miss=0;const pb=bar(0,6,C.mint),got=h("div",{class:"stack"});
 const bank=h("div",{class:"bank"},pk.map(x=>{const b=B(x,()=>{if(x===right[pos]){const hadF=document.activeElement===b;b.disabled=true;b.style.visibility="hidden";got.append(h("div",{class:"item clue",style:"box-shadow:none"},h("span",{class:"sq",style:"background:"+C.mint+";width:34px;height:34px;border-radius:11px"},h("b",{},String(BOOKS.indexOf(x)+1))),h("b",{},bkn(x))));pos++;if(hadF){const nx=[...bank.querySelectorAll("button")].find(y=>!y.disabled);if(nx)nx.focus()}pb.firstChild.style.width=pos/6*100+"%";sfx.ok();if(pos===6){burst(got);later(()=>result(miss?T("Terminé !"):T("Sans faute !"),T("Le chiffre indique la place du livre parmi les 66."),Math.max(1,6-miss),bookOrder,C.mint),700)}}else{miss++;gbad(b);toast(T("Un autre livre vient avant ")+bkn(x)+".")}},"ghost");return b}));
 render("games",[h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":T("Quitter"),onclick:games},ic("x")),pb),h("h1",{class:"prompt"},T("Range ces livres dans l'ordre de la Bible")),h("p",{class:"muted small"},T("Touche d'abord le livre qui vient en premier. Chaque erreur baisse ton score.")),bank,got],true)}
-function sprint(){played("sprint");let pts=0,cur,lock=false;const end=Date.now()+45000,clock=h("span",{class:"chip",style:"color:"+C.coral},ic("timer"),"45 s"),card=h("section",{class:"card sprint"},h("h1",{})),sc=h("p",{class:"kicker","aria-live":"polite"},T("0 point"));
+function sprint(){played("sprint");let pts=0,cur,lock=false;const end=Date.now()+TM(45)*1000,clock=h("span",{class:"chip",style:"color:"+C.coral},ic("timer"),TM(45)+" s"),card=h("section",{class:"card sprint"},h("h1",{})),sc=h("p",{class:"kicker","aria-live":"polite"},T("0 point"));
 const next=()=>{let x;do{x=pick(BOOKS)}while(x===cur);cur=x;card.firstChild.textContent=x};
 const answer=(nt,b)=>{if(lock||Date.now()>end)return;const ok=(BOOKS.indexOf(cur)>=39)===nt;pts=Math.max(0,pts+(ok?1:-1));card.classList.remove("okf","badf");card.classList.add(ok?"okf":"badf");ok?(sfx.ok(),burst(b,6)):gbad(b,false);/* le joueur voit si c'était juste, et sinon la bonne réponse */sc.textContent=(ok?T("Juste !"):BOOKS.indexOf(cur)>=39?T("Raté : c'était le Nouveau Testament"):T("Raté : c'était l'Ancien Testament"))+T(" · ")+pts+PW(T(" point"),pts);sc.style.color=ok?"":"var(--coral)";next();lock=true;later(()=>{lock=false;card.classList.remove("okf","badf")},180)};
 next();const at=B(T("Ancien Testament"),e=>answer(false,at),"block",C.grape),nt=B(T("Nouveau Testament"),e=>answer(true,nt),"block",C.sky);
