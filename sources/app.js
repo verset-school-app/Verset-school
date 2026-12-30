@@ -39,6 +39,8 @@ const DR=()=>S.drafts&&typeof S.drafts==="object"&&!Array.isArray(S.drafts)?S.dr
 const keepDraft=(k,x,n)=>{x=String(x||"");if(x.trim())DR()[k]=x.slice(0,n);else delete DR()[k]};
 const flushSave=()=>{try{localStorage.setItem("verset-school",JSON.stringify(S))}catch(e){}};addEventListener("pagehide",flushSave);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushSave()});
 /* date du jour AAAA-MM-JJ (heure locale), sans Intl : appelée des centaines de fois au démarrage */
+/* nom court du jour (« lun », « Mon ») : calculé une fois par jour de la semaine (LOCALE ne change qu'au rechargement), au lieu de 7 formatages à chaque affichage */
+const WKF={};const wkday=d=>{const g=new Date(d+"T12:00").getDay();return WKF[g]||(WKF[g]=new Date(d+"T12:00").toLocaleDateString(LOCALE,{weekday:"short"}).replace(".",""))};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);const m=d.getMonth()+1,j=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(j<10?"0":"")+j};
 const dayIndex=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const all=()=>[...VERSES,...S.mine];
@@ -1421,7 +1423,7 @@ const views={
  h("div",{class:"grid3 stats"},[[streak(),PLN(streak())?"jours de suite":"jour de suite",C.coral,"flame"],[m,PLN(m)?"versets maîtrisés":"verset maîtrisé",C.grape,"star"],[xp(),[PLN(xp())?"points":"point",h("br"),"niveau "+level()],C.sun,"bolt"]].map(([n,l,c,i])=>h("div",{class:"tile",style:"--c:"+c},ic(i),h("b",{},String(n)),h("small",{},l)))),
  h("button",{type:"button",class:"link",style:"justify-self:center",onclick:explain},"À quoi servent la flamme, les points et les étoiles ?"),
  growth(),journalItem(()=>me("bilan")),
- h("section",{class:"card"},h("h2",{},"Ta semaine"),(()=>{const tot=week.reduce((a,x)=>a+x.n,0),td=(week.find(x=>x.d===day())||{n:0}).n;return h("p",{class:"sr-only"},tot?T("Cette semaine : ")+tot+" "+T(PLN(tot)?"exercices":"exercice")+T(", dont ")+td+T(" aujourd'hui."):T("Aucun exercice cette semaine pour l'instant."))})(),h("div",{class:"week","aria-hidden":"true"},week.map(x=>h("div",{class:x.d===day()?"today":null},h("b",{style:x.n?"color:var(--fg)":"opacity:.35"},x.n?String(x.n):"·"),h("span",{},h("i",{style:"height:"+Math.max(4,x.n/max*100)+"%"+(x.d===day()?";background:"+C.coral:"")})),new Date(x.d+"T12:00").toLocaleDateString(LOCALE,{weekday:"short"}).replace(".","")))),week.every(x=>!x.n)?h("p",{class:"muted small",style:"margin:0","aria-hidden":"true"},"Aucun exercice cette semaine pour l'instant. Un seul suffit pour lancer ta courbe."):null),
+ h("section",{class:"card"},h("h2",{},"Ta semaine"),(()=>{const tot=week.reduce((a,x)=>a+x.n,0),td=(week.find(x=>x.d===day())||{n:0}).n;return h("p",{class:"sr-only"},tot?T("Cette semaine : ")+tot+" "+T(PLN(tot)?"exercices":"exercice")+T(", dont ")+td+T(" aujourd'hui."):T("Aucun exercice cette semaine pour l'instant."))})(),h("div",{class:"week","aria-hidden":"true"},week.map(x=>h("div",{class:x.d===day()?"today":null},h("b",{style:x.n?"color:var(--fg)":"opacity:.35"},x.n?String(x.n):"·"),h("span",{},h("i",{style:"height:"+Math.max(4,x.n/max*100)+"%"+(x.d===day()?";background:"+C.coral:"")})),wkday(x.d)))),week.every(x=>!x.n)?h("p",{class:"muted small",style:"margin:0","aria-hidden":"true"},"Aucun exercice cette semaine pour l'instant. Un seul suffit pour lancer ta courbe."):null),
  nextB?h("button",{type:"button",class:"item",onclick:()=>me("badges")},h("span",{class:"sq",style:"background:"+C.sun},ic(nextB[2])),h("span",{class:"grow"},h("b",{},"Prochain badge : "+nextB[0]),h("small",{},nextB[1])),ic("back","rot")):null,
   h("h2",{},"Défis"),challenges(),
   notesList(),
@@ -1505,3 +1507,7 @@ const lm=(location.hash||"").match(/^#live-([A-Z0-9]{4})$/);
 const gm=(location.hash||"").match(/^#groupe-([A-Z0-9]{4})(?:-([A-Za-z0-9%._~'()!*-]{1,400}))?$/);
 const am=(location.hash||"").match(/^#ami-([A-Z0-9]{6})$/);
 applyLook();splash();if(ONLINE&&S.on&&S.on.code)oLiveStart();if(am&&ONLINE){if(!S.seen){S.seen=true;save()}friendsHome(am[1])}else if(lm){if(!S.seen){S.seen=true;save()}liveJoin(lm[1])}else if(hm)duelInvite(hm[1],Math.min(10,+hm[2]),hm[3]?dCfgParse(hm[3]):{m:"mix",t:-1,old:1});else if(gm)groupInvite(gm[1],gm[2]?(()=>{try{return decodeURIComponent(gm[2]).replace(/-/g," ").slice(0,40)}catch(e){return gm[2].replace(/-/g," ")}})():"Groupe "+gm[1]);else if(location.hash==="#mystere"){if(!S.seen){S.seen=true;save()}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}mystery()}else if(Object.hasOwn(SHORT,location.hash)&&(S.seen||S.log.length)){const f=SHORT[location.hash];try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}f()}else S.seen||S.log.length?home():welcome(0);
+
+/* préchauffage : le tout premier formatage de date charge les données de langue du navigateur (≈ 100 ms sur un petit téléphone) ;
+   on le fait au premier moment libre après l'ouverture, pour que le premier appui sur Progrès soit immédiat */
+(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{for(let i=0;i<7;i++)wkday(day(-i))}catch(e){}},{timeout:5000});
