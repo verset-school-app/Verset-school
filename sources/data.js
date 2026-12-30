@@ -97,7 +97,7 @@ const QUIZ=[`Qui a construit l'arche ?|Noé|Moïse|Abraham|David|Genèse 6:14|Di
 Qui a vaincu Goliath ?|David|Saül|Samson|Josué|1 Samuel 17:49|Le jeune David l'a vaincu avec une fronde et une pierre, en comptant sur l'Éternel.
 Dans quelle ville Jésus est-il né ?|Bethléem|Nazareth|Jérusalem|Capernaüm|Matthieu 2:1|Bethléem en Judée, la ville de David, comme l'annonçait le prophète Michée. La Segond écrit « Bethléhem ».
 Qui est le premier homme ?|Adam|Abel|Noé|Seth|Genèse 2:7|Dieu forma l'homme de la poussière de la terre. Il porte le nom d'Adam.
-Combien d'apôtres Jésus a-t-il choisis ?|12|7|10|40|Luc 6:13|Après une nuit de prière, Jésus choisit douze disciples qu'il nomma apôtres.
+Combien d'apôtres Jésus a-t-il choisis ?|12|7|10|5|Luc 6:13|Après une nuit de prière, Jésus choisit douze disciples qu'il nomma apôtres.
 Qui a reçu les dix commandements ?|Moïse|Aaron|Élie|Abraham|Exode 20:1|Dieu les donna à Moïse sur le mont Sinaï.
 Quel est le premier livre de la Bible ?|Genèse|Exode|Matthieu|Psaumes|Genèse 1:1|Genèse signifie « origine » : le livre raconte la création et les débuts de l'humanité.
 Qui a été avalé par un grand poisson ?|Jonas|Pierre|Élisée|Amos|Jonas 2:1|Jonas fuyait la mission que Dieu lui avait confiée : prêcher à Ninive.
@@ -106,10 +106,10 @@ Qui a livré Jésus pour de l'argent ?|Judas|Pierre|Thomas|Pilate|Matthieu 26:15
 Qui a été jeté dans la fosse aux lions ?|Daniel|Joseph|Jérémie|Paul|Daniel 6:22|Daniel continua de prier malgré l'interdiction du roi, et Dieu ferma la gueule des lions.
 À Cana, Jésus a changé l'eau en…|vin|huile|lait|miel|Jean 2:11|C'est le premier miracle de Jésus raconté par Jean, lors d'un mariage.
 Qui a renié Jésus trois fois ?|Pierre|Jean|André|Judas|Matthieu 26:75|Jésus le lui avait annoncé. Plus tard, Jésus ressuscité l'a restauré (Jean 21).
-Avec combien de pains Jésus a-t-il nourri les 5000 hommes ?|5|2|7|12|Matthieu 14:17|Cinq pains et deux poissons ont nourri environ 5000 hommes, sans compter les femmes et les enfants.
+Avec combien de pains Jésus a-t-il nourri les 5000 hommes ?|5|10|7|12|Matthieu 14:17|Cinq pains et deux poissons ont nourri environ 5000 hommes, sans compter les femmes et les enfants.
 Qui a étendu la main sur la mer pour la fendre ?|Moïse|Josué|Élie|Aaron|Exode 14:21|L'Éternel fit souffler un vent d'orient toute la nuit et ouvrit un passage à sec.
 Comment s'appelle la première femme ?|Ève|Sara|Rébecca|Rachel|Genèse 3:20|Adam lui donna ce nom, car elle a été la mère de tous les vivants.
-Combien de jours Jonas est-il resté dans le poisson ?|3|1|7|40|Jonas 2:1|Jésus reprend ce signe pour annoncer sa propre résurrection (Matthieu 12:40).
+Combien de jours Jonas est-il resté dans le poisson ?|3|12|7|40|Jonas 2:1|Jésus reprend ce signe pour annoncer sa propre résurrection (Matthieu 12:40).
 Qui a baptisé Jésus ?|Jean-Baptiste|Pierre|André|Jacques|Matthieu 3:13|Jésus vint de Galilée jusqu'au Jourdain pour être baptisé par Jean.
 Dans quel jardin Dieu a-t-il placé Adam ?|Éden|Gethsémané|Canaan|Sichem|Genèse 2:15|Dieu plaça l'homme dans le jardin d'Éden pour le cultiver et le garder.
 Qui a tué Abel ?|Caïn|Seth|Cham|Ésaü|Genèse 4:8|Caïn, son frère aîné, jaloux parce que Dieu avait regardé favorablement l'offrande d'Abel.
@@ -158,7 +158,7 @@ Sur quel mont Élie a-t-il affronté les prophètes de Baal ?|Carmel|Sinaï|Hore
 Qui a été choisi pour remplacer Judas ?|Matthias|Barnabas|Silas|Étienne|Actes 1:26|Les apôtres prièrent puis tirèrent au sort entre Joseph Barsabas et Matthias.
 Qui fut le premier martyr chrétien ?|Étienne|Jacques|Pierre|Philippe|Actes 7:60|Étienne fut lapidé en priant pour ceux qui le tuaient.
 Qui a vécu 969 ans ?|Mathusalem|Noé|Adam|Hénoc|Genèse 5:27|C'est la vie la plus longue mentionnée dans la Bible. La Segond écrit son nom « Metuschélah ».
-Avec combien d'hommes Gédéon a-t-il vaincu Madian ?|300|3000|120|1000|Juges 7:7|Dieu réduisit l'armée de 32 000 à 300 hommes, pour que la victoire lui soit attribuée.
+Avec combien d'hommes Gédéon a-t-il vaincu Madian ?|300|3000|500|1000|Juges 7:7|Dieu réduisit l'armée de 32 000 à 300 hommes, pour que la victoire lui soit attribuée.
 Sur quelle île Jean a-t-il reçu l'Apocalypse ?|Patmos|Chypre|Crète|Malte|Apocalypse 1:9|Jean y était exilé « à cause de la parole de Dieu ».
 Comment s'appelait le beau-père de Moïse ?|Jéthro|Laban|Hur|Koré|Exode 3:1|Jéthro était prêtre de Madian ; il conseilla Moïse de déléguer (Exode 18).
 Quel roi a vu une main écrire sur le mur ?|Belschatsar|Nebucadnetsar|Darius|Cyrus|Daniel 5:25|« Mené, Mené, Thekel, Upharsin » : Daniel annonça la fin de son règne.
