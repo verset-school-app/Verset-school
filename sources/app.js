@@ -60,7 +60,7 @@ const shield=()=>{if(!S.shield||typeof S.shield!=="object")S.shield={n:0,used:[]
 const actDays=()=>{const s=new Set([...oldDays(),...S.log.map(x=>x.d)]);(S.shield&&S.shield.used||[]).forEach(d=>s.add(d));return s};
 function shieldEarn(){const sh=shield(),n=streak();if(sh.ed===day()||sh.n>=SHMAX)return false;if(n===3||(n>0&&n%7===0)){sh.n++;sh.ed=day();S.shieldNote="earn";save();track("bouclier-gagne","Bouclier gagné");return true}return false}
 function shieldCheck(){const sh=shield();if(!sh.n||!S.log.length)return;const s=actDays();if(s.has(day(-1)))return;let k=-2;while(k>-40&&!s.has(day(k)))k--;if(!s.has(day(k)))return;const miss=-k-1;if(miss>sh.n)return;let run=0,j=k;while(s.has(day(j))){run++;j--}if(run<2)return;
- for(let m=1;m<=miss;m++)sh.used.push(day(-m));sh.used=sh.used.slice(-60);sh.n-=miss;S.shieldNote="used:"+miss;save();track("bouclier-utilise","Bouclier utilisé")}
+ for(let m=1;m<=miss;m++)sh.used.push(day(-m));/* jours protégés : tous gardés (une longue série en compte beaucoup ; les oublier casserait la flamme) */sh.used=[...new Set(sh.used.filter(x=>typeof x==="string"))].sort().slice(-3000);sh.n-=miss;S.shieldNote="used:"+miss;save();track("bouclier-utilise","Bouclier utilisé")}
 function streak(){const s=actDays();let n=0,k=s.has(day())?0:-1;while(s.has(day(k))){n++;k--}return n}
 const xp=()=>S.log.reduce((t,x)=>t+(x.ok?10:3),0)+(S.bonus||0);
 const level=()=>Math.floor(xp()/100)+1;
