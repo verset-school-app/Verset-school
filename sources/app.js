@@ -214,7 +214,7 @@ else n=[h("h1",{},"Quel rythme te convient ?"),h("p",{class:"muted"},"Quelques m
 render("home",[dots,n,step?h("button",{type:"button",class:"link",onclick:()=>welcome(step-1)},"Retour"):h("button",{type:"button",class:"link",onclick:()=>end(S.goal)},"Passer la présentation")],true)}
 
 /* ---------- accueil ---------- */
-function ring(a,b){const r=26,L=2*Math.PI*r,p=Math.min(1,b?a/b:0);return h("span",{html:`<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="${a}${T(" sur ")}${b}"><circle class="bg" cx="32" cy="32" r="${r}"/><circle class="fg" cx="32" cy="32" r="${r}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}"/><text x="32" y="37" text-anchor="middle">${Math.min(a,b)}/${b}</text></svg>`})}
+function ring(a,b,lbl){const r=26,L=2*Math.PI*r,p=Math.min(1,b?a/b:0);return h("span",{html:`<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="${lbl?T(lbl)+(LANG==="fr"?" : ":": "):""}${a}${T(" sur ")}${b}"><circle class="bg" cx="32" cy="32" r="${r}"/><circle class="fg" cx="32" cy="32" r="${r}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}"/><text x="32" y="37" text-anchor="middle">${Math.min(a,b)}/${b}</text></svg>`})}
 let SESSION=false;
 let REVIEW=false;const REVIEWED=new Set();
 const reviewLeft=()=>dueList().filter(v=>!REVIEWED.has(v.id)).filter(kidsOK);
@@ -242,7 +242,7 @@ render("home",[
  journalLine(),
  growthLine(),
  listenLine(),
- h("section",{class:"card",style:"display:flex;align-items:center;gap:14px"},ring(n,S.goal),h("div",{class:"grow stack",style:"gap:6px"},h("h2",{},n>=S.goal?"Objectif atteint !":"Objectif du jour"),h("p",{class:"muted small"},"Niveau "+level()+" · encore "+(100-xp()%100)+(PLN(100-xp()%100)?" points pour le suivant":" point pour le suivant")),bar(xp()%100,100,C.sun,"Avancée vers le niveau suivant"))),
+ h("section",{class:"card",style:"display:flex;align-items:center;gap:14px"},ring(n,S.goal,"Objectif du jour"),h("div",{class:"grow stack",style:"gap:6px"},h("h2",{},n>=S.goal?"Objectif atteint !":"Objectif du jour"),h("p",{class:"muted small"},"Niveau "+level()+" · encore "+(100-xp()%100)+(PLN(100-xp()%100)?" points pour le suivant":" point pour le suivant")),bar(xp()%100,100,C.sun,"Avancée vers le niveau suivant"))),
  pathTeaser(),
  togetherCard()])}
 function session(step=0){SESSION=true;
@@ -793,7 +793,7 @@ function rebusGame(){SESSION=false;played("rebus");
    else{tries++;inp.value="";gbad(inp);hint.textContent=tries>=2?"Le mot commence par « "+ans[0]+" » et compte "+ans.length+" lettres.":"Pas tout à fait, essaie encore."}
   };
   inp.onkeydown=e=>{if(e.key==="Enter")check()};
-  box.append(h("p",{class:"muted"},"Trouve le mot caché dans ces images."),h("div",{class:"rb-em","aria-label":"Indice en images"},em),h("p",{class:"muted small"},"Rébus "+(st.n+1)+" sur "+list.length+". Écris le mot en une seule fois."),inp,
+  box.append(h("p",{class:"muted"},"Trouve le mot caché dans ces images."),h("div",{class:"rb-em",role:"group","aria-label":"Indice en images"},em),h("p",{class:"muted small"},"Rébus "+(st.n+1)+" sur "+list.length+". Écris le mot en une seule fois."),inp,
    B("Valider",check,"block",C.sun),
    B("Indice",()=>{hint.textContent="Le mot commence par « "+ans[0]+" » et compte "+ans.length+" lettres."},"ghost block"),hint);
  };

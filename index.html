@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KHy+ABIfXN0NQ9iXjE1SQsEa/KvL19mxRKA7WnUia9Y=' 'sha256-WAErdaRuvhQXZofowtxjizpan1QBdVLqUcpeSPF9NGA=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KHy+ABIfXN0NQ9iXjE1SQsEa/KvL19mxRKA7WnUia9Y=' 'sha256-MYXvw5D0mpjmHF2rXzf2YpC3YZ0XqSYSAYrWtOuM8gc=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1891,7 +1891,7 @@ else n=[h("h1",{},T("Quel rythme te convient ?")),h("p",{class:"muted"},T("Quelq
 render("home",[dots,n,step?h("button",{type:"button",class:"link",onclick:()=>welcome(step-1)},T("Retour")):h("button",{type:"button",class:"link",onclick:()=>end(S.goal)},T("Passer la présentation"))],true)}
 
 /* ---------- accueil ---------- */
-function ring(a,b){const r=26,L=2*Math.PI*r,p=Math.min(1,b?a/b:0);return h("span",{html:`<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="${a}${T(" sur ")}${b}"><circle class="bg" cx="32" cy="32" r="${r}"/><circle class="fg" cx="32" cy="32" r="${r}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}"/><text x="32" y="37" text-anchor="middle">${Math.min(a,b)}/${b}</text></svg>`})}
+function ring(a,b,lbl){const r=26,L=2*Math.PI*r,p=Math.min(1,b?a/b:0);return h("span",{html:`<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="${lbl?T(lbl)+(LANG==="fr"?" : ":": "):""}${a}${T(" sur ")}${b}"><circle class="bg" cx="32" cy="32" r="${r}"/><circle class="fg" cx="32" cy="32" r="${r}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}"/><text x="32" y="37" text-anchor="middle">${Math.min(a,b)}/${b}</text></svg>`})}
 let SESSION=false;
 let REVIEW=false;const REVIEWED=new Set();
 const reviewLeft=()=>dueList().filter(v=>!REVIEWED.has(v.id)).filter(kidsOK);
@@ -1919,7 +1919,7 @@ render("home",[
  journalLine(),
  growthLine(),
  listenLine(),
- h("section",{class:"card",style:"display:flex;align-items:center;gap:14px"},ring(n,S.goal),h("div",{class:"grow stack",style:"gap:6px"},h("h2",{},n>=S.goal?T("Objectif atteint !"):T("Objectif du jour")),h("p",{class:"muted small"},T("Niveau ")+level()+T(" · encore ")+(100-xp()%100)+(PLN(100-xp()%100)?T(" points pour le suivant"):T(" point pour le suivant"))),bar(xp()%100,100,C.sun,T("Avancée vers le niveau suivant")))),
+ h("section",{class:"card",style:"display:flex;align-items:center;gap:14px"},ring(n,S.goal,T("Objectif du jour")),h("div",{class:"grow stack",style:"gap:6px"},h("h2",{},n>=S.goal?T("Objectif atteint !"):T("Objectif du jour")),h("p",{class:"muted small"},T("Niveau ")+level()+T(" · encore ")+(100-xp()%100)+(PLN(100-xp()%100)?T(" points pour le suivant"):T(" point pour le suivant"))),bar(xp()%100,100,C.sun,T("Avancée vers le niveau suivant")))),
  pathTeaser(),
  togetherCard()])}
 function session(step=0){SESSION=true;
@@ -2470,7 +2470,7 @@ function rebusGame(){SESSION=false;played("rebus");
    else{tries++;inp.value="";gbad(inp);hint.textContent=tries>=2?T("Le mot commence par « ")+ans[0]+T(" » et compte ")+ans.length+T(" lettres."):T("Pas tout à fait, essaie encore.")}
   };
   inp.onkeydown=e=>{if(e.key==="Enter")check()};
-  box.append(h("p",{class:"muted"},T("Trouve le mot caché dans ces images.")),h("div",{class:"rb-em","aria-label":T("Indice en images")},em),h("p",{class:"muted small"},T("Rébus ")+(st.n+1)+T(" sur ")+list.length+T(". Écris le mot en une seule fois.")),inp,
+  box.append(h("p",{class:"muted"},T("Trouve le mot caché dans ces images.")),h("div",{class:"rb-em",role:"group","aria-label":T("Indice en images")},em),h("p",{class:"muted small"},T("Rébus ")+(st.n+1)+T(" sur ")+list.length+T(". Écris le mot en une seule fois.")),inp,
    B(T("Valider"),check,"block",C.sun),
    B(T("Indice"),()=>{hint.textContent=T("Le mot commence par « ")+ans[0]+T(" » et compte ")+ans.length+T(" lettres.")},"ghost block"),hint);
  };
