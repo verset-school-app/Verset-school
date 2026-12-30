@@ -15,4 +15,5 @@ for(const [ref,txt,isEx] of D.V){const s=SRC[ref];if(!s){E.push('pas de source :
 for(const [nm,st] of [['contexte',D.R],['Prier avec la Bible',D.P],['guide de prière',D.G]])for(const [ref,txt] of Object.entries(st)){const s=SRC[ref];if(!s)continue;n++;
  const a=cap(N(txt)),z=cap(N(s));if(a===z||inn(z,a))continue;E.push(nm+' '+ref+' : diffère de la source : '+N(txt).slice(0,90))}
 if(n<650)E.push('trop peu de textes vérifiés : '+n);
+if(!('Jude 20-21' in D.P))E.push('Jude 20-21 absent de Prier avec la Bible');
 console.log('ERRORS',JSON.stringify(E.slice(0,30)),E.length?E.length:'',n,ex);await b.close()})()
