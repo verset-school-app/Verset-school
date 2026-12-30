@@ -202,7 +202,7 @@ document.body.append(w);const sp=h("div",{style:"height:"+(w.offsetHeight+12)+"p
 function quote(ref){const t=REFTXT[ref]||((all().find(v=>v.ref===ref)||{}).txt);return h("div",{class:"quote"},t?h("p",{class:"verse",style:"font-size:1rem"},"« "+(t.length>340?t.slice(0,337)+"…":t)+" »"):null,h("p",{class:"refl"},t?null:"À vérifier dans ta Bible : ",h("a",{href:bgUrl(ref),target:"_blank",rel:"noopener"},ref+" · Segond 1910",ic("ext"))))}
 /* ---------- présentation ---------- */
 function welcome(step=0){const end=g=>{if(!S.name)return welcome(1);S.goal=g;S.seen=true;save();flyDove();home()};
-const dots=h("div",{class:"steps","aria-label":"Étape "+(step+1)+" sur 5"},[0,1,2,3,4].map(k=>h("i",{class:k===step?"on":""})));
+const dots=h("div",{class:"steps",role:"img","aria-label":"Étape "+(step+1)+" sur 5"},[0,1,2,3,4].map(k=>h("i",{class:k===step?"on":""})));
 const choice=(c,icn,t,sub,f)=>{const b=h("button",{type:"button",class:"item"},h("span",{class:"sq",style:"background:"+c},ic(icn)),h("span",{class:"grow"},h("b",{},t),h("small",{},sub)));b.onclick=()=>{sfx.tap();f()};return b};
 let n;
 if(step===0)n=[h("section",{class:"hero center",style:"--c:"+C.grape},h("div",{class:"big-dove float",html:dove("flap")}),h("h1",{},"Garde la Parole dans ton cœur"),h("p",{},"Apprends la Bible par cœur, un verset court à la fois, en jouant."),h("p",{class:"verse"},"« Je serre ta parole dans mon coeur, Afin de ne pas pécher contre toi. »"),h("p",{class:"kicker"},"Psaume 119:11")),langPick(welcome),B("C'est parti",()=>welcome(1),"block")];
@@ -807,7 +807,7 @@ const scramble=w=>{const a=[...w];let s=w;for(let k=0;k<20&&s===w;k++)s=shuffle(
 function anagramGame(){SESSION=false;played("anagramme");
  const LEFT=TM(60);let left=LEFT,score=0,found=[],cur=null,queue=[],running=false,over=false,timer=0;
  const tEl=h("b",{},String(LEFT)),sEl=h("b",{},"0"),barBox=h("div",{}),area=h("div",{class:"stack"}),foundEl=h("div",{class:"row",style:"flex-wrap:wrap;gap:8px"});
- const scrEl=h("div",{class:"anag-l","aria-label":"Lettres mélangées"}),fb=h("p",{class:"muted small","aria-live":"polite"});
+ const scrEl=h("div",{class:"anag-l",role:"group","aria-label":"Lettres mélangées"}),fb=h("p",{class:"muted small","aria-live":"polite"});
  const inp=h("input",{id:"anin",type:"text",maxlength:"40",autocorrect:"off",spellcheck:"false",enterkeyhint:"done",placeholder:"Ta réponse",autocomplete:"off",autocapitalize:"characters","aria-label":"Ta réponse"});
  const paint=()=>barBox.replaceChildren(bar(Math.max(0,left),LEFT,C.sun,"Temps restant (secondes)"));
  const tickTxt=()=>{tEl.textContent=String(Math.max(0,left));paint()};
