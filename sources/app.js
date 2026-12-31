@@ -375,8 +375,8 @@ function checkBadges(){if(typeof S==="undefined")return;let got;try{got=badges()
 const busy=()=>document.querySelector(".bdgpop")||document.querySelector(".splash")||(document.body.classList.contains("focus")&&!document.querySelector("main .result"));
 function showNextBadge(){if(!bQueue.length||busy()){if(bQueue.length)setTimeout(showNextBadge,800);return}
  const b=bQueue.shift();let el;const close=()=>{el.remove();setTimeout(showNextBadge,250)};
- el=h("div",{class:"bdgpop",role:"alertdialog","aria-modal":"true","aria-label":b.t,_close:()=>close()},
-  h("div",{class:"bdgbox"},h("span",{class:"md big"},ic(b.i)),h("p",{class:"kicker"},b.t),h("h2",{},b.n),h("p",{class:"muted"},b.d),
+ el=h("div",{class:"bdgpop",role:"alertdialog","aria-modal":"true","aria-labelledby":"bdgk bdgn","aria-describedby":"bdgd",_close:()=>close()},
+  h("div",{class:"bdgbox"},h("span",{class:"md big"},ic(b.i)),h("p",{class:"kicker",id:"bdgk"},b.t),h("h2",{id:"bdgn"},b.n),h("p",{class:"muted",id:"bdgd"},b.d),
    B("Super !",close,"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>{close();me()}},"Voir tous mes badges")));
  document.body.append(el);try{sfx.win();burst(el.querySelector(".md"),18)}catch(e){}el.querySelector("button").focus()}
 function explain(){render(tab||"me",[h("div",{class:"top"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Retour",onclick:()=>history.length&&tab==="home"?home():me()},ic("back")),h("h1",{},"Comment ça marche")),
@@ -1419,12 +1419,12 @@ function inviteScreen(){render("home",[h("div",{class:"top"},h("button",{type:"b
 function plusPop(){if(S.plusPop||Object.keys(S.sess||{}).length<3)return;
  setTimeout(()=>{if(S.plusPop||document.querySelector(".pluspop"))return;S.plusPop=true;save();track("plus-fenetre","Plus : fenêtre vue");
   const close=()=>d.remove();
-  const d=h("div",{class:"pluspop",role:"dialog","aria-modal":"true","aria-labelledby":"plust",style:"position:fixed;inset:0;z-index:60;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},
+  const d=h("div",{class:"pluspop",role:"dialog","aria-modal":"true","aria-labelledby":"plust","aria-describedby":"plusd",style:"position:fixed;inset:0;z-index:60;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},
    h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center;position:relative"},
     h("button",{type:"button",class:"x","aria-label":"Fermer",style:"position:absolute;right:10px;top:10px",onclick:close},ic("x")),
     h("span",{class:"sq",style:"background:"+C.sun+";margin:4px auto 0"},ic("star")),
     h("h2",{id:"plust"},"Bientôt : Verset School Plus"),
-    h("p",{class:"muted small"},"Le mode écoute sur tous les thèmes, les duels illimités et d'autres options. La Parole reste gratuite."),
+    h("p",{class:"muted small",id:"plusd"},"Le mode écoute sur tous les thèmes, les duels illimités et d'autres options. La Parole reste gratuite."),
     B("Voir ce qui est prévu",()=>{close();plusScreen()},"block",C.sun),
     h("button",{type:"button",class:"link",onclick:close},"Plus tard")));
   d.addEventListener("click",e=>{if(e.target===d)close()});document.body.append(d)},1800)}
@@ -1472,7 +1472,7 @@ window.addEventListener("offline",()=>toast("Hors connexion : tes versets, tes j
 window.addEventListener("online",()=>toast("Connexion retrouvée.",2000));
 /* Bouton retour : demander confirmation avant de quitter l'appli */
 let leaving=false;
-function askQuit(){if(document.querySelector(".quitdlg"))return;const d=h("div",{class:"quitdlg",role:"alertdialog","aria-modal":"true","aria-labelledby":"quitt",style:"position:fixed;inset:0;z-index:60;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center"},h("h2",{id:"quitt"},"Tu veux quitter Verset School ?"),h("p",{class:"muted small"},"Ta progression reste enregistrée sur ce téléphone."),B("Rester",()=>d.remove(),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>{const n=trapped?2:1;trapped=false;leaving=true;d.remove();history.go(-n);setTimeout(()=>{if(leaving){leaving=false;toast("Pour quitter, ferme l'appli depuis ton téléphone.")}},700)}},"Quitter")));d.addEventListener("click",e=>{if(e.target===d)d.remove()});document.body.append(d)}
+function askQuit(){if(document.querySelector(".quitdlg"))return;const d=h("div",{class:"quitdlg",role:"alertdialog","aria-modal":"true","aria-labelledby":"quitt","aria-describedby":"quitd",style:"position:fixed;inset:0;z-index:60;background:rgba(10,12,35,.55);display:flex;align-items:center;justify-content:center;padding:18px"},h("div",{class:"card",style:"max-width:360px;width:100%;text-align:center"},h("h2",{id:"quitt"},"Tu veux quitter Verset School ?"),h("p",{class:"muted small",id:"quitd"},"Ta progression reste enregistrée sur ce téléphone."),B("Rester",()=>d.remove(),"block",C.grape),h("button",{type:"button",class:"link",onclick:()=>{const n=trapped?2:1;trapped=false;leaving=true;d.remove();history.go(-n);setTimeout(()=>{if(leaving){leaving=false;toast("Pour quitter, ferme l'appli depuis ton téléphone.")}},700)}},"Quitter")));d.addEventListener("click",e=>{if(e.target===d)d.remove()});document.body.append(d)}
 /* Chrome ignore une entrée d'historique créée sans geste de l'utilisateur, puis laisse sortir de l'appli au retour.
    L'entrée « piège » n'est donc créée que pendant un geste (toucher relâché, clic, touche), jamais dans l'événement retour. */
 let trapped=false;
