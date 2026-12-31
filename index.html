@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KHy+ABIfXN0NQ9iXjE1SQsEa/KvL19mxRKA7WnUia9Y=' 'sha256-mPYigVBjLcizIh+C06CceP2j3gGLu/w8jL1f3mQ2FJw=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KHy+ABIfXN0NQ9iXjE1SQsEa/KvL19mxRKA7WnUia9Y=' 'sha256-zWO0CKyfuwG8J7dR04tWW+AkeaweVO9ABatGK1GNnLo=' 'sha256-J3sGDQEzGqweGj1l3ECzrstLlRCGFAUOXmdeWxOvJk8=' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://verset-school.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://verset-school.goatcounter.com https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:8085 http://127.0.0.1:9099; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A45F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2462,8 +2462,8 @@ function arcadeDove(){SESSION=false;played("colombe");
  };
  render("games",[headB(T("La colombe"),C.sky,games),
   h("p",{class:"muted"},T("Touche l'écran pour faire voler la colombe. Attrape les fruits de l'Esprit dans l'ordre du verset (Galates 5:22-23). Le mot demandé est écrit au-dessus du jeu. Les autres fruits ne comptent pas, et les épines te coûtent une vie.")),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},T("Au clavier : barre d'espace pour voler.")):null,
-  h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sky},T("Attrape : "),targetEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),countEl)),
-  h("div",{class:"row",style:"justify-content:space-between;margin:6px auto 0;max-width:520px"},h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl),h("span",{class:"chip",style:"color:"+C.sun},T("Meilleur "),bEl)),
+  h("div",{class:"row",style:"justify-content:space-between;width:100%;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sky},T("Attrape : "),targetEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),countEl)),
+  h("div",{class:"row",style:"justify-content:space-between;width:100%;margin:6px auto 0;max-width:520px"},h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl),h("span",{class:"chip",style:"color:"+C.sun},T("Meilleur "),bEl)),
   info,cv,res]);
  draw();
  timer=gLoop(cv,step,st);
@@ -2532,7 +2532,7 @@ function anagramGame(){SESSION=false;played("anagramme");
  inp.onkeydown=e=>{if(e.key==="Enter")check()};
  const start=()=>{if(running||over)return;running=true;showWord();timer=every(tick,1000)};
  area.append(h("p",{class:"muted"},T("Remets les lettres dans l'ordre pour trouver le mot biblique. Chaque bonne réponse ajoute 3 secondes, chaque erreur en retire 2. Après chaque mot, complète un petit verset pour gagner 5 secondes.")),B(T("Commencer"),start,"block",C.sun));
- render("games",[headB(T("Mots brouillés"),C.sun,games),h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,area]);
+ render("games",[headB(T("Mots brouillés"),C.sun,games),h("div",{class:"row",style:"justify-content:space-between;width:100%;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,area]);
  paint();
 }
 
@@ -2589,7 +2589,7 @@ function mannaGame(){SESSION=false;played("manne");const MT=TM(60);
   }
   draw();
  };
- render("games",[headB(T("Attrape la manne"),C.coral,games),h("p",{class:"muted"},(MT===60?T("Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 60 secondes, 3 vies."):T("Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 90 secondes, 3 vies."))),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},T("Au clavier : flèches gauche et droite.")):null,h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl),h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl)),cv,res]);
+ render("games",[headB(T("Attrape la manne"),C.coral,games),h("p",{class:"muted"},(MT===60?T("Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 60 secondes, 3 vies."):T("Déplace le panier avec le doigt. Attrape la manne blanche et évite les pierres. 90 secondes, 3 vies."))),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},T("Au clavier : flèches gauche et droite.")):null,h("div",{class:"row",style:"justify-content:space-between;width:100%;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl),h("span",{class:"chip",style:"color:"+C.coral},ic("heart"),lEl)),cv,res]);
  draw();
  timer=gLoop(cv,step,st);
 }
@@ -2616,7 +2616,7 @@ function etoilesGame(){SESSION=false;played("etoiles");
   if(lit<0&&ms>=nextAt)light();
  };
  barBox.replaceChildren(bar(E45,E45,C.sun,T("Temps restant (secondes)")));
- render("games",[headB(T("Étoiles de Bethléem"),C.grape,games),h("p",{class:"muted"},E45===45?T("Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible."):T("Tape l'étoile dès qu'elle s'allume. Tu as 70 secondes pour en attraper le plus possible.")),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},T("Au clavier : les touches 1 à 9 correspondent aux trous, dans l'ordre de lecture.")):null,h("div",{class:"row",style:"justify-content:space-between;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
+ render("games",[headB(T("Étoiles de Bethléem"),C.grape,games),h("p",{class:"muted"},E45===45?T("Tape l'étoile dès qu'elle s'allume. Tu as 45 secondes pour en attraper le plus possible."):T("Tape l'étoile dès qu'elle s'allume. Tu as 70 secondes pour en attraper le plus possible.")),matchMedia("(hover:hover) and (pointer:fine)").matches?h("p",{class:"muted small"},T("Au clavier : les touches 1 à 9 correspondent aux trous, dans l'ordre de lecture.")):null,h("div",{class:"row",style:"justify-content:space-between;width:100%;max-width:520px;margin:0 auto"},h("span",{class:"chip",style:"color:"+C.sun},ic("timer"),tEl),h("span",{class:"chip",style:"color:"+C.mint},ic("star"),sEl)),barBox,board,res]);
  timer=every(step,50);
 }
 
