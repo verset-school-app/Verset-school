@@ -97,6 +97,8 @@ function applyLook(){document.documentElement.style.fontSize={big:"112.5%",xl:"1
  if(!document.querySelector(".amb"))document.body.prepend(h("div",{class:"amb","aria-hidden":"true"},h("i"),h("i")));
  requestAnimationFrame(()=>{const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=getComputedStyle(r).getPropertyValue("--bg").trim()||"#6A45F5"})}
 setInterval(()=>{if(S.nightAuto)applyLook()},60000);
+/* mode Auto : le téléphone passe en sombre ou en clair, appli ouverte : la barre d'état suit la page */
+try{const mq=matchMedia("(prefers-color-scheme: dark)"),cb=()=>applyLook();mq.addEventListener?mq.addEventListener("change",cb):mq.addListener(cb)}catch(e){}
 /* passage à minuit, appli restée ouverte : l'accueil passe au nouveau jour (séance, objectif, verset mystère) ; jamais pendant un exercice */
 let shownDay=day();const dayCheck=()=>{if(document.hidden)return;const d=day();if(d===shownDay)return;shownDay=d;if(tab==="home"&&!document.body.classList.contains("focus")&&!document.querySelector("[aria-modal=true],.sheet,.splash"))home()};setInterval(dayCheck,60000);document.addEventListener("visibilitychange",dayCheck);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.nightAuto)applyLook()});
 function langPick(){return h("div",{class:"chips",role:"group","aria-label":"Langue · Language · Idioma"},LANGS.map(([c,n])=>{const b=h("button",{type:"button","aria-pressed":String(c===LANG),lang:c},n);b.onclick=()=>{if(c!==LANG){sfx.tap();setLang(c)}};return b}))}
