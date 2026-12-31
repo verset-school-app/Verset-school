@@ -692,8 +692,8 @@ function mmBuild(seed,N=10,count=6){
 }
 function mmDay(){const s=S.mm&&S.mm.d===day()?S.mm:{d:day(),f:[],done:false};S.mm=s;return s}
 function mmGame(){SESSION=false;played("mm");
- const P=mmBuild(day()+"-mm"),st=mmDay(),N=P.N,cells=[],grid=h("div",{class:"mmg",style:"grid-template-columns:repeat("+N+",1fr)"});
- for(let i=0;i<N;i++){cells.push([]);for(let j=0;j<N;j++){const c=h("div",{class:"mmc"},P.g[i][j]);c.dataset.r=i;c.dataset.c=j;cells[i].push(c);grid.append(c)}}
+ const P=mmBuild(day()+"-mm"),st=mmDay(),N=P.N,cells=[],grid=h("div",{class:"mmg",role:"grid","aria-label":"Grille de lettres",style:"grid-template-columns:repeat("+N+",1fr)"});
+ for(let i=0;i<N;i++){cells.push([]);const row=h("div",{role:"row",style:"display:contents"});grid.append(row);for(let j=0;j<N;j++){const c=h("div",{class:"mmc",role:"gridcell",tabindex:i+j===0?"0":"-1","aria-label":P.g[i][j]+T(", ligne ")+(i+1)+T(", colonne ")+(j+1)},P.g[i][j]);c.dataset.r=i;c.dataset.c=j;cells[i].push(c);row.append(c)}}
  const prog=h("p",{class:"muted small","aria-live":"polite"}),barBox=h("div",{}),quotes=h("div",{class:"stack"}),finEl=h("div",{}),hintTxt=h("p",{class:"muted small","aria-live":"polite"}),wordsH=h("h2",{},"Versets trouvés");
  wordsH.hidden=true;
  const chips=P.pl.map(p=>h("span",{class:"chip",style:"color:"+C.mint},p.word.length+" lettres"));
@@ -712,18 +712,23 @@ function mmGame(){SESSION=false;played("mm");
  const cellAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.dataset&&t.dataset.r!==undefined?[+t.dataset.r,+t.dataset.c]:null};
  const paint=()=>{cells.forEach(row=>row.forEach(c=>c.classList.remove("on")));if(!start)return;(pathOf(start,cur||start)||[start]).forEach(([a,b])=>cells[a][b].classList.add("on"))};
  const finish=()=>{if(!start)return;let pth=pathOf(start,cur||start)||[start];start=null;cur=null;paint();
-  if(pth.length<2){const t=pth[0];if(anchor&&(anchor[0]!==t[0]||anchor[1]!==t[1])){const p2=pathOf(anchor,t);anchor=null;clearAnc();if(!p2){gbad(grid,false);return}pth=p2}else{clearAnc();if(anchor){anchor=null;return}anchor=t;cells[t[0]][t[1]].classList.add("anc");return}}else{anchor=null;clearAnc()}
+  if(pth.length<2){const t=pth[0];if(anchor&&(anchor[0]!==t[0]||anchor[1]!==t[1])){const p2=pathOf(anchor,t);anchor=null;clearAnc();if(!p2){gbad(grid,false);return}pth=p2}else{clearAnc();if(anchor){anchor=null;hintTxt.textContent="Choix de la première lettre annulé.";return}anchor=t;cells[t[0]][t[1]].classList.add("anc");hintTxt.textContent=T("Première lettre : ")+P.g[t[0]][t[1]]+T(". Choisis maintenant la dernière lettre du mot.");return}}else{anchor=null;clearAnc()}
   const s=pth.map(([a,b])=>P.g[a][b]).join(""),idx=P.pl.findIndex(p=>!p.found&&(p.word===s||p.word===[...s].reverse().join("")));
-  if(idx<0){gbad(grid,false);return}
+  if(idx<0){gbad(grid,false);hintTxt.textContent=T("Pas de mot ici : ")+s+".";return}
+  hintTxt.textContent=T("Mot trouvé : ")+P.pl[idx].w+".";
   const p=P.pl[idx];p.found=true;st.f.push(idx);markCells(p,"ok");chips[idx].textContent=p.w;quotes.prepend(quote(p.ref));wordsH.hidden=false;reward(5);gok(grid);
   if(P.pl.every(x=>x.found)&&!st.done){st.done=true;reward(20);showDone();resFocus(finEl)}
   save();refresh()};
  grid.onpointerdown=e=>{const p=cellAt(e);if(!p)return;e.preventDefault();start=p;cur=p;try{grid.setPointerCapture(e.pointerId)}catch(err){}paint()};
  grid.onpointermove=e=>{if(!start)return;const p=cellAt(e);if(p){cur=p;paint()}};
  grid.onpointerup=()=>finish();grid.onpointercancel=()=>finish();
+ /* au clavier (et lecteur d'écran) : flèches pour se déplacer, Entrée ou Espace sur la première puis la dernière lettre */
+ let fr=0,fc=0;const mv=(r,c)=>{r=Math.max(0,Math.min(N-1,r));c=Math.max(0,Math.min(N-1,c));cells[fr][fc].tabIndex=-1;fr=r;fc=c;const x=cells[r][c];x.tabIndex=0;x.focus()};
+ grid.onfocusin=e=>{const t=e.target;if(t.dataset&&t.dataset.r!==undefined){cells[fr][fc].tabIndex=-1;fr=+t.dataset.r;fc=+t.dataset.c;t.tabIndex=0}};
+ grid.onkeydown=e=>{const k=e.key;if(k==="ArrowRight")mv(fr,fc+1);else if(k==="ArrowLeft")mv(fr,fc-1);else if(k==="ArrowDown")mv(fr+1,fc);else if(k==="ArrowUp")mv(fr-1,fc);else if(k==="Home")mv(fr,0);else if(k==="End")mv(fr,N-1);else if(k==="Enter"||k===" "){start=[fr,fc];cur=start;finish()}else return;e.preventDefault()};
  render("games",[headB("Mots mêlés",C.mint,games),
   h("p",{class:"muted"},"Glisse le doigt en ligne droite sur les lettres, ou touche la première puis la dernière lettre. Un mot peut se lire à l'endroit ou à l'envers. Chaque mot trouvé affiche son verset."),
-  prog,barBox,h("h2",{},"Mots à trouver"),words,hint,hintTxt,grid,finEl,wordsH,quotes]);
+  prog,barBox,h("h2",{},"Mots à trouver"),words,hint,hintTxt,grid,h("p",{class:"sr-only"},"Au clavier : flèches pour se déplacer dans la grille, Entrée sur la première puis sur la dernière lettre du mot."),finEl,wordsH,quotes]);
 }
 
 const FRUITS=GDv("FRUITS",["AMOUR","JOIE","PAIX","PATIENCE","BONTÉ","BÉNIGNITÉ","FIDÉLITÉ","DOUCEUR","TEMPÉRANCE"]);
