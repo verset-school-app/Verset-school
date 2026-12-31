@@ -270,7 +270,7 @@ input[type=time]{font-size:1.2rem;font-weight:900}
 .rb-em{font-size:clamp(52px,17vw,84px);text-align:center;line-height:1.25;padding:14px 0;letter-spacing:.08em}
 .anag-l{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
 .anag-c{display:grid;place-items:center;min-width:42px;height:50px;padding:0 10px;border-radius:14px;background:var(--card);color:var(--fg);font-weight:800;font-size:22px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
-.etgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:max(260px,min(440px,calc(100vw - 60px),calc(100svh - 320px)));margin:16px auto}
+.etgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;box-sizing:border-box;max-width:max(250px,min(440px,calc(100vw - 60px),calc(100svh - 385px)));margin:16px auto}
 .etc{aspect-ratio:1/1;width:100%;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--soft);cursor:pointer;transition:transform .12s}
 .etc .et{font-size:clamp(26px,9vw,38px);color:var(--sun);opacity:0;transition:opacity .12s,transform .12s}
 .etc.on{background:var(--card)}
