@@ -192,11 +192,13 @@ function head(title,c,...right){const l=h("button",{type:"button",class:"logo","
 const fbar=(close,a,b,c)=>h("div",{class:"fbar"},h("button",{type:"button",class:"x","aria-label":"Quitter",onclick:close},ic("x")),bar(a,b,c,"Étapes du jour"));
 
 /* feuille de réponse : bonne/mauvaise réponse, explication, référence */
-function sheet(ok,{answer,expl,ref,next,title}){const rep=h("div",{class:"small"});const btn=B("Continuer",()=>{w.remove();sp.remove();next()},"block",ok?"var(--ok)":"var(--bad)");
-const w=h("div",{class:"sheet "+(ok?"ok":"bad"),role:"dialog","aria-label":ok?"Bonne réponse":"Mauvaise réponse"},h("div",{},
- h("div",{class:"hd"},ic(ok?"check":"x"),h("h3",{},title||(ok?pick(PRAISE):"Pas tout à fait…"))),
+let SHN=0;function sheet(ok,{answer,expl,ref,next,title}){const rep=h("div",{class:"small"});const btn=B("Continuer",()=>{w.remove();sp.remove();next()},"block",ok?"var(--ok)":"var(--bad)");
+/* la bonne réponse et l'explication sont lues avec la fenêtre (le focus va sur « Continuer ») */const did="shd"+(++SHN),dsc=(!ok&&answer)||expl?h("div",{id:did},
  !ok&&answer?h("p",{},"Bonne réponse : ",h("b",{},answer)):null,
- expl?h("p",{},expl):null,
+ expl?h("p",{},expl):null):null;
+const w=h("div",{class:"sheet "+(ok?"ok":"bad"),role:"dialog","aria-label":ok?"Bonne réponse":"Mauvaise réponse","aria-describedby":dsc?did:null},h("div",{},
+ h("div",{class:"hd"},ic(ok?"check":"x"),h("h3",{},title||(ok?pick(PRAISE):"Pas tout à fait…"))),
+ dsc,
  ref?quote(ref):null,
  btn,h("button",{type:"button",class:"link",style:"padding:2px",onclick:()=>copy("Erreur possible dans Verset School\nQuestion ou écran : "+((((document.querySelector("main .prompt")||document.querySelector("main h1")||{}).textContent)||"quiz").trim().slice(0,200))+"\nRéférence : "+(ref?TB(ref)+(LANG!=="fr"&&TB(ref)!==ref?" ("+ref+")":""):"")+"\nRéponse donnée par l'appli : "+(answer||"")+"\nCe qui me semble faux : ",rep)},"Signaler une erreur"),rep));
 document.body.append(w);const sp=h("div",{style:"height:"+(w.offsetHeight+12)+"px"});$app.append(sp);later(()=>{btn.focus({preventScroll:true});sp.scrollIntoView({block:"end",behavior:noMo()?"auto":"smooth"})},60)}
