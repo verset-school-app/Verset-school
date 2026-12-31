@@ -716,7 +716,7 @@ function mmGame(){SESSION=false;played("mm");
   const s=pth.map(([a,b])=>P.g[a][b]).join(""),idx=P.pl.findIndex(p=>!p.found&&(p.word===s||p.word===[...s].reverse().join("")));
   if(idx<0){gbad(grid,false);return}
   const p=P.pl[idx];p.found=true;st.f.push(idx);markCells(p,"ok");chips[idx].textContent=p.w;quotes.prepend(quote(p.ref));wordsH.hidden=false;reward(5);gok(grid);
-  if(P.pl.every(x=>x.found)&&!st.done){st.done=true;reward(20);showDone()}
+  if(P.pl.every(x=>x.found)&&!st.done){st.done=true;reward(20);showDone();resFocus(finEl)}
   save();refresh()};
  grid.onpointerdown=e=>{const p=cellAt(e);if(!p)return;e.preventDefault();start=p;cur=p;try{grid.setPointerCapture(e.pointerId)}catch(err){}paint()};
  grid.onpointermove=e=>{if(!start)return;const p=cellAt(e);if(p){cur=p;paint()}};
@@ -798,7 +798,7 @@ function rebusGame(){SESSION=false;played("rebus");
   const check=()=>{
    const v=norm1(inp.value);if(!v)return;
    if(v===norm1(ans)){st.n++;save();reward(3);
-    box.replaceChildren(h("p",{class:"muted"},"Bravo ! Complète maintenant le verset pour le retenir."),holeVerse(ref,holeCount(ref),{onDone:()=>{box.replaceChildren(quote(ref),B(st.n>=list.length?"Voir le résultat":"Rébus suivant",showQ,"block",C.mint))}}));gok(box)}
+    box.replaceChildren(h("p",{class:"muted"},"Bravo ! Complète maintenant le verset pour le retenir."),holeVerse(ref,holeCount(ref),{onDone:()=>{const nx=B(st.n>=list.length?"Voir le résultat":"Rébus suivant",()=>{showQ();if(st.n>=list.length)resFocus(box);else{const i=box.querySelector("#rbin");i&&i.focus()}},"block",C.mint);box.replaceChildren(quote(ref),nx);nx.focus()}}));gok(box);/* le champ du rébus a disparu : le focus passe au premier mot à compléter */{const f=box.querySelector("input.hole,button");f&&f.focus()}}
    else{tries++;inp.value="";gbad(inp);hint.textContent=tries>=2?"Le mot commence par « "+ans[0]+" » et compte "+ans.length+" lettres.":"Pas tout à fait, essaie encore."}
   };
   inp.onkeydown=e=>{if(e.key==="Enter")check()};
