@@ -1,7 +1,7 @@
 // Champs de texte : chacun a un nom lu par le lecteur d'écran, traduit dans la langue choisie
 // (groupe WhatsApp « colle les messages », boîte du code quand la copie automatique échoue)
 const {chromium}=require('playwright');const URL=process.env.VS_URL||'http://127.0.0.1:8766/index.html';
-const WANT={fr:['Messages du groupe à coller','Mon code de sauvegarde'],en:['Group messages to paste','My backup code'],es:['Mensajes del grupo para pegar','Mi código de copia de seguridad']};
+const WANT={fr:['Messages du groupe à coller','Texte à copier'],en:['Group messages to paste','Text to copy'],es:['Mensajes del grupo para pegar','Texto para copiar']};
 (async()=>{const b=await chromium.launch(),E=[];
 for(const L of ['fr','en','es']){const p=await b.newPage();p.on('pageerror',e=>E.push(L+' '+e.message));
 await p.addInitScript(L=>{if(L!=='fr')localStorage.setItem('vs-lang',L);localStorage.setItem('verset-school',JSON.stringify({seen:true,name:'Ben',log:[],goal:3,group:{name:'Jeunes',code:'ABC123'}}))},L);
