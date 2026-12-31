@@ -999,6 +999,8 @@ function crosswordGame(){SESSION=false;played("croise");
  const focusCell=(r,c)=>{const x=at(r,c);if(x)x.inp.focus()};
  const step=(r,c,k)=>{const e=entryAt(dir,r,c);if(!e)return null;const i=(dir==="A"?c-e.c:r-e.r)+k;if(i<0||i>=e.len)return null;return dir==="A"?{r,c:e.c+i}:{r:e.r+i,c}};
  const complete=()=>cells.every(row=>row.every(x=>!x||x.inp.value===sol[x.r][x.c]));
+ /* grille remplie mais fausse : on le dit (sinon rien ne se passe et on croit le jeu bloqué) */
+ const full=()=>cells.every(row=>row.every(x=>!x||!!x.inp.value));
  const verify=()=>{let right=0,wrong=0,empty=0;cells.forEach(row=>row.forEach(x=>{if(!x)return;x.cell.classList.remove("good","bad");const v=x.inp.value;
   if(!v)empty++;else if(v===sol[x.r][x.c]){right++;x.cell.classList.add("good")}else{wrong++;x.cell.classList.add("bad")}}));return{right,wrong,empty}};
  const status=h("p",{class:"muted small","aria-live":"polite"},"");
@@ -1026,7 +1028,7 @@ function crosswordGame(){SESSION=false;played("croise");
   inp.onpointerdown=()=>{wasSel=!!cur&&cur.r===r&&cur.c===c};
   inp.onfocus=()=>{inp.select();if(!(cur&&cur.r===r&&cur.c===c)){select(r,c,entryAt(dir,r,c)?dir:(dir==="A"?"D":"A"))}};
   inp.onclick=()=>{if(wasSel){const o=dir==="A"?"D":"A";if(entryAt(o,r,c))select(r,c,o)}};
-  inp.oninput=()=>{const ch=norm1(inp.value).slice(-1);inp.value=ch;cell.classList.remove("good","bad");if(ch){const nx=step(r,c,1);if(nx)focusCell(nx.r,nx.c)}if(complete())finish()};
+  inp.oninput=()=>{const ch=norm1(inp.value).slice(-1);inp.value=ch;cell.classList.remove("good","bad");if(ch){const nx=step(r,c,1);if(nx)focusCell(nx.r,nx.c)}if(complete())finish();else if(full())status.textContent="La grille est pleine, mais des lettres sont fausses. Touche « Vérifier » pour les voir."};
   inp.onkeydown=e=>{
    if(e.key==="Backspace"&&!inp.value){const pv=step(r,c,-1);if(pv){e.preventDefault();const y=at(pv.r,pv.c);y.inp.value="";y.cell.classList.remove("good","bad");focusCell(pv.r,pv.c)}}
    else if(e.key.startsWith("Arrow")){e.preventDefault();const d=(e.key==="ArrowLeft"||e.key==="ArrowRight")?"A":"D";const k=(e.key==="ArrowRight"||e.key==="ArrowDown")?1:-1;const nr=r+(d==="D"?k:0),nc=c+(d==="A"?k:0);if(at(nr,nc)){dir=d;focusCell(nr,nc)}}
